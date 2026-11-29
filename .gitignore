@@ -1,0 +1,21 @@
+# Build
+target/
+dist/
+
+# Local play
+*.save.json
+*.settings.json
+
+# OS / Python / secrets
+.DS_Store
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+
+# Editor / tmp
+.idea/
+.vscode/
+*.tmp
+*.log

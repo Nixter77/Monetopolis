@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Монетополис — 2D-симулятор личных финансов: от ларька с лимонадом до владения странами">
+  <meta name="theme-color" content="#121826">
+  <meta property="og:title" content="Монетополис">
+  <meta property="og:description" content="Монетополис — 2D-симулятор личных финансов: от ларька с лимонадом до владения странами">
+  <title>Монетополис</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23F2C14E' stroke='%232B2D42' stroke-width='4'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-weight='bold' font-size='32' text-anchor='middle' fill='%232B2D42'%3E$%3C/text%3E%3C/svg%3E">
+  <style>
+    html, body, canvas {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #121826;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    canvas:focus { outline: none; }
+    #loader {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+      background: #121826; color: #F4F1DE; font-family: system-ui, -apple-system, sans-serif;
+      pointer-events: none; z-index: 10;
+    }
+    #loader b { color: #F2C14E; font-size: 28px; letter-spacing: 1px; }
+    #loader span { color: #8D99AE; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="loader"><b>МОНЕТОПОЛИС</b><span>Загрузка WebAssembly…</span></div>
+  <canvas id="glcanvas" tabindex="1"></canvas>
+  <!-- порядок важен: бандл miniquad → плагин localStorage → загрузка wasm -->
+  <script src="mq_js_bundle.js"></script>
+  <script src="rdg_storage.js"></script>
+  <script>load("rich-dad-game.wasm");</script>
+  <script>
+    (function () {
+      var loader = document.getElementById("loader");
+      var canvas = document.getElementById("glcanvas");
+      var note = loader.querySelector("span");
+      var fail = "Не удалось загрузить игру. Нужны WebAssembly и WebGL.";
+      function showFail() {
+        loader.style.display = "flex";
+        loader.style.pointerEvents = "auto";
+        note.textContent = fail;
+      }
+      if (typeof WebAssembly === "undefined") { showFail(); return; }
+      var t0 = Date.now();
+      var iv = setInterval(function () {
+        var w = canvas.getAttribute("width");
+        var h = canvas.getAttribute("height");
+        if (w && h && +w > 0 && +h > 0) {
+          loader.style.display = "none";
+          clearInterval(iv);
+          return;
+        }
+        if (Date.now() - t0 > 20000) {
+          clearInterval(iv);
+          showFail();
+        }
+      }, 200);
+    })();
+  </script>
+</body>
+</html>

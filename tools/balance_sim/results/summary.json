@@ -1,0 +1,202 @@
+{
+  "bankrupt_runs": 0,
+  "escape": {
+    "label": "Выход из крысиных бегов",
+    "min_median": 27.841666666666626,
+    "min_p10": 23.454166666666698,
+    "min_p90": 34.1520833333332,
+    "reached": 60,
+    "runs": 60,
+    "tick_median": 258.0,
+    "tick_p10": 218.0,
+    "tick_p90": 316.0
+  },
+  "events_per_run_median": 142.0,
+  "forced_sales_total": 0,
+  "player_factor": 1.3,
+  "profession": "teacher",
+  "runs": 60,
+  "scenarios": [
+    {
+      "bankrupt": 0,
+      "escape_median": 246.0,
+      "runs": 30,
+      "scenario": "без событий",
+      "t5_median": 960.0,
+      "win_median": 2383.0,
+      "won": 30
+    },
+    {
+      "bankrupt": 17,
+      "escape_median": 243.0,
+      "runs": 30,
+      "scenario": "без кредитов",
+      "t5_median": 2110.0,
+      "win_median": 4085.0,
+      "won": 13
+    },
+    {
+      "bankrupt": 0,
+      "escape_median": 254.0,
+      "runs": 30,
+      "scenario": "с рефинансированием",
+      "t5_median": 853.0,
+      "win_median": 2108.0,
+      "won": 30
+    },
+    {
+      "bankrupt": 0,
+      "escape_median": 141.0,
+      "runs": 30,
+      "scenario": "с улучшениями",
+      "t5_median": 1289.0,
+      "win_median": 2866.0,
+      "won": 30
+    },
+    {
+      "bankrupt": 0,
+      "escape_median": 142.0,
+      "runs": 30,
+      "scenario": "BRRRR (апгрейд+рефин)",
+      "t5_median": 962.0,
+      "win_median": 2279.0,
+      "won": 30
+    },
+    {
+      "bankrupt": 0,
+      "escape_median": 247.0,
+      "runs": 30,
+      "scenario": "активность 15%",
+      "t5_median": 990.0,
+      "win_median": 2368.0,
+      "won": 30
+    },
+    {
+      "bankrupt": 0,
+      "escape_median": 262.0,
+      "runs": 30,
+      "scenario": "активность 60%",
+      "t5_median": 953.0,
+      "win_median": 2357.0,
+      "won": 30
+    },
+    {
+      "bankrupt": 0,
+      "escape_median": 256.0,
+      "runs": 30,
+      "scenario": "Курьер",
+      "t5_median": 1041.0,
+      "win_median": 2464.0,
+      "won": 30
+    },
+    {
+      "bankrupt": 0,
+      "escape_median": 262.0,
+      "runs": 30,
+      "scenario": "Инженер",
+      "t5_median": 963.0,
+      "win_median": 2368.0,
+      "won": 30
+    }
+  ],
+  "sim_seconds": 0.794810791,
+  "t1": {
+    "label": "1-я покупка T1",
+    "min_median": 0.9750000000000001,
+    "min_p10": 0.8666666666666667,
+    "min_p90": 1.6249999999999998,
+    "reached": 60,
+    "runs": 60,
+    "tick_median": 9.0,
+    "tick_p10": 8.0,
+    "tick_p90": 15.0
+  },
+  "t2": {
+    "label": "1-я покупка T2",
+    "min_median": 6.716666666666665,
+    "min_p10": 5.525000000000002,
+    "min_p90": 8.774999999999991,
+    "reached": 60,
+    "runs": 60,
+    "tick_median": 62.0,
+    "tick_p10": 51.0,
+    "tick_p90": 81.0
+  },
+  "t3": {
+    "label": "1-я покупка T3",
+    "min_median": 27.516666666666627,
+    "min_p10": 23.075000000000024,
+    "min_p90": 33.9083333333332,
+    "reached": 60,
+    "runs": 60,
+    "tick_median": 254.0,
+    "tick_p10": 213.0,
+    "tick_p90": 313.0
+  },
+  "t4": {
+    "label": "1-я покупка T4",
+    "min_median": 42.9270833333333,
+    "min_p10": 38.322916666666664,
+    "min_p90": 49.72499999999991,
+    "reached": 60,
+    "runs": 60,
+    "tick_median": 646.0,
+    "tick_p10": 573.0,
+    "tick_p90": 698.0
+  },
+  "t5": {
+    "label": "1-я покупка T5 (заводы)",
+    "min_median": 53.19708333333272,
+    "min_p10": 48.362708333332776,
+    "min_p90": 58.85208333333263,
+    "reached": 60,
+    "runs": 60,
+    "tick_median": 952.0,
+    "tick_p10": 880.0,
+    "tick_p90": 1007.0
+  },
+  "t6": {
+    "label": "1-я покупка T6",
+    "min_median": 62.145416666667124,
+    "min_p10": 57.944791666667356,
+    "min_p90": 67.66770833333364,
+    "reached": 60,
+    "runs": 60,
+    "tick_median": 1276.0,
+    "tick_p10": 1223.0,
+    "tick_p90": 1358.0
+  },
+  "t7": {
+    "label": "1-я покупка T7",
+    "min_median": 72.97208333333224,
+    "min_p10": 69.6947916666657,
+    "min_p90": 79.10999999999878,
+    "reached": 60,
+    "runs": 60,
+    "tick_median": 1720.0,
+    "tick_p10": 1667.0,
+    "tick_p90": 1807.0
+  },
+  "t8": {
+    "label": "1-я покупка T8 (страна)",
+    "min_median": 84.1785714285719,
+    "min_p10": 80.62354166666762,
+    "min_p90": 90.706994047617,
+    "reached": 60,
+    "runs": 60,
+    "tick_median": 2216.0,
+    "tick_p10": 2148.0,
+    "tick_p90": 2315.0
+  },
+  "win": {
+    "label": "Победа (3 страны × 12 мес.)",
+    "min_median": 86.6852976190481,
+    "min_p10": 83.44020833333413,
+    "min_p90": 93.48324404761672,
+    "reached": 60,
+    "runs": 60,
+    "tick_median": 2339.0,
+    "tick_p10": 2274.0,
+    "tick_p90": 2447.0
+  }
+}

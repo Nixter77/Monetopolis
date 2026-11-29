@@ -1,0 +1,4 @@
+# quad-snd (звук macroquad) объявляет JS-импорты без #[link(wasm_import_module)];
+# новые rustc по умолчанию запрещают неопределённые символы в wasm → разрешаем явно.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=--allow-undefined"]

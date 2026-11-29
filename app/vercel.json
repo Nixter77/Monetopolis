@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": null,
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)\\.wasm",
+      "headers": [
+        { "key": "Content-Type", "value": "application/wasm" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [ { "key": "Cache-Control", "value": "public, max-age=86400" } ]
+    },
+    {
+      "source": "/",
+      "headers": [ { "key": "Cache-Control", "value": "no-cache" } ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [ { "key": "Cache-Control", "value": "no-cache" } ]
+    }
+  ]
+}

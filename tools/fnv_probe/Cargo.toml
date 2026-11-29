@@ -1,0 +1,15 @@
+[package]
+name = "fnv_probe"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "fnv_probe"
+path = "src/main.rs"
+
+[dependencies]
+rdg_core = { package = "rich-dad-game", path = "../../app", default-features = false }

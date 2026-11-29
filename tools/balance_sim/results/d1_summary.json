@@ -1,0 +1,1260 @@
+{
+  "A": {
+    "bankrupt": 0,
+    "escape": {
+      "min_median": 27.841666666666626,
+      "min_p10": 23.454166666666698,
+      "min_p90": 34.1520833333332,
+      "reached": 60,
+      "tick_median": 258.0,
+      "tick_p10": 218.0,
+      "tick_p90": 316.0
+    },
+    "events_median": 160.0,
+    "id": "A",
+    "path": "data/variants/d1_a_tempo.json",
+    "profession": "teacher",
+    "runs": 60,
+    "scenarios": [
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.652083333333294,
+          "min_p10": 16.791666666666696,
+          "min_p90": 34.88333333333319,
+          "reached": 30,
+          "tick_median": 256.0,
+          "tick_p10": 155.0,
+          "tick_p90": 322.0
+        },
+        "profession": "courier",
+        "runs": 30,
+        "scenario": "курьер",
+        "t5_factory": {
+          "min_median": 53.037678571429446,
+          "min_p10": 45.43964285714441,
+          "min_p90": 64.42660714285776,
+          "reached": 30,
+          "tick_median": 1140.0,
+          "tick_p10": 1051.0,
+          "tick_p90": 1235.0
+        },
+        "t8_country": {
+          "min_median": 69.08153571428689,
+          "min_p10": 61.1131547619067,
+          "min_p90": 80.09764285714385,
+          "reached": 30,
+          "tick_median": 2606.0,
+          "tick_p10": 2538.0,
+          "tick_p90": 2672.0
+        },
+        "win_3_countries": {
+          "min_median": 70.20278571428715,
+          "min_p10": 62.201904761906945,
+          "min_p90": 81.1701428571441,
+          "reached": 30,
+          "tick_median": 2744.0,
+          "tick_p10": 2674.0,
+          "tick_p90": 2810.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.760416666666643,
+          "min_p10": 22.885416666666696,
+          "min_p90": 34.47708333333323,
+          "reached": 30,
+          "tick_median": 262.0,
+          "tick_p10": 212.0,
+          "tick_p90": 326.0
+        },
+        "profession": "engineer",
+        "runs": 30,
+        "scenario": "инженер",
+        "t5_factory": {
+          "min_median": 42.15482142857211,
+          "min_p10": 35.54648809523873,
+          "min_p90": 47.78351190476399,
+          "reached": 30,
+          "tick_median": 1076.0,
+          "tick_p10": 983.0,
+          "tick_p90": 1122.0
+        },
+        "t8_country": {
+          "min_median": 58.088023809524906,
+          "min_p10": 52.02801190476505,
+          "min_p90": 63.90877380952633,
+          "reached": 30,
+          "tick_median": 2547.0,
+          "tick_p10": 2454.0,
+          "tick_p90": 2584.0
+        },
+        "win_3_countries": {
+          "min_median": 59.291452380953764,
+          "min_p10": 53.16976785714631,
+          "min_p90": 65.00023214286003,
+          "reached": 30,
+          "tick_median": 2684.0,
+          "tick_p10": 2609.0,
+          "tick_p90": 2722.0
+        }
+      },
+      {
+        "bankrupt": 17,
+        "escape": {
+          "min_median": 26.324999999999978,
+          "min_p10": 18.308333333333373,
+          "min_p90": 32.82499999999989,
+          "reached": 30,
+          "tick_median": 243.0,
+          "tick_p10": 169.0,
+          "tick_p90": 303.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "без кредитов",
+        "t5_factory": {
+          "min_median": 135.2781547619098,
+          "min_p10": 112.34089285714896,
+          "min_p90": 176.56398809523,
+          "reached": 13,
+          "tick_median": 2185.0,
+          "tick_p10": 1937.0,
+          "tick_p90": 2627.0
+        },
+        "t8_country": {
+          "min_median": 155.0347500000103,
+          "min_p10": 133.6584166666784,
+          "min_p90": 197.44229761903526,
+          "reached": 13,
+          "tick_median": 4033.0,
+          "tick_p10": 3876.0,
+          "tick_p90": 4456.0
+        },
+        "win_3_countries": {
+          "min_median": 156.27787500000917,
+          "min_p10": 135.0884166666771,
+          "min_p90": 198.87229761903396,
+          "reached": 13,
+          "tick_median": 4197.0,
+          "tick_p10": 4052.0,
+          "tick_p90": 4625.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.110416666666637,
+          "min_p10": 21.152083333333387,
+          "min_p90": 31.47083333333326,
+          "reached": 30,
+          "tick_median": 254.0,
+          "tick_p10": 196.0,
+          "tick_p90": 295.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "рефинансирование",
+        "t5_factory": {
+          "min_median": 38.9961309523813,
+          "min_p10": 33.95708333333384,
+          "min_p90": 43.97482142857263,
+          "reached": 30,
+          "tick_median": 956.0,
+          "tick_p10": 918.0,
+          "tick_p90": 1021.0
+        },
+        "t8_country": {
+          "min_median": 54.345107142858836,
+          "min_p10": 48.704345238098064,
+          "min_p90": 59.317607142858684,
+          "reached": 30,
+          "tick_median": 2340.0,
+          "tick_p10": 2253.0,
+          "tick_p90": 2442.0
+        },
+        "win_3_countries": {
+          "min_median": 55.36885714285907,
+          "min_p10": 49.93934523809835,
+          "min_p90": 60.279607142858964,
+          "reached": 30,
+          "tick_median": 2476.0,
+          "tick_p10": 2390.0,
+          "tick_p90": 2570.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 15.383333333333352,
+          "min_p10": 12.13333333333333,
+          "min_p90": 19.50000000000005,
+          "reached": 30,
+          "tick_median": 142.0,
+          "tick_p10": 112.0,
+          "tick_p90": 180.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "BRRRR (апгрейд+рефин)",
+        "t5_factory": {
+          "min_median": 53.01833333333385,
+          "min_p10": 50.061607142858676,
+          "min_p90": 57.25571428571461,
+          "reached": 30,
+          "tick_median": 1076.0,
+          "tick_p10": 1025.0,
+          "tick_p90": 1119.0
+        },
+        "t8_country": {
+          "min_median": 68.23080952381049,
+          "min_p10": 65.13572619047821,
+          "min_p90": 72.90245238095308,
+          "reached": 30,
+          "tick_median": 2470.0,
+          "tick_p10": 2396.0,
+          "tick_p90": 2534.0
+        },
+        "win_3_countries": {
+          "min_median": 69.24643452381072,
+          "min_p10": 66.13216071428808,
+          "min_p90": 73.80432738095328,
+          "reached": 30,
+          "tick_median": 2584.0,
+          "tick_p10": 2545.0,
+          "tick_p90": 2641.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 26.568749999999977,
+          "min_p10": 24.05000000000001,
+          "min_p90": 27.652083333333294,
+          "reached": 30,
+          "tick_median": 246.0,
+          "tick_p10": 222.0,
+          "tick_p90": 256.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "без событий",
+        "t5_factory": {
+          "min_median": 40.95773809523862,
+          "min_p10": 39.447261904762414,
+          "min_p90": 43.895892857144105,
+          "reached": 30,
+          "tick_median": 1063.0,
+          "tick_p10": 1025.0,
+          "tick_p90": 1128.0
+        },
+        "t8_country": {
+          "min_median": 57.460154761906225,
+          "min_p10": 55.438500000001696,
+          "min_p90": 60.17173809523985,
+          "reached": 30,
+          "tick_median": 2585.0,
+          "tick_p10": 2507.0,
+          "tick_p90": 2612.0
+        },
+        "win_3_countries": {
+          "min_median": 58.49202976190646,
+          "min_p10": 56.59225000000196,
+          "min_p90": 61.37423809524012,
+          "reached": 30,
+          "tick_median": 2723.0,
+          "tick_p10": 2654.0,
+          "tick_p90": 2760.0
+        }
+      }
+    ],
+    "t5_factory": {
+      "min_median": 41.34928571428615,
+      "min_p10": 36.74589285714331,
+      "min_p90": 47.47708333333541,
+      "reached": 60,
+      "tick_median": 1060.0,
+      "tick_p10": 970.0,
+      "tick_p90": 1108.0
+    },
+    "t8_country": {
+      "min_median": 57.807904761905924,
+      "min_p10": 52.28491666666901,
+      "min_p90": 63.839440476192955,
+      "reached": 60,
+      "tick_median": 2529.0,
+      "tick_p10": 2436.0,
+      "tick_p90": 2598.0
+    },
+    "title": "A. Ускорение часов после выхода (4×–8×)",
+    "win_3_countries": {
+      "min_median": 58.80395238095357,
+      "min_p10": 53.43054166666928,
+      "min_p90": 65.02569047619322,
+      "reached": 60,
+      "tick_median": 2672.0,
+      "tick_p10": 2579.0,
+      "tick_p90": 2729.0
+    }
+  },
+  "B": {
+    "bankrupt": 0,
+    "escape": {
+      "min_median": 27.841666666666626,
+      "min_p10": 23.454166666666698,
+      "min_p90": 34.1520833333332,
+      "reached": 60,
+      "tick_median": 258.0,
+      "tick_p10": 218.0,
+      "tick_p90": 316.0
+    },
+    "events_median": 135.0,
+    "id": "B",
+    "path": "data/variants/d1_b_cheaper_t5.json",
+    "profession": "teacher",
+    "runs": 60,
+    "scenarios": [
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.652083333333294,
+          "min_p10": 16.791666666666696,
+          "min_p90": 34.88333333333319,
+          "reached": 30,
+          "tick_median": 256.0,
+          "tick_p10": 155.0,
+          "tick_p90": 322.0
+        },
+        "profession": "courier",
+        "runs": 30,
+        "scenario": "курьер",
+        "t5_factory": {
+          "min_median": 90.36083333333198,
+          "min_p10": 82.77749999999877,
+          "min_p90": 101.1183333333323,
+          "reached": 30,
+          "tick_median": 1053.0,
+          "tick_p10": 994.0,
+          "tick_p90": 1156.0
+        },
+        "t8_country": {
+          "min_median": 146.00523809523926,
+          "min_p10": 139.05946428571534,
+          "min_p90": 157.12898809523975,
+          "reached": 30,
+          "tick_median": 2186.0,
+          "tick_p10": 2087.0,
+          "tick_p90": 2279.0
+        },
+        "win_3_countries": {
+          "min_median": 151.24726190476278,
+          "min_p10": 142.97279761904818,
+          "min_p90": 162.32898809523945,
+          "reached": 30,
+          "tick_median": 2307.0,
+          "tick_p10": 2195.0,
+          "tick_p90": 2399.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.760416666666643,
+          "min_p10": 22.885416666666696,
+          "min_p90": 34.47708333333323,
+          "reached": 30,
+          "tick_median": 262.0,
+          "tick_p10": 212.0,
+          "tick_p90": 326.0
+        },
+        "profession": "engineer",
+        "runs": 30,
+        "scenario": "инженер",
+        "t5_factory": {
+          "min_median": 81.94874999999892,
+          "min_p10": 75.1779166666656,
+          "min_p90": 86.25499999999874,
+          "reached": 30,
+          "tick_median": 990.0,
+          "tick_p10": 919.0,
+          "tick_p90": 1033.0
+        },
+        "t8_country": {
+          "min_median": 137.91380952381073,
+          "min_p10": 130.96452380952405,
+          "min_p90": 142.18654761904892,
+          "reached": 30,
+          "tick_median": 2111.0,
+          "tick_p10": 2050.0,
+          "tick_p90": 2179.0
+        },
+        "win_3_countries": {
+          "min_median": 142.749464285715,
+          "min_p10": 135.6445238095238,
+          "min_p90": 147.4732142857153,
+          "reached": 30,
+          "tick_median": 2217.0,
+          "tick_p10": 2160.0,
+          "tick_p90": 2301.0
+        }
+      },
+      {
+        "bankrupt": 17,
+        "escape": {
+          "min_median": 26.324999999999978,
+          "min_p10": 18.308333333333373,
+          "min_p90": 32.82499999999989,
+          "reached": 30,
+          "tick_median": 243.0,
+          "tick_p10": 169.0,
+          "tick_p90": 303.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "без кредитов",
+        "t5_factory": {
+          "min_median": 190.02208333333758,
+          "min_p10": 166.70874999999887,
+          "min_p90": 236.15041666666966,
+          "reached": 13,
+          "tick_median": 2067.0,
+          "tick_p10": 1848.0,
+          "tick_p90": 2511.0
+        },
+        "t8_country": {
+          "min_median": 271.5238690476192,
+          "min_p10": 250.72303571428043,
+          "min_p90": 321.3057738095221,
+          "reached": 13,
+          "tick_median": 3704.0,
+          "tick_p10": 3536.0,
+          "tick_p90": 4200.0
+        },
+        "win_3_countries": {
+          "min_median": 277.9805357142855,
+          "min_p10": 256.8763690476134,
+          "min_p90": 327.97910714285507,
+          "reached": 13,
+          "tick_median": 3853.0,
+          "tick_p10": 3678.0,
+          "tick_p90": 4362.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.110416666666637,
+          "min_p10": 21.152083333333387,
+          "min_p90": 31.47083333333326,
+          "reached": 30,
+          "tick_median": 254.0,
+          "tick_p10": 196.0,
+          "tick_p90": 295.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "рефинансирование",
+        "t5_factory": {
+          "min_median": 73.37958333333225,
+          "min_p10": 69.61499999999899,
+          "min_p90": 78.79083333333222,
+          "reached": 30,
+          "tick_median": 882.0,
+          "tick_p10": 845.0,
+          "tick_p90": 943.0
+        },
+        "t8_country": {
+          "min_median": 122.69833333333251,
+          "min_p10": 117.39821428571324,
+          "min_p90": 130.00720238095303,
+          "reached": 30,
+          "tick_median": 1879.0,
+          "tick_p10": 1803.0,
+          "tick_p90": 1960.0
+        },
+        "win_3_countries": {
+          "min_median": 127.12583333333207,
+          "min_p10": 121.92476190476063,
+          "min_p90": 134.65428571428603,
+          "reached": 30,
+          "tick_median": 1994.0,
+          "tick_p10": 1898.0,
+          "tick_p90": 2086.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 15.383333333333352,
+          "min_p10": 12.13333333333333,
+          "min_p90": 19.50000000000005,
+          "reached": 30,
+          "tick_median": 142.0,
+          "tick_p10": 112.0,
+          "tick_p90": 180.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "BRRRR (апгрейд+рефин)",
+        "t5_factory": {
+          "min_median": 84.38083333333243,
+          "min_p10": 80.73541666666571,
+          "min_p90": 89.01749999999927,
+          "reached": 30,
+          "tick_median": 956.0,
+          "tick_p10": 919.0,
+          "tick_p90": 1014.0
+        },
+        "t8_country": {
+          "min_median": 137.14898809523982,
+          "min_p10": 133.84750000000062,
+          "min_p90": 141.79845238095353,
+          "reached": 30,
+          "tick_median": 2025.0,
+          "tick_p10": 1970.0,
+          "tick_p90": 2111.0
+        },
+        "win_3_countries": {
+          "min_median": 142.18880952381002,
+          "min_p10": 138.6976190476201,
+          "min_p90": 146.46023809523902,
+          "reached": 30,
+          "tick_median": 2128.0,
+          "tick_p10": 2094.0,
+          "tick_p90": 2188.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 26.568749999999977,
+          "min_p10": 24.05000000000001,
+          "min_p90": 27.652083333333294,
+          "reached": 30,
+          "tick_median": 246.0,
+          "tick_p10": 222.0,
+          "tick_p90": 256.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "без событий",
+        "t5_factory": {
+          "min_median": 80.93583333333211,
+          "min_p10": 77.13874999999891,
+          "min_p90": 87.61999999999871,
+          "reached": 30,
+          "tick_median": 979.0,
+          "tick_p10": 928.0,
+          "tick_p90": 1057.0
+        },
+        "t8_country": {
+          "min_median": 137.82005952381044,
+          "min_p10": 134.10898809523846,
+          "min_p90": 142.9245238095245,
+          "reached": 30,
+          "tick_median": 2121.0,
+          "tick_p10": 2072.0,
+          "tick_p90": 2187.0
+        },
+        "win_3_countries": {
+          "min_median": 142.93339285714347,
+          "min_p10": 139.35613095238085,
+          "min_p90": 147.85041666666731,
+          "reached": 30,
+          "tick_median": 2240.0,
+          "tick_p10": 2192.0,
+          "tick_p90": 2292.0
+        }
+      }
+    ],
+    "t5_factory": {
+      "min_median": 81.66166666666555,
+      "min_p10": 73.8562499999989,
+      "min_p90": 86.85624999999875,
+      "reached": 60,
+      "tick_median": 977.0,
+      "tick_p10": 888.0,
+      "tick_p90": 1028.0
+    },
+    "t8_country": {
+      "min_median": 136.04178571428628,
+      "min_p10": 131.05321428571472,
+      "min_p90": 143.08255952381063,
+      "reached": 60,
+      "tick_median": 2095.0,
+      "tick_p10": 2021.0,
+      "tick_p90": 2178.0
+    },
+    "title": "B. Ближе/дешевле T5–T8, темп GDD",
+    "win_3_countries": {
+      "min_median": 141.3908333333335,
+      "min_p10": 135.90446428571428,
+      "min_p90": 147.660476190477,
+      "reached": 60,
+      "tick_median": 2210.0,
+      "tick_p10": 2123.0,
+      "tick_p90": 2299.0
+    }
+  },
+  "C": {
+    "bankrupt": 0,
+    "escape": {
+      "min_median": 27.841666666666626,
+      "min_p10": 23.454166666666698,
+      "min_p90": 34.1520833333332,
+      "reached": 60,
+      "tick_median": 258.0,
+      "tick_p10": 218.0,
+      "tick_p90": 316.0
+    },
+    "events_median": 142.0,
+    "id": "C",
+    "path": "data/variants/d1_c_hybrid.json",
+    "profession": "teacher",
+    "runs": 60,
+    "scenarios": [
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.652083333333294,
+          "min_p10": 16.791666666666696,
+          "min_p90": 34.88333333333319,
+          "reached": 30,
+          "tick_median": 256.0,
+          "tick_p10": 155.0,
+          "tick_p90": 322.0
+        },
+        "profession": "courier",
+        "runs": 30,
+        "scenario": "курьер",
+        "t5_factory": {
+          "min_median": 64.49624999999924,
+          "min_p10": 56.99687499999935,
+          "min_p90": 75.31333333333284,
+          "reached": 30,
+          "tick_median": 1041.0,
+          "tick_p10": 968.0,
+          "tick_p90": 1116.0
+        },
+        "t8_country": {
+          "min_median": 96.50934523809174,
+          "min_p10": 87.22645833333249,
+          "min_p90": 107.31928571428587,
+          "reached": 30,
+          "tick_median": 2328.0,
+          "tick_p10": 2198.0,
+          "tick_p90": 2405.0
+        },
+        "win_3_countries": {
+          "min_median": 99.4126785714249,
+          "min_p10": 90.12979166666567,
+          "min_p90": 109.80982142857083,
+          "reached": 30,
+          "tick_median": 2464.0,
+          "tick_p10": 2327.0,
+          "tick_p90": 2529.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.760416666666643,
+          "min_p10": 22.885416666666696,
+          "min_p90": 34.47708333333323,
+          "reached": 30,
+          "tick_median": 262.0,
+          "tick_p10": 212.0,
+          "tick_p90": 326.0
+        },
+        "profession": "engineer",
+        "runs": 30,
+        "scenario": "инженер",
+        "t5_factory": {
+          "min_median": 53.90124999999939,
+          "min_p10": 47.51229166666619,
+          "min_p90": 58.662499999999326,
+          "reached": 30,
+          "tick_median": 963.0,
+          "tick_p10": 888.0,
+          "tick_p90": 1021.0
+        },
+        "t8_country": {
+          "min_median": 85.82607142857125,
+          "min_p10": 80.51005952381044,
+          "min_p90": 91.75166666666405,
+          "reached": 30,
+          "tick_median": 2252.0,
+          "tick_p10": 2190.0,
+          "tick_p90": 2323.0
+        },
+        "win_3_countries": {
+          "min_median": 88.2416071428566,
+          "min_p10": 83.02339285714363,
+          "min_p90": 94.43369047618758,
+          "reached": 30,
+          "tick_median": 2368.0,
+          "tick_p10": 2317.0,
+          "tick_p90": 2457.0
+        }
+      },
+      {
+        "bankrupt": 17,
+        "escape": {
+          "min_median": 26.324999999999978,
+          "min_p10": 18.308333333333373,
+          "min_p90": 32.82499999999989,
+          "reached": 30,
+          "tick_median": 243.0,
+          "tick_p10": 169.0,
+          "tick_p90": 303.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "без кредитов",
+        "t5_factory": {
+          "min_median": 154.31270833333588,
+          "min_p10": 131.90125000000387,
+          "min_p90": 196.6872916666669,
+          "reached": 13,
+          "tick_median": 2110.0,
+          "tick_p10": 1902.0,
+          "tick_p90": 2540.0
+        },
+        "t8_country": {
+          "min_median": 199.69276785714374,
+          "min_p10": 177.80690476190563,
+          "min_p90": 243.57032738095936,
+          "reached": 13,
+          "tick_median": 3928.0,
+          "tick_p10": 3741.0,
+          "tick_p90": 4401.0
+        },
+        "win_3_countries": {
+          "min_median": 203.0944345238131,
+          "min_p10": 181.42523809524184,
+          "min_p90": 247.27532738096232,
+          "reached": 13,
+          "tick_median": 4085.0,
+          "tick_p10": 3908.0,
+          "tick_p90": 4558.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.110416666666637,
+          "min_p10": 21.152083333333387,
+          "min_p90": 31.47083333333326,
+          "reached": 30,
+          "tick_median": 254.0,
+          "tick_p10": 196.0,
+          "tick_p90": 295.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "рефинансирование",
+        "t5_factory": {
+          "min_median": 49.259166666666175,
+          "min_p10": 43.47416666666626,
+          "min_p90": 52.66895833333268,
+          "reached": 30,
+          "tick_median": 853.0,
+          "tick_p10": 799.0,
+          "tick_p90": 891.0
+        },
+        "t8_country": {
+          "min_median": 77.30008928571476,
+          "min_p10": 72.1571428571439,
+          "min_p90": 82.73741071428631,
+          "reached": 30,
+          "tick_median": 1993.0,
+          "tick_p10": 1938.0,
+          "tick_p90": 2073.0
+        },
+        "win_3_countries": {
+          "min_median": 79.90008928571461,
+          "min_p10": 75.06047619047706,
+          "min_p90": 85.53241071428616,
+          "reached": 30,
+          "tick_median": 2108.0,
+          "tick_p10": 2048.0,
+          "tick_p90": 2206.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 15.383333333333352,
+          "min_p10": 12.13333333333333,
+          "min_p90": 19.50000000000005,
+          "reached": 30,
+          "tick_median": 142.0,
+          "tick_p10": 112.0,
+          "tick_p90": 180.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "BRRRR (апгрейд+рефин)",
+        "t5_factory": {
+          "min_median": 63.00395833333255,
+          "min_p10": 60.12229166666608,
+          "min_p90": 66.15645833333268,
+          "reached": 30,
+          "tick_median": 962.0,
+          "tick_p10": 919.0,
+          "tick_p90": 1016.0
+        },
+        "t8_country": {
+          "min_median": 92.7379761904731,
+          "min_p10": 89.77098214285526,
+          "min_p90": 96.55511904761727,
+          "reached": 30,
+          "tick_median": 2176.0,
+          "tick_p10": 2112.0,
+          "tick_p90": 2215.0
+        },
+        "win_3_countries": {
+          "min_median": 95.02535714285418,
+          "min_p10": 92.08386904761669,
+          "min_p90": 99.04678571428379,
+          "reached": 30,
+          "tick_median": 2279.0,
+          "tick_p10": 2229.0,
+          "tick_p90": 2317.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 26.568749999999977,
+          "min_p10": 24.05000000000001,
+          "min_p90": 27.652083333333294,
+          "reached": 30,
+          "tick_median": 246.0,
+          "tick_p10": 222.0,
+          "tick_p90": 256.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "без событий",
+        "t5_factory": {
+          "min_median": 53.05624999999935,
+          "min_p10": 50.43999999999947,
+          "min_p90": 56.552708333332696,
+          "reached": 30,
+          "tick_median": 960.0,
+          "tick_p10": 916.0,
+          "tick_p90": 1005.0
+        },
+        "t8_country": {
+          "min_median": 85.20877976190503,
+          "min_p10": 82.45696428571517,
+          "min_p90": 89.31580357142711,
+          "reached": 30,
+          "tick_median": 2254.0,
+          "tick_p10": 2181.0,
+          "tick_p90": 2311.0
+        },
+        "win_3_countries": {
+          "min_median": 87.76544642857156,
+          "min_p10": 85.42571428571522,
+          "min_p90": 92.11080357142696,
+          "reached": 30,
+          "tick_median": 2383.0,
+          "tick_p10": 2313.0,
+          "tick_p90": 2442.0
+        }
+      }
+    ],
+    "t5_factory": {
+      "min_median": 53.19708333333272,
+      "min_p10": 48.362708333332776,
+      "min_p90": 58.85208333333263,
+      "reached": 60,
+      "tick_median": 952.0,
+      "tick_p10": 880.0,
+      "tick_p90": 1007.0
+    },
+    "t8_country": {
+      "min_median": 84.1785714285719,
+      "min_p10": 80.62354166666762,
+      "min_p90": 90.706994047617,
+      "reached": 60,
+      "tick_median": 2216.0,
+      "tick_p10": 2148.0,
+      "tick_p90": 2315.0
+    },
+    "title": "C. Гибрид: плечо + мягкие пороги + ~2× темп",
+    "win_3_countries": {
+      "min_median": 86.6852976190481,
+      "min_p10": 83.44020833333413,
+      "min_p90": 93.48324404761672,
+      "reached": 60,
+      "tick_median": 2339.0,
+      "tick_p10": 2274.0,
+      "tick_p90": 2447.0
+    }
+  },
+  "baseline": {
+    "bankrupt": 0,
+    "escape": {
+      "min_median": 27.841666666666626,
+      "min_p10": 23.454166666666698,
+      "min_p90": 34.1520833333332,
+      "reached": 60,
+      "tick_median": 258.0,
+      "tick_p10": 218.0,
+      "tick_p90": 316.0
+    },
+    "events_median": 160.0,
+    "id": "baseline",
+    "path": "data/variants/d1_baseline.json",
+    "profession": "teacher",
+    "runs": 60,
+    "scenarios": [
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.652083333333294,
+          "min_p10": 16.791666666666696,
+          "min_p90": 34.88333333333319,
+          "reached": 30,
+          "tick_median": 256.0,
+          "tick_p10": 155.0,
+          "tick_p90": 322.0
+        },
+        "profession": "courier",
+        "runs": 30,
+        "scenario": "курьер",
+        "t5_factory": {
+          "min_median": 95.39833333333179,
+          "min_p10": 87.39249999999852,
+          "min_p90": 106.7679166666653,
+          "reached": 30,
+          "tick_median": 1140.0,
+          "tick_p10": 1051.0,
+          "tick_p90": 1235.0
+        },
+        "t8_country": {
+          "min_median": 168.63339285714397,
+          "min_p10": 161.92107142857336,
+          "min_p90": 178.46077380952158,
+          "reached": 30,
+          "tick_median": 2606.0,
+          "tick_p10": 2538.0,
+          "tick_p90": 2672.0
+        },
+        "win_3_countries": {
+          "min_median": 175.04672619047696,
+          "min_p10": 168.031071428573,
+          "min_p90": 184.65797619047302,
+          "reached": 30,
+          "tick_median": 2744.0,
+          "tick_p10": 2674.0,
+          "tick_p90": 2810.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.760416666666643,
+          "min_p10": 22.885416666666696,
+          "min_p90": 34.47708333333323,
+          "reached": 30,
+          "tick_median": 262.0,
+          "tick_p10": 212.0,
+          "tick_p90": 326.0
+        },
+        "profession": "engineer",
+        "runs": 30,
+        "scenario": "инженер",
+        "t5_factory": {
+          "min_median": 87.57124999999867,
+          "min_p10": 79.82541666666526,
+          "min_p90": 91.63374999999844,
+          "reached": 30,
+          "tick_median": 1076.0,
+          "tick_p10": 983.0,
+          "tick_p90": 1122.0
+        },
+        "t8_country": {
+          "min_median": 161.58154761904996,
+          "min_p10": 154.1550595238115,
+          "min_p90": 163.9022023809545,
+          "reached": 30,
+          "tick_median": 2547.0,
+          "tick_p10": 2454.0,
+          "tick_p90": 2584.0
+        },
+        "win_3_countries": {
+          "min_median": 167.44827380952535,
+          "min_p10": 160.27636904762034,
+          "min_p90": 170.02559523809626,
+          "reached": 30,
+          "tick_median": 2684.0,
+          "tick_p10": 2609.0,
+          "tick_p90": 2722.0
+        }
+      },
+      {
+        "bankrupt": 17,
+        "escape": {
+          "min_median": 26.324999999999978,
+          "min_p10": 18.308333333333373,
+          "min_p90": 32.82499999999989,
+          "reached": 30,
+          "tick_median": 243.0,
+          "tick_p10": 169.0,
+          "tick_p90": 303.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "без кредитов",
+        "t5_factory": {
+          "min_median": 197.69208333333933,
+          "min_p10": 172.47750000000022,
+          "min_p90": 244.0479166666717,
+          "reached": 13,
+          "tick_median": 2185.0,
+          "tick_p10": 1937.0,
+          "tick_p90": 2627.0
+        },
+        "t8_country": {
+          "min_median": 288.0367261904759,
+          "min_p10": 269.62095238094474,
+          "min_p90": 337.0834523809503,
+          "reached": 13,
+          "tick_median": 4033.0,
+          "tick_p10": 3876.0,
+          "tick_p90": 4456.0
+        },
+        "win_3_countries": {
+          "min_median": 294.6667261904756,
+          "min_p10": 277.24761904761095,
+          "min_p90": 343.8434523809557,
+          "reached": 13,
+          "tick_median": 4197.0,
+          "tick_p10": 4052.0,
+          "tick_p90": 4625.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 27.110416666666637,
+          "min_p10": 21.152083333333387,
+          "min_p90": 31.47083333333326,
+          "reached": 30,
+          "tick_median": 254.0,
+          "tick_p10": 196.0,
+          "tick_p90": 295.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "рефинансирование",
+        "t5_factory": {
+          "min_median": 78.05958333333199,
+          "min_p10": 74.85833333333198,
+          "min_p90": 83.53583333333194,
+          "reached": 30,
+          "tick_median": 956.0,
+          "tick_p10": 918.0,
+          "tick_p90": 1021.0
+        },
+        "t8_country": {
+          "min_median": 147.15261904762025,
+          "min_p10": 141.2105952380963,
+          "min_p90": 153.42315476190646,
+          "reached": 30,
+          "tick_median": 2340.0,
+          "tick_p10": 2253.0,
+          "tick_p90": 2442.0
+        },
+        "win_3_countries": {
+          "min_median": 152.7426190476199,
+          "min_p10": 147.6850595238104,
+          "min_p90": 158.9698214285728,
+          "reached": 30,
+          "tick_median": 2476.0,
+          "tick_p10": 2390.0,
+          "tick_p90": 2570.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 15.383333333333352,
+          "min_p10": 12.13333333333333,
+          "min_p90": 19.50000000000005,
+          "reached": 30,
+          "tick_median": 142.0,
+          "tick_p10": 112.0,
+          "tick_p90": 180.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "BRRRR (апгрейд+рефин)",
+        "t5_factory": {
+          "min_median": 91.89916666666521,
+          "min_p10": 87.20833333333192,
+          "min_p90": 96.50333333333177,
+          "reached": 30,
+          "tick_median": 1076.0,
+          "tick_p10": 1025.0,
+          "tick_p90": 1119.0
+        },
+        "t8_country": {
+          "min_median": 160.75005952381161,
+          "min_p10": 156.73202380952534,
+          "min_p90": 167.187261904763,
+          "reached": 30,
+          "tick_median": 2470.0,
+          "tick_p10": 2396.0,
+          "tick_p90": 2534.0
+        },
+        "win_3_countries": {
+          "min_median": 165.68630952381142,
+          "min_p10": 162.93238095238237,
+          "min_p90": 171.65541666666815,
+          "reached": 30,
+          "tick_median": 2584.0,
+          "tick_p10": 2545.0,
+          "tick_p90": 2641.0
+        }
+      },
+      {
+        "bankrupt": 0,
+        "escape": {
+          "min_median": 26.568749999999977,
+          "min_p10": 24.05000000000001,
+          "min_p90": 27.652083333333294,
+          "reached": 30,
+          "tick_median": 246.0,
+          "tick_p10": 222.0,
+          "tick_p90": 256.0
+        },
+        "profession": "teacher",
+        "runs": 30,
+        "scenario": "без событий",
+        "t5_factory": {
+          "min_median": 86.07083333333182,
+          "min_p10": 83.34624999999853,
+          "min_p90": 92.23499999999845,
+          "reached": 30,
+          "tick_median": 1063.0,
+          "tick_p10": 1025.0,
+          "tick_p90": 1128.0
+        },
+        "t8_country": {
+          "min_median": 162.37797619047805,
+          "min_p10": 157.43696428571644,
+          "min_p90": 165.74511904762076,
+          "reached": 30,
+          "tick_median": 2585.0,
+          "tick_p10": 2507.0,
+          "tick_p90": 2612.0
+        },
+        "win_3_countries": {
+          "min_median": 168.4879761904777,
+          "min_p10": 163.80696428571608,
+          "min_p90": 172.04958333333494,
+          "reached": 30,
+          "tick_median": 2723.0,
+          "tick_p10": 2654.0,
+          "tick_p90": 2760.0
+        }
+      }
+    ],
+    "t5_factory": {
+      "min_median": 86.73166666666538,
+      "min_p10": 79.375833333332,
+      "min_p90": 91.33583333333179,
+      "reached": 60,
+      "tick_median": 1060.0,
+      "tick_p10": 970.0,
+      "tick_p90": 1108.0
+    },
+    "t8_country": {
+      "min_median": 160.0876190476212,
+      "min_p10": 151.98892857142945,
+      "min_p90": 164.9769642857156,
+      "reached": 60,
+      "tick_median": 2529.0,
+      "tick_p10": 2436.0,
+      "tick_p90": 2598.0
+    },
+    "title": "База (текущие формулы, темп GDD)",
+    "win_3_countries": {
+      "min_median": 166.17517857143022,
+      "min_p10": 157.70892857142914,
+      "min_p90": 170.7789880952391,
+      "reached": 60,
+      "tick_median": 2672.0,
+      "tick_p10": 2579.0,
+      "tick_p90": 2729.0
+    }
+  },
+  "client_4x": {
+    "bankrupt": 0,
+    "escape": {
+      "min_median": 27.841666666666626,
+      "min_p10": 23.454166666666698,
+      "min_p90": 34.1520833333332,
+      "reached": 60,
+      "tick_median": 258.0,
+      "tick_p10": 218.0,
+      "tick_p90": 316.0
+    },
+    "events_median": 160.0,
+    "id": "client_4x",
+    "path": "data/variants/d1_baseline.json",
+    "profession": "teacher",
+    "runs": 60,
+    "scenarios": [],
+    "t5_factory": {
+      "min_median": 40.49499999999927,
+      "min_p10": 35.94499999999936,
+      "min_p90": 46.567083333333905,
+      "reached": 60,
+      "tick_median": 1060.0,
+      "tick_p10": 970.0,
+      "tick_p90": 1108.0
+    },
+    "t8_country": {
+      "min_median": 64.59916666667108,
+      "min_p10": 59.399166666669714,
+      "min_p90": 70.94208333333945,
+      "reached": 60,
+      "tick_median": 2529.0,
+      "tick_p10": 2436.0,
+      "tick_p90": 2598.0
+    },
+    "title": "Информ.: текущий клиент, авто-4× после выхода",
+    "win_3_countries": {
+      "min_median": 66.84708333333828,
+      "min_p10": 61.66875000000353,
+      "min_p90": 73.31458333334,
+      "reached": 60,
+      "tick_median": 2672.0,
+      "tick_p10": 2579.0,
+      "tick_p90": 2729.0
+    }
+  },
+  "meta": {
+    "gdd_targets": {
+      "escape_min": 29.0,
+      "factory_gdd_min": 114.0,
+      "factory_wish_min": [
+        20,
+        40
+      ],
+      "three_countries_min": 200.0
+    },
+    "note": "Минуты = интеграл 1/tempo по тикам × 1,3 (игрок медленнее бота, GDD §3.1). База считает минуты строго по таблице GDD, даже если в клиенте уже включён авто-4×. Вариант A и строка client_4x меняют только перевод тиков в минуты (и A — поле tempo_ticks_per_min_after_escape). B и C меняют пороги/LTV/NOI и пересчитывают экономику.",
+    "player_factor": 1.3,
+    "runs_main": 60,
+    "runs_scenarios": 30,
+    "sim_seconds": 14.025326568
+  }
+}

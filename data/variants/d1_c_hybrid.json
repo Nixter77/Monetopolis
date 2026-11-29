@@ -1,0 +1,287 @@
+{
+  "_comment": "D-1 вариант C (гибрид): умеренно ниже пороги T5–T8, выше max_ltv T4–T8 как суррогат «партнёрки/синдиката», мягкое ускорение часов после выхода (32–60 тик/мин, ~2× таблицы GDD), и лёгкое снижение цен T5–T8 ×0,70–0,80 только в симуляторе (_d1_asset_price_mult). Живые JSON не заменяются.",
+  "macro": {
+    "pi_start": 0.03,
+    "pi_mean": 0.03,
+    "pi_revert": 0.08,
+    "pi_sigma": 0.004,
+    "pi_min": 0.0,
+    "pi_max": 0.12,
+    "base_start": 0.05,
+    "base_premium": 0.03,
+    "base_revert": 0.025,
+    "base_sigma": 0.002,
+    "base_min": 0.02,
+    "base_max": 0.12,
+    "noi_passthrough": 0.9,
+    "value_passthrough": 0.95,
+    "salary_passthrough": 0.9,
+    "value_sigma": 0.004,
+    "deposit_spread": 0.04
+  },
+  "fees": {
+    "buy": 0.03,
+    "sell": 0.03,
+    "cap_gain_short": 0.3,
+    "cap_gain_long": 0.15,
+    "cap_gain_long_after": 12
+  },
+  "credit": {
+    "dsr_max": 0.7,
+    "card_rate_month": 0.024,
+    "card_limit_lv": 3.0,
+    "card_autopay": 0.5,
+    "forced_sale_price": 0.85
+  },
+  "rules": {
+    "sell_lock_ticks": 6,
+    "market_refresh_ticks": 6,
+    "listings_per_tier": 6,
+    "listing_price_min": 0.92,
+    "listing_price_max": 1.1,
+    "quality_min": 0.9,
+    "quality_max": 1.1,
+    "exit_streak": 3,
+    "severance_lv": 6.0,
+    "free_focus_bonus": 1.1,
+    "slots_base": 6,
+    "slots_per_tier": 2,
+    "max_countries": 6,
+    "win_countries": 3,
+    "win_hold_ticks": 12,
+    "crisis_ticks": 18,
+    "crisis_noi_floor": 0.85,
+    "crisis_recover_ticks": 36,
+    "modal_cooldown_ticks": 4,
+    "event_log_len": 50,
+    "history_len": 240
+  },
+  "salary_tax": [
+    [
+      2000,
+      0.1
+    ],
+    [
+      5000,
+      0.2
+    ],
+    [
+      15000,
+      0.3
+    ],
+    [
+      1e+18,
+      0.38
+    ]
+  ],
+  "speeds_sec_per_tick": [
+    3.0,
+    1.5,
+    0.75,
+    0.375
+  ],
+  "fast_speed_requires_free": true,
+  "tempo_ticks_per_min_by_tier": [
+    12,
+    12,
+    12,
+    16,
+    20,
+    24,
+    26,
+    28,
+    30
+  ],
+  "tiers": [
+    {
+      "tier": 1,
+      "name": "Уличная мелочь",
+      "unlock_nw": 0,
+      "requires_free": false,
+      "noi_rate": 0.022,
+      "max_ltv": 0.0,
+      "spread": 0.0,
+      "tax": 0.05
+    },
+    {
+      "tier": 2,
+      "name": "Недвижимость и лавки",
+      "unlock_nw": 15000,
+      "requires_free": false,
+      "noi_rate": 0.0085,
+      "max_ltv": 0.6,
+      "spread": 0.035,
+      "tax": 0.1
+    },
+    {
+      "tier": 3,
+      "name": "Малый бизнес",
+      "unlock_nw": 150000,
+      "requires_free": false,
+      "noi_rate": 0.0085,
+      "max_ltv": 0.6,
+      "spread": 0.03,
+      "tax": 0.15
+    },
+    {
+      "tier": 4,
+      "name": "Здания и франшизы",
+      "unlock_nw": 1500000.0,
+      "requires_free": true,
+      "noi_rate": 0.008,
+      "max_ltv": 0.65,
+      "spread": 0.025,
+      "tax": 0.18
+    },
+    {
+      "tier": 5,
+      "name": "Заводы",
+      "unlock_nw": 12000000.0,
+      "requires_free": true,
+      "noi_rate": 0.0078,
+      "max_ltv": 0.62,
+      "spread": 0.022,
+      "tax": 0.2
+    },
+    {
+      "tier": 6,
+      "name": "Корпорации",
+      "unlock_nw": 180000000.0,
+      "requires_free": true,
+      "noi_rate": 0.0073,
+      "max_ltv": 0.58,
+      "spread": 0.022,
+      "tax": 0.22
+    },
+    {
+      "tier": 7,
+      "name": "Инфраструктура",
+      "unlock_nw": 3200000000.0,
+      "requires_free": true,
+      "noi_rate": 0.0067,
+      "max_ltv": 0.52,
+      "spread": 0.018,
+      "tax": 0.24
+    },
+    {
+      "tier": 8,
+      "name": "Страны",
+      "unlock_nw": 55000000000.0,
+      "requires_free": true,
+      "noi_rate": 0.0062,
+      "max_ltv": 0.48,
+      "spread": 0.018,
+      "tax": 0.25
+    }
+  ],
+  "professions": [
+    {
+      "id": "courier",
+      "name": "Курьер",
+      "salary": 2400,
+      "living": 1700,
+      "cash": 1000,
+      "child_cost": 250
+    },
+    {
+      "id": "teacher",
+      "name": "Учитель",
+      "salary": 3200,
+      "living": 2200,
+      "cash": 2000,
+      "child_cost": 350
+    },
+    {
+      "id": "engineer",
+      "name": "Инженер",
+      "salary": 4800,
+      "living": 3300,
+      "cash": 3000,
+      "child_cost": 500
+    }
+  ],
+  "traps": [
+    {
+      "id": "car",
+      "name": "Новая машина в кредит",
+      "price": 30000,
+      "loan_rate": 0.12,
+      "loan_ticks": 60,
+      "upkeep": 80,
+      "depreciation": 0.012,
+      "status": 5
+    },
+    {
+      "id": "vacation",
+      "name": "Отпуск на островах",
+      "price": 3000,
+      "loan_rate": 0.0,
+      "loan_ticks": 0,
+      "upkeep": 0,
+      "depreciation": 0.0,
+      "status": 3
+    }
+  ],
+  "upgrades": {
+    "max_level": 5,
+    "stages": [
+      {
+        "name": "Стандарт",
+        "cost_ratio": 0.0,
+        "noi_mult": 1.0,
+        "value_add_mult": 0.0,
+        "vacancy_mult": 1.0,
+        "crisis_mult": 1.0
+      },
+      {
+        "name": "Ремонт",
+        "cost_ratio": 0.25,
+        "noi_mult": 1.28,
+        "value_add_mult": 1.0,
+        "vacancy_mult": 0.8,
+        "crisis_mult": 0.9
+      },
+      {
+        "name": "Брендинг",
+        "cost_ratio": 0.3,
+        "noi_mult": 1.62,
+        "value_add_mult": 1.0,
+        "vacancy_mult": 0.6,
+        "crisis_mult": 0.78
+      },
+      {
+        "name": "Автоматизация",
+        "cost_ratio": 0.35,
+        "noi_mult": 2.05,
+        "value_add_mult": 1.05,
+        "vacancy_mult": 0.4,
+        "crisis_mult": 0.64
+      },
+      {
+        "name": "Флагман",
+        "cost_ratio": 0.4,
+        "noi_mult": 2.65,
+        "value_add_mult": 1.1,
+        "vacancy_mult": 0.2,
+        "crisis_mult": 0.5
+      }
+    ]
+  },
+  "tempo_ticks_per_min_after_escape": [
+    12,
+    12,
+    12,
+    32,
+    40,
+    48,
+    52,
+    56,
+    60
+  ],
+  "_d1_asset_price_mult": {
+    "5": 0.7,
+    "6": 0.75,
+    "7": 0.8,
+    "8": 0.8
+  }
+}

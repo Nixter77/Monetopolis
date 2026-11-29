@@ -1,0 +1,53 @@
+# Agent notes — Monetopolis
+
+A playable Rust + macroquad 2D financial sim (Kiyosaki-inspired ideas, not a licensed product). WASM, static hosting. Owner speaks Russian; UI strings are Russian.
+
+## Commands (from `app/`)
+
+```bash
+cargo test                  # must stay green
+cargo test --release
+cargo run --release         # native 1280×720; sfx from ../assets/sfx
+./build.sh                  # wasm into dist/; portable macOS/Linux bash
+cd dist && python3 -m http.server 8000   # do not leave it running
+```
+
+Balance: `cargo run --release --bin balance_sim -- 60 teacher` then `python3 ../tools/balance_sim/plot.py`.
+
+Dev save at a given month: `cargo run --release --example make_save -- <seed> <tick> [modal|escape]`.
+
+## Layout
+
+- `data/*.json` — content, compiled in via `include_str!`.
+- `app/src/lib.rs` (`rdg_core`) — economy, bot, save, rivals. **No macroquad, no wall clock, no `rand` crate.**
+- `app/src/ui/` — screens, audio, localStorage plugin. All rendering in logical 1280×720, letterboxed.
+- `GDD.md` — design source of truth. `docs/DESIGN_V2.md` — approved character-UI plan.
+- `tools/economy_sim.py` — Resercher's reference sim; do not overwrite.
+
+## Conventions
+
+- Determinism: all chance is `hash01(seed, t, id, key)` (`src/rng.rs`). No `exp`/`ln`/`sin` in the sim core (Irwin–Hall gauss).
+- Player-facing text in Russian. Never use the strings “Cashflow”, “Rich Dad”, or “Fast Track” in the UI.
+- No background music. SFX only; prefer WAV (Safari < 18.4 cannot decode OGG).
+- Palette and sprite names: `assets/STYLE_GUIDE.md` (`ui_`, `bld_`, `char_`, `fx_`, `sfx_`, `font_`).
+- Save envelope `{v, crc, body}` in `src/save.rs`. New fields: `#[serde(default)]`. Bump `v` only with a migration.
+- Rust 2021, `f64` money, clamp with `MONEY_MAX`.
+
+## Source control
+
+- Public repo: https://github.com/Nixter77/Monetopolis (created 2026-11-30 at nixter's request). On-disk source of truth: `/Users/nikolay/gemini_projekts/mometopolis`.
+- Commit green work and use a **normal push** only. No force-push, no history rewrite.
+- `main` is the only long-lived branch. For new work, open a feature branch and **ask nixter before merging into `main`**.
+- Do not deploy to Vercel unless the owner explicitly asks.
+
+## Do / don't
+
+- Do not add secrets, API keys, or `.env` files.
+- Do not edit `GDD.md` or overwrite `tools/economy_sim.py`.
+- Do not merge `rdg_core` and UI. If you change economy formulas, add or update a test.
+- `cargo test` must pass before you claim done. After wasm changes, run `./build.sh` and report raw + gzip sizes.
+- Concept art in `docs/concept/` is AI-generated mockup reference, not final shippable sprites (no guaranteed license / grid). Placeholder crops are OK until an art source is chosen (D-V2-1).
+
+## Tests worth knowing
+
+Unit tests in `src/` (tax examples, format, save crc) plus `tests/economy.rs` (purchase examples from the GDD, DSR, slots, escape, bankruptcy, determinism, event gates) and rival tests (shared market, determinism of generated rivals, no double-buy). A change that shifts player RNG order will break determinism tests — process rivals *after* the existing player tick, with their own `id` salts.

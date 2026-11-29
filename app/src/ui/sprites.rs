@@ -1,0 +1,278 @@
+//! Спрайты, фоны и UI-иконки: грузятся асинхронно из assets/sprites/ (не раздувают wasm).
+use super::{pal, Gfx};
+use macroquad::prelude::*;
+use rdg_core::model::Look;
+use rdg_core::rivals;
+
+pub struct Sprites {
+    pub hero_front: Option<Texture2D>,
+    pub hero_back: Option<Texture2D>,
+    pub hero_happy: Option<Texture2D>,
+    pub hero_rich: Option<Texture2D>,
+    pub hero_worried: Option<Texture2D>,
+    pub hero_bankrupt: Option<Texture2D>,
+    pub arch: [Option<Texture2D>; 5],
+    pub realtor: Option<Texture2D>,
+    pub monty: Option<Texture2D>,
+    pub bg_title: Option<Texture2D>,
+    pub bg_meadow: Option<Texture2D>,
+    pub bg_street: Option<Texture2D>,
+    pub bg_city: Option<Texture2D>,
+    pub bg_market: Option<Texture2D>,
+    pub bld_t1: [Option<Texture2D>; 4],
+    pub bld_t2: [Option<Texture2D>; 4],
+    pub bld_t3: [Option<Texture2D>; 4],
+    pub bld_t4: [Option<Texture2D>; 4],
+    pub bld_t5: [Option<Texture2D>; 4],
+    pub bld_t6: [Option<Texture2D>; 4],
+    pub bld_t7: [Option<Texture2D>; 4],
+    pub bld_t8: [Option<Texture2D>; 4],
+    pub bld_tiers: [Option<Texture2D>; 7], // T2..T8 (fallback)
+    pub ic_coin: Option<Texture2D>,
+    pub ic_flow: Option<Texture2D>,
+    pub ic_expense: Option<Texture2D>,
+    pub ic_calendar: Option<Texture2D>,
+    pub ic_market: Option<Texture2D>,
+    pub ic_portfolio: Option<Texture2D>,
+    pub ic_events: Option<Texture2D>,
+    pub ic_trophy: Option<Texture2D>,
+    pub ic_wheel: Option<Texture2D>,
+    pub ic_bank: Option<Texture2D>,
+    pub badge_flagship: Option<Texture2D>,
+    pub trap_car: Option<Texture2D>,
+    pub trap_vacation: Option<Texture2D>,
+}
+
+async fn try_tex(rel: &str) -> Option<Texture2D> {
+    #[cfg(target_arch = "wasm32")]
+    let cands = [format!("assets/sprites/{rel}")];
+    #[cfg(not(target_arch = "wasm32"))]
+    let cands = [
+        format!("assets/sprites/{rel}"),
+        format!("../assets/sprites/{rel}"),
+        format!("dist/assets/sprites/{rel}"),
+    ];
+    for c in cands.iter() {
+        #[cfg(not(target_arch = "wasm32"))]
+        if !std::path::Path::new(c).exists() { continue; }
+        if let Ok(t) = load_texture(c).await {
+            t.set_filter(FilterMode::Linear);
+            return Some(t);
+        }
+    }
+    None
+}
+
+impl Sprites {
+    pub async fn load() -> Sprites {
+        Sprites {
+            hero_front: try_tex("placeholders/char_hero_front.png").await,
+            hero_back: match try_tex("characters/char_hero_back.png").await {
+                Some(t) => Some(t),
+                None => try_tex("placeholders/char_hero_back.png").await,
+            },
+            hero_happy: try_tex("characters/char_hero_happy.png").await,
+            hero_rich: try_tex("characters/char_hero_rich.png").await,
+            hero_worried: try_tex("characters/char_hero_worried.png").await,
+            hero_bankrupt: try_tex("characters/char_hero_bankrupt.png").await,
+            arch: [
+                match try_tex("characters/char_rival_business.png").await { Some(t) => Some(t), None => try_tex("placeholders/char_archetype_business.png").await },
+                match try_tex("characters/char_rival_coder.png").await { Some(t) => Some(t), None => try_tex("placeholders/char_archetype_coder.png").await },
+                match try_tex("characters/char_rival_tycoon.png").await { Some(t) => Some(t), None => try_tex("placeholders/char_archetype_tycoon.png").await },
+                match try_tex("characters/char_rival_teacher.png").await { Some(t) => Some(t), None => try_tex("placeholders/char_archetype_teacher.png").await },
+                match try_tex("characters/char_rival_farmer.png").await { Some(t) => Some(t), None => try_tex("placeholders/char_archetype_farmer.png").await },
+            ],
+            realtor: try_tex("characters/char_npc_realtor.png").await,
+            monty: try_tex("characters/char_npc_monty.png").await,
+            bg_title: try_tex("backgrounds/bg_title.png").await,
+            bg_meadow: try_tex("backgrounds/bg_board_meadow.png").await,
+            bg_street: try_tex("backgrounds/bg_board_street.png").await,
+            bg_city: try_tex("backgrounds/bg_board_city.png").await,
+            bg_market: try_tex("backgrounds/bg_market.png").await,
+            bld_t1: [
+                try_tex("buildings/bld_t1_lemonade.png").await,
+                try_tex("buildings/bld_t1_coffee_cart.png").await,
+                try_tex("buildings/bld_t1_donut_kiosk.png").await,
+                try_tex("buildings/bld_t1_scooters.png").await,
+            ],
+            bld_t2: [
+                try_tex("buildings/bld_t2_room.png").await,
+                try_tex("buildings/bld_t2_studio.png").await,
+                try_tex("buildings/bld_t2_flat.png").await,
+                try_tex("buildings/bld_t2_shop.png").await,
+            ],
+            bld_t3: [
+                try_tex("buildings/bld_t3_cafe.png").await,
+                try_tex("buildings/bld_t3_carwash.png").await,
+                try_tex("buildings/bld_t3_laundry.png").await,
+                try_tex("buildings/bld_t3_hostel.png").await,
+            ],
+            bld_t4: [
+                try_tex("buildings/bld_t4_apartments8.png").await,
+                try_tex("buildings/bld_t4_office_floor.png").await,
+                try_tex("buildings/bld_t4_mall.png").await,
+                try_tex("buildings/bld_t4_bakery_chain.png").await,
+            ],
+            bld_t5: [
+                try_tex("buildings/bld_t5_packaging.png").await,
+                try_tex("buildings/bld_t5_plastics.png").await,
+                try_tex("buildings/bld_t5_food_plant.png").await,
+                try_tex("buildings/bld_t5_electronics.png").await,
+            ],
+            bld_t6: [
+                try_tex("buildings/bld_t6_solar.png").await,
+                try_tex("buildings/bld_t6_seaport.png").await,
+                try_tex("buildings/bld_t6_logistics.png").await,
+                try_tex("buildings/bld_t6_petrochem.png").await,
+            ],
+            bld_t7: [
+                try_tex("buildings/bld_t7_bank.png").await,
+                try_tex("buildings/bld_t7_telecom.png").await,
+                try_tex("buildings/bld_t7_airport.png").await,
+                try_tex("buildings/bld_t7_energy.png").await,
+            ],
+            bld_t8: [
+                try_tex("buildings/bld_t8_monetia.png").await,
+                try_tex("buildings/bld_t8_groshia.png").await,
+                try_tex("buildings/bld_t8_dukatia.png").await,
+                try_tex("buildings/bld_t8_taleria.png").await,
+            ],
+            bld_tiers: [
+                try_tex("buildings/bld_t2.png").await,
+                try_tex("buildings/bld_t3.png").await,
+                try_tex("buildings/bld_t4.png").await,
+                try_tex("buildings/bld_t5.png").await,
+                try_tex("buildings/bld_t6.png").await,
+                try_tex("buildings/bld_t7.png").await,
+                try_tex("buildings/bld_t8.png").await,
+            ],
+            ic_coin: try_tex("ui/ui_icon_coin.png").await,
+            ic_flow: try_tex("ui/ui_icon_flow.png").await,
+            ic_expense: try_tex("ui/ui_icon_expense.png").await,
+            ic_calendar: try_tex("ui/ui_icon_calendar.png").await,
+            ic_market: try_tex("ui/ui_icon_market.png").await,
+            ic_portfolio: try_tex("ui/ui_icon_portfolio.png").await,
+            ic_events: try_tex("ui/ui_icon_events.png").await,
+            ic_trophy: try_tex("ui/ui_icon_trophy.png").await,
+            ic_wheel: try_tex("ui/ui_icon_wheel.png").await,
+            ic_bank: try_tex("ui/ui_icon_bank.png").await,
+            badge_flagship: try_tex("ui/ui_badge_flagship.png").await,
+            trap_car: try_tex("ui/ui_trap_car.png").await,
+            trap_vacation: try_tex("ui/ui_trap_vacation.png").await,
+        }
+    }
+
+    pub fn hero_mood(&self, free: bool, worried: bool, bankrupt: bool) -> Option<&Texture2D> {
+        if bankrupt { self.hero_bankrupt.as_ref().or(self.hero_front.as_ref()) }
+        else if worried { self.hero_worried.as_ref().or(self.hero_front.as_ref()) }
+        else if free { self.hero_rich.as_ref().or(self.hero_front.as_ref()) }
+        else { self.hero_happy.as_ref().or(self.hero_front.as_ref()) }
+    }
+
+    pub fn rival(&self, look: &Look) -> Option<&Texture2D> {
+        let name = rivals::archetype_of(look);
+        let i = rivals::ARCHETYPES.iter().position(|&n| n == name).unwrap_or(0);
+        self.arch[i].as_ref()
+    }
+
+    pub fn building(&self, kind: &str, tier: u8) -> Option<&Texture2D> {
+        match kind {
+            "t1_lemonade" => self.bld_t1[0].as_ref(),
+            "t1_coffee_cart" => self.bld_t1[1].as_ref(),
+            "t1_donut_kiosk" => self.bld_t1[2].as_ref(),
+            "t1_scooters" => self.bld_t1[3].as_ref(),
+            "t2_room" => self.bld_t2[0].as_ref().or(self.bld_tiers[0].as_ref()),
+            "t2_studio" => self.bld_t2[1].as_ref().or(self.bld_tiers[0].as_ref()),
+            "t2_flat" => self.bld_t2[2].as_ref().or(self.bld_tiers[0].as_ref()),
+            "t2_shop" => self.bld_t2[3].as_ref().or(self.bld_tiers[0].as_ref()),
+            "t3_cafe" => self.bld_t3[0].as_ref().or(self.bld_tiers[1].as_ref()),
+            "t3_carwash" => self.bld_t3[1].as_ref().or(self.bld_tiers[1].as_ref()),
+            "t3_laundry" => self.bld_t3[2].as_ref().or(self.bld_tiers[1].as_ref()),
+            "t3_hostel" => self.bld_t3[3].as_ref().or(self.bld_tiers[1].as_ref()),
+            "t4_apartments8" => self.bld_t4[0].as_ref().or(self.bld_tiers[2].as_ref()),
+            "t4_office_floor" => self.bld_t4[1].as_ref().or(self.bld_tiers[2].as_ref()),
+            "t4_mall" => self.bld_t4[2].as_ref().or(self.bld_tiers[2].as_ref()),
+            "t4_bakery_chain" => self.bld_t4[3].as_ref().or(self.bld_tiers[2].as_ref()),
+            "t5_packaging" => self.bld_t5[0].as_ref().or(self.bld_tiers[3].as_ref()),
+            "t5_plastics" => self.bld_t5[1].as_ref().or(self.bld_tiers[3].as_ref()),
+            "t5_food_plant" => self.bld_t5[2].as_ref().or(self.bld_tiers[3].as_ref()),
+            "t5_electronics" => self.bld_t5[3].as_ref().or(self.bld_tiers[3].as_ref()),
+            "t6_solar" => self.bld_t6[0].as_ref().or(self.bld_tiers[4].as_ref()),
+            "t6_seaport" => self.bld_t6[1].as_ref().or(self.bld_tiers[4].as_ref()),
+            "t6_logistics" => self.bld_t6[2].as_ref().or(self.bld_tiers[4].as_ref()),
+            "t6_petrochem" => self.bld_t6[3].as_ref().or(self.bld_tiers[4].as_ref()),
+            "t7_bank" => self.bld_t7[0].as_ref().or(self.bld_tiers[5].as_ref()),
+            "t7_telecom" => self.bld_t7[1].as_ref().or(self.bld_tiers[5].as_ref()),
+            "t7_airport" => self.bld_t7[2].as_ref().or(self.bld_tiers[5].as_ref()),
+            "t7_energy" => self.bld_t7[3].as_ref().or(self.bld_tiers[5].as_ref()),
+            "t8_monetia" => self.bld_t8[0].as_ref().or(self.bld_tiers[6].as_ref()),
+            "t8_groshia" => self.bld_t8[1].as_ref().or(self.bld_tiers[6].as_ref()),
+            "t8_dukatia" => self.bld_t8[2].as_ref().or(self.bld_tiers[6].as_ref()),
+            "t8_taleria" => self.bld_t8[3].as_ref().or(self.bld_tiers[6].as_ref()),
+            _ => {
+                if (2..=8).contains(&tier) {
+                    self.bld_tiers[(tier - 2) as usize].as_ref()
+                } else {
+                    self.bld_t1[0].as_ref()
+                }
+            }
+        }
+    }
+}
+
+impl Gfx {
+    pub fn texture(&self, tex: &Texture2D, x: f32, y: f32, w: f32, h: f32) {
+        self.texture_tint(tex, x, y, w, h, WHITE);
+    }
+
+    pub fn texture_tint(&self, tex: &Texture2D, x: f32, y: f32, w: f32, h: f32, tint: Color) {
+        draw_texture_ex(tex, self.tx(x), self.ty(y), tint, DrawTextureParams {
+            dest_size: Some(vec2(w * self.v.s, h * self.v.s)),
+            ..Default::default()
+        });
+    }
+
+    pub fn draw_bg(&self, tex: Option<&Texture2D>, fallback: Color) {
+        if let Some(t) = tex {
+            self.texture(t, 0.0, 0.0, super::W, super::H);
+        } else {
+            self.rect(0.0, 0.0, super::W, super::H, fallback);
+        }
+    }
+
+    /// Рисует спрайт с якорем внизу по центру и мягкой тенью-эллипсом. Возвращает (x, y, w, h).
+    pub fn draw_sprite_bottom(&self, tex: &Texture2D, cx: f32, foot_y: f32, h: f32, shadow_alpha: f32) -> (f32, f32, f32, f32) {
+        let aspect = if tex.height() > 0.0 { tex.width() / tex.height() } else { 1.0 };
+        let w = h * aspect;
+        let x = cx - w * 0.5;
+        let y = foot_y - h;
+        if shadow_alpha > 0.0 {
+            self.panel(cx - w * 0.34, foot_y - 7.0, w * 0.68, 14.0, Color { a: shadow_alpha, ..pal::INK });
+        }
+        self.texture(tex, x, y, w, h);
+        (x, y, w, h)
+    }
+
+    pub fn draw_icon(&self, tex: Option<&Texture2D>, x: f32, y: f32, sz: f32, fallback_col: Color) {
+        if let Some(t) = tex {
+            self.texture(t, x, y, sz, sz);
+        } else {
+            self.circle(x + sz * 0.5, y + sz * 0.5, sz * 0.42, fallback_col);
+        }
+    }
+
+    /// Рисует текстуру персонажа (или процедурный чиби-фоллбэк, если текстура не загрузилась); якорь — ноги.
+    pub fn character(&self, tex: Option<&Texture2D>, cx: f32, foot_y: f32, h: f32) -> (f32, f32, f32, f32) {
+        if let Some(t) = tex {
+            return self.draw_sprite_bottom(t, cx, foot_y, h, 0.28);
+        }
+        let w = h * 0.55;
+        let x = cx - w / 2.0;
+        let y = foot_y - h;
+        self.panel(cx - w * 0.35, foot_y - 6.0, w * 0.7, 10.0, Color { a: 0.28, ..pal::INK });
+        self.panel(cx - w * 0.28, foot_y - h * 0.52, w * 0.56, h * 0.48, pal::BLUE);
+        self.circle(cx, y + h * 0.28, h * 0.22, pal::INK);
+        self.circle(cx, y + h * 0.30, h * 0.19, pal::SKIN);
+        (x, y, w, h)
+    }
+}

@@ -1,0 +1,622 @@
+{
+ "_comment": "20 событий строго по GDD.md §8 (ID, p/тик, условия, эффекты, кулдауны, модалка/тикер). prob — вероятность за тик; проверка детерминированная hash01(seed, t, id). Модалок — не больше одной за тик, общий кулдаун модалок — rules.modal_cooldown_ticks (GDD §4.6). Тексты — по образцам GDD §8 (кроме C3–C11, L2–L9: написаны по таблице).",
+ "events": [
+  {
+   "id": "C1",
+   "kind": "crisis",
+   "title": "Пузырь лопнул",
+   "text": "Недвижимость и лавки дешевеют, арендаторы торгуются. Все активы −20%, доходы просели и вернутся за 18 месяцев.",
+   "prob": 0.005,
+   "modal": true,
+   "cooldown": 18,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "crisis"
+    }
+   ],
+   "requires_owned": {
+    "tiers": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "advice": "Кэш — это воздух в такие дни. Не продавай в панике."
+  },
+  {
+   "id": "C2",
+   "kind": "life",
+   "title": "Непредвиденные расходы",
+   "text": "Протекла крыша, заболел зуб — минус одна месячная сумма расходов. Не хватит кэша — добавит кредитная карта (2,4% в месяц).",
+   "prob": 0.015,
+   "modal": false,
+   "cooldown": 0,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "cash_lv",
+     "k": -1.0
+    }
+   ],
+   "card_below_frac": 0.8
+  },
+  {
+   "id": "C3",
+   "kind": "crisis",
+   "title": "Сокращение на работе",
+   "text": "Отдел закрыли. 4 месяца без зарплаты, пока ищете новую работу.",
+   "prob": 0.003,
+   "modal": true,
+   "cooldown": 120,
+   "phase": "rat",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "salary_pause",
+     "ticks": 4
+    }
+   ],
+   "advice": "Вот почему пассивный доход важнее зарплаты."
+  },
+  {
+   "id": "C4",
+   "kind": "life",
+   "title": "Появился ребёнок",
+   "text": "Поздравляем! Расходы выросли навсегда, а с ними и порог выхода из крысиных бегов.",
+   "prob": 0.004,
+   "modal": true,
+   "cooldown": 0,
+   "phase": "rat",
+   "min_tick": 0,
+   "once": true,
+   "effects": [
+    {
+     "type": "child"
+    }
+   ],
+   "max_tick": 399
+  },
+  {
+   "id": "C5",
+   "kind": "crisis",
+   "title": "Конкуренты открылись напротив",
+   "text": "У одного вашего объекта доход ×0,7 на 12 месяцев.",
+   "prob": 0.01,
+   "modal": false,
+   "cooldown": 24,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "noi_timer",
+     "mult": 0.7,
+     "ticks": 12,
+     "filter": {
+      "tiers": [
+       1,
+       2,
+       3
+      ]
+     },
+     "scope": "one",
+     "lucky": false
+    }
+   ],
+   "requires_owned": {
+    "tiers": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "C6",
+   "kind": "crisis",
+   "title": "Налоговая проверка",
+   "text": "Инспектор нашёл ошибки. Штраф — 3 месячных налога по всем активам.",
+   "prob": 0.004,
+   "modal": true,
+   "cooldown": 60,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "tax_audit",
+     "months": 3.0
+    }
+   ],
+   "requires_owned": {
+    "tiers": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   }
+  },
+  {
+   "id": "C7",
+   "kind": "crisis",
+   "title": "Пожар на производстве",
+   "text": "Один объект стоит 4 месяца, ремонт обойдётся в 3 месячных дохода объекта.",
+   "prob": 0.005,
+   "modal": true,
+   "cooldown": 36,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "noi_timer",
+     "mult": 0.0,
+     "ticks": 4,
+     "filter": {
+      "tiers": [
+       4,
+       5,
+       6
+      ]
+     },
+     "scope": "one",
+     "lucky": false
+    },
+    {
+     "type": "repair_noi",
+     "months": 3.0,
+     "filter": {
+      "tiers": [
+       4,
+       5,
+       6
+      ]
+     }
+    }
+   ],
+   "requires_owned": {
+    "tiers": [
+     4,
+     5,
+     6
+    ]
+   }
+  },
+  {
+   "id": "C8",
+   "kind": "crisis",
+   "title": "Забастовка",
+   "text": "Доход всех заводов и корпораций ×0,7 на 6 месяцев.",
+   "prob": 0.003,
+   "modal": false,
+   "cooldown": 36,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "noi_timer",
+     "mult": 0.7,
+     "ticks": 6,
+     "filter": {
+      "tiers": [
+       5,
+       6
+      ]
+     },
+     "scope": "all",
+     "lucky": false
+    }
+   ],
+   "requires_owned": {
+    "tiers": [
+     5,
+     6
+    ]
+   }
+  },
+  {
+   "id": "C9",
+   "kind": "crisis",
+   "title": "Санкции",
+   "text": "Один крупный объект под санкциями: доход ×0,6 на 24 месяца.",
+   "prob": 0.003,
+   "modal": true,
+   "cooldown": 48,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "noi_timer",
+     "mult": 0.6,
+     "ticks": 24,
+     "filter": {
+      "tiers": [
+       6,
+       7
+      ]
+     },
+     "scope": "one",
+     "lucky": false
+    }
+   ],
+   "requires_owned": {
+    "tiers": [
+     6,
+     7
+    ]
+   }
+  },
+  {
+   "id": "C10",
+   "kind": "crisis",
+   "title": "Переворот в стране",
+   "text": "В одной из ваших стран сменилась власть. Можно заплатить дипломатический взнос (2 месячных дохода страны) и смягчить удар.",
+   "prob": 0.004,
+   "modal": true,
+   "cooldown": 48,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [],
+   "requires_owned": {
+    "tiers": [
+     8
+    ]
+   },
+   "choice": {
+    "accept_label": "Заплатить взнос",
+    "decline_label": "Ничего не делать",
+    "accept": [
+     {
+      "type": "repair_noi",
+      "months": 2.0,
+      "filter": {
+       "tiers": [
+        8
+       ]
+      }
+     },
+     {
+      "type": "value_mult",
+      "mult": 0.95,
+      "filter": {
+       "tiers": [
+        8
+       ]
+      },
+      "scope": "one"
+     },
+     {
+      "type": "noi_timer",
+      "mult": 0.7,
+      "ticks": 6,
+      "filter": {
+       "tiers": [
+        8
+       ]
+      },
+      "scope": "one",
+      "lucky": false
+     }
+    ],
+    "decline": [
+     {
+      "type": "value_mult",
+      "mult": 0.85,
+      "filter": {
+       "tiers": [
+        8
+       ]
+      },
+      "scope": "one"
+     },
+     {
+      "type": "noi_timer",
+      "mult": 0.5,
+      "ticks": 18,
+      "filter": {
+       "tiers": [
+        8
+       ]
+      },
+      "scope": "one",
+      "lucky": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "C11",
+   "kind": "crisis",
+   "title": "Центробанк поднял ставки",
+   "text": "Ключевая ставка +2 п.п. Новые кредиты дороже, старые — по фиксированной ставке.",
+   "prob": 0.004,
+   "modal": false,
+   "cooldown": 0,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "rate_shift",
+     "pp": 0.02
+    }
+   ],
+   "requires_unlocked": 2
+  },
+  {
+   "id": "L1",
+   "kind": "lucky",
+   "title": "Срочная распродажа",
+   "text": "Хозяин уезжает и продаёт объект за 75% базовой цены. Перепродать можно будет только через 24 месяца.",
+   "prob": 0.012,
+   "modal": true,
+   "cooldown": 24,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [],
+   "requires_unlocked": 2,
+   "choice": {
+    "accept_label": "Купить",
+    "decline_label": "Пропустить",
+    "accept": [
+     {
+      "type": "discount_listing",
+      "discount": 0.75,
+      "lock": 24
+     },
+     {
+      "type": "open_market"
+     }
+    ],
+    "decline": []
+   }
+  },
+  {
+   "id": "L2",
+   "kind": "lucky",
+   "title": "Повышение на работе",
+   "text": "Начальник оценил вашу работу: зарплата ×1,10 навсегда.",
+   "prob": 0.005,
+   "modal": true,
+   "cooldown": 60,
+   "phase": "rat",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "salary_mult",
+     "mult": 1.1
+    }
+   ]
+  },
+  {
+   "id": "L3",
+   "kind": "lucky",
+   "title": "Район в моде",
+   "text": "Один объект подорожал на 15%, доход ×1,10 на 24 месяца (в тест выхода не входит).",
+   "prob": 0.008,
+   "modal": true,
+   "cooldown": 24,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "value_mult",
+     "mult": 1.15,
+     "filter": {
+      "tiers": [
+       2,
+       3,
+       4
+      ]
+     },
+     "scope": "one"
+    },
+    {
+     "type": "noi_timer",
+     "mult": 1.1,
+     "ticks": 24,
+     "filter": {
+      "tiers": [
+       2,
+       3,
+       4
+      ]
+     },
+     "scope": "one",
+     "lucky": true
+    }
+   ],
+   "requires_owned": {
+    "tiers": [
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "id": "L4",
+   "kind": "lucky",
+   "title": "Ролик стал вирусным",
+   "text": "Блогер снял ролик про ваш объект: доход ×2 на 3 месяца.",
+   "prob": 0.01,
+   "modal": false,
+   "cooldown": 12,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "noi_timer",
+     "mult": 2.0,
+     "ticks": 3,
+     "filter": {
+      "tiers": [
+       1,
+       2,
+       3
+      ]
+     },
+     "scope": "one",
+     "lucky": true
+    }
+   ],
+   "requires_owned": {
+    "tiers": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "L5",
+   "kind": "lucky",
+   "title": "Госзаказ",
+   "text": "Один объект получил госзаказ: доход ×1,25 на 24 месяца.",
+   "prob": 0.006,
+   "modal": true,
+   "cooldown": 36,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "noi_timer",
+     "mult": 1.25,
+     "ticks": 24,
+     "filter": {
+      "tiers": [
+       3,
+       4,
+       5,
+       6
+      ]
+     },
+     "scope": "one",
+     "lucky": true
+    }
+   ],
+   "requires_owned": {
+    "tiers": [
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  },
+  {
+   "id": "L6",
+   "kind": "lucky",
+   "title": "Налоговые каникулы",
+   "text": "Налог на активы ×0,5 на 12 месяцев.",
+   "prob": 0.005,
+   "modal": false,
+   "cooldown": 60,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "tax_timer",
+     "mult": 0.5,
+     "ticks": 12
+    }
+   ],
+   "requires_unlocked": 4
+  },
+  {
+   "id": "L7",
+   "kind": "lucky",
+   "title": "Наследство от тёти",
+   "text": "Тётя Зина оставила вам наследство: +4 месячные суммы расходов. Машина в кредит или актив? Дядя Монти знает ответ.",
+   "prob": 0.0015,
+   "modal": true,
+   "cooldown": 0,
+   "phase": "rat",
+   "min_tick": 24,
+   "once": true,
+   "effects": [
+    {
+     "type": "cash_lv",
+     "k": 4.0
+    }
+   ]
+  },
+  {
+   "id": "L8",
+   "kind": "lucky",
+   "title": "Льготный кредит",
+   "text": "Банк предлагает скидку −2 п.п. на ставку следующего нового кредита (действует 12 месяцев).",
+   "prob": 0.005,
+   "modal": true,
+   "cooldown": 48,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [],
+   "requires_unlocked": 2,
+   "choice": {
+    "accept_label": "Принять",
+    "decline_label": "Пропустить",
+    "accept": [
+     {
+      "type": "loan_discount",
+      "pp": 0.02,
+      "ticks": 12
+     }
+    ],
+    "decline": []
+   }
+  },
+  {
+   "id": "L9",
+   "kind": "lucky",
+   "title": "Иностранный инвестор",
+   "text": "Инвестор оценил одну из ваших стран: стоимость ×1,20.",
+   "prob": 0.005,
+   "modal": true,
+   "cooldown": 36,
+   "phase": "any",
+   "min_tick": 0,
+   "once": false,
+   "effects": [
+    {
+     "type": "value_mult",
+     "mult": 1.2,
+     "filter": {
+      "tiers": [
+       8
+      ]
+     },
+     "scope": "one"
+    }
+   ],
+   "requires_owned": {
+    "tiers": [
+     8
+    ]
+   }
+  }
+ ]
+}
