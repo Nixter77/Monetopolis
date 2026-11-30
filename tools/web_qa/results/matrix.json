@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-11-30T18:07:15.028Z",
-  "gitRev": "5b5e4bdae024121976d7694c489ed88e3385605d",
+  "generatedAt": "2026-11-30T20:08:28.144Z",
+  "gitRev": "c4607151ec806ce98e5899c51d7e84bb8af2ce70",
   "playwright": "1.65.1",
   "chromium": "159.0.8154.6",
   "webkit": "27.2",
-  "host": "darwin 24.6.0",
+  "host": "linux 6.12.113+",
   "port": 8779,
   "localUrl": "http://127.0.0.1:8779/?nosw=1",
   "prodUrl": "https://monetopolis.vercel.app/?nosw=1",
   "wasmContentType": "application/wasm",
-  "appCompatSha256": "604c94d503f647249a9bbe7c3e9136c60652685b0c4df90094d853d29e4a1a9c",
-  "siteCompatSha256": "604c94d503f647249a9bbe7c3e9136c60652685b0c4df90094d853d29e4a1a9c",
+  "appCompatSha256": "1bdc4952e910201edf1a41308798bf8a86627b91490021aaeb0709f511907260",
+  "siteCompatSha256": "1bdc4952e910201edf1a41308798bf8a86627b91490021aaeb0709f511907260",
   "siteCompatHasQualityFlag": true,
   "perfHarness": "tools/web_perf/run.mjs отсутствует, не вызывался и не копировался",
   "notRun": [
@@ -69,7 +69,7 @@
           "deleted": 1
         }
       },
-      "elapsedMs": 681,
+      "elapsedMs": 881,
       "notes": "пустая страница, исходник app/web/rdg_compat.js, не site/ и не production"
     },
     {
@@ -89,7 +89,7 @@
       "blockerErrors": [],
       "probe": {
         "nativeDpr": 2,
-        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc.",
         "hasOwnGetter": true,
         "readsLayout": false,
@@ -106,7 +106,7 @@
           "deleted": 2
         }
       },
-      "elapsedMs": 172,
+      "elapsedMs": 58,
       "notes": "пустая страница: флаг __rdgQuality не должен менять DPR Chromium"
     },
     {
@@ -148,32 +148,33 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": false,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 52,
+        "n": 151,
         "window_ms": 3000,
-        "avg_ms": 59.3,
-        "p50_ms": 50.1,
-        "p95_ms": 83.4,
-        "fps_from_avg": 16.9
+        "avg_ms": 20,
+        "p50_ms": 16.7,
+        "p95_ms": 33.4,
+        "fps_from_avg": 50.1
       },
       "networkIdle": true,
       "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
-        "A preload for 'http://127.0.0.1:8779/rich-dad-game.wasm' is found, but is not used because the request credentials mode does not match. Consider taking a look at crossorigin attribute.",
         "No glRenderbufferStorageMultisample function in gl.js",
         "No glFramebufferRenderbuffer function in gl.js",
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
         "No glBlitFramebuffer function in gl.js",
-        "[.WebGL-0x13c00e0a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x13c00e0a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x13c00e0a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x13c00e0a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        "WebGL: INVALID_VALUE: texImage2D: width or height out of range",
+        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range",
+        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range",
+        "[.WebGL-0x151c003c2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x151c003c2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x151c003c2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
       ],
       "dialogs": [],
       "httpErrors": [],
@@ -183,7 +184,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4366
+      "elapsedMs": 5846
     },
     {
       "hideExt": false,
@@ -223,20 +224,23 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          window.__rdgDprCap",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 145,
+        "n": 186,
         "window_ms": 3000,
-        "avg_ms": 20.7,
-        "p50_ms": 17,
-        "p95_ms": 44,
-        "fps_from_avg": 48.3
+        "avg_ms": 16.1,
+        "p50_ms": 16,
+        "p95_ms": 17,
+        "fps_from_avg": 62
       },
       "networkIdle": true,
-      "audioErrors": [],
+      "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed"
+      ],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -255,7 +259,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5948
+      "elapsedMs": 4844
     },
     {
       "hideExt": false,
@@ -295,20 +299,23 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          window.__rdgDprCap",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 179,
+        "n": 136,
         "window_ms": 3000,
-        "avg_ms": 16.9,
-        "p50_ms": 17,
-        "p95_ms": 25,
-        "fps_from_avg": 59.3
+        "avg_ms": 22.1,
+        "p50_ms": 22,
+        "p95_ms": 26,
+        "fps_from_avg": 45.3
       },
       "networkIdle": true,
-      "audioErrors": [],
+      "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed"
+      ],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -327,7 +334,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 6219
+      "elapsedMs": 4773
     },
     {
       "hideExt": false,
@@ -353,10 +360,8 @@
       "kind": "game",
       "url": "http://127.0.0.1:8779/?nosw=1",
       "finalUrl": "http://127.0.0.1:8779/?nosw=1",
-      "pass": false,
-      "fails": [
-        "ошибки консоли/страницы: 2"
-      ],
+      "pass": true,
+      "fails": [],
       "probe": {
         "canvasW": 2560,
         "canvasH": 1440,
@@ -370,25 +375,21 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": false,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 14,
+        "n": 39,
         "window_ms": 3000,
-        "avg_ms": 341.7,
-        "p50_ms": 133.3,
-        "p95_ms": 2516.5,
-        "fps_from_avg": 2.9
+        "avg_ms": 79.1,
+        "p50_ms": 83.3,
+        "p95_ms": 83.4,
+        "fps_from_avg": 12.6
       },
       "networkIdle": true,
       "audioErrors": [],
-      "blockerErrors": [
-        "glBindTexture called with an already deleted texture ID 20!",
-        "glBindTexture called with an already deleted texture ID 20!"
-      ],
+      "blockerErrors": [],
       "warnings": [
-        "A preload for 'http://127.0.0.1:8779/rich-dad-game.wasm' is found, but is not used because the request credentials mode does not match. Consider taking a look at crossorigin attribute.",
         "No glRenderbufferStorageMultisample function in gl.js",
         "No glFramebufferRenderbuffer function in gl.js",
         "No glCheckFramebufferStatus function in gl.js",
@@ -404,7 +405,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 7332
+      "elapsedMs": 5323
     },
     {
       "hideExt": true,
@@ -445,28 +446,32 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": true,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 45,
+        "n": 166,
         "window_ms": 3000,
-        "avg_ms": 68.1,
-        "p50_ms": 66.7,
-        "p95_ms": 116.6,
-        "fps_from_avg": 14.7
+        "avg_ms": 18.2,
+        "p50_ms": 16.7,
+        "p95_ms": 33.3,
+        "fps_from_avg": 55
       },
       "networkIdle": true,
       "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
-        "A preload for 'http://127.0.0.1:8779/rich-dad-game.wasm' is found, but is not used because the request credentials mode does not match. Consider taking a look at crossorigin attribute.",
         "No glRenderbufferStorageMultisample function in gl.js",
         "No glFramebufferRenderbuffer function in gl.js",
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
-        "No glBlitFramebuffer function in gl.js"
+        "No glBlitFramebuffer function in gl.js",
+        "WebGL: INVALID_VALUE: texImage2D: width or height out of range",
+        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range",
+        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range",
+        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range",
+        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range"
       ],
       "dialogs": [],
       "httpErrors": [],
@@ -476,7 +481,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5306
+      "elapsedMs": 5408
     },
     {
       "hideExt": true,
@@ -516,20 +521,23 @@
         "inst": true,
         "version": "WebGL 1.0",
         "hideInstalled": true,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          window.__rdgDprCap",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 180,
+        "n": 181,
         "window_ms": 3000,
-        "avg_ms": 16.7,
-        "p50_ms": 17,
-        "p95_ms": 22,
-        "fps_from_avg": 60
+        "avg_ms": 16.5,
+        "p50_ms": 16,
+        "p95_ms": 17,
+        "fps_from_avg": 60.5
       },
       "networkIdle": true,
-      "audioErrors": [],
+      "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed"
+      ],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -548,7 +556,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 6363
+      "elapsedMs": 4728
     },
     {
       "hideExt": false,
@@ -589,22 +597,21 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": false,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 44,
+        "n": 148,
         "window_ms": 3000,
-        "avg_ms": 70.1,
-        "p50_ms": 66.7,
-        "p95_ms": 100.1,
-        "fps_from_avg": 14.3
+        "avg_ms": 20.4,
+        "p50_ms": 16.7,
+        "p95_ms": 33.4,
+        "fps_from_avg": 49.1
       },
       "networkIdle": true,
       "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
-        "A preload for 'http://127.0.0.1:8779/rich-dad-game.wasm' is found, but is not used because the request credentials mode does not match. Consider taking a look at crossorigin attribute.",
         "No glRenderbufferStorageMultisample function in gl.js",
         "No glFramebufferRenderbuffer function in gl.js",
         "No glCheckFramebufferStatus function in gl.js",
@@ -620,7 +627,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4594
+      "elapsedMs": 4157
     },
     {
       "hideExt": false,
@@ -660,20 +667,23 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          window.__rdgDprCap",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 180,
+        "n": 182,
         "window_ms": 3000,
-        "avg_ms": 16.7,
-        "p50_ms": 17,
-        "p95_ms": 20,
-        "fps_from_avg": 60
+        "avg_ms": 16.5,
+        "p50_ms": 16,
+        "p95_ms": 17,
+        "fps_from_avg": 60.8
       },
       "networkIdle": true,
-      "audioErrors": [],
+      "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed"
+      ],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -692,7 +702,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5344
+      "elapsedMs": 4286
     },
     {
       "hideExt": false,
@@ -732,21 +742,24 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          window.__rdgDprCap",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc.",
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 180,
+        "n": 126,
         "window_ms": 3000,
-        "avg_ms": 16.7,
-        "p50_ms": 17,
-        "p95_ms": 23,
-        "fps_from_avg": 60
+        "avg_ms": 23.9,
+        "p50_ms": 23,
+        "p95_ms": 28,
+        "fps_from_avg": 41.8
       },
       "networkIdle": true,
-      "audioErrors": [],
+      "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed"
+      ],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -765,7 +778,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 6284
+      "elapsedMs": 4703
     },
     {
       "hideExt": false,
@@ -806,21 +819,24 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          window.__rdgDprCap",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc.",
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 153,
+        "n": 184,
         "window_ms": 3000,
-        "avg_ms": 19.7,
-        "p50_ms": 20,
-        "p95_ms": 28,
-        "fps_from_avg": 50.8
+        "avg_ms": 16.2,
+        "p50_ms": 16,
+        "p95_ms": 18,
+        "fps_from_avg": 61.6
       },
       "networkIdle": true,
-      "audioErrors": [],
+      "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed"
+      ],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -839,7 +855,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5855
+      "elapsedMs": 4316
     },
     {
       "hideExt": false,
@@ -880,21 +896,24 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          window.__rdgDprCap",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc.",
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 104,
+        "n": 141,
         "window_ms": 3000,
-        "avg_ms": 28.9,
-        "p50_ms": 31,
-        "p95_ms": 40,
-        "fps_from_avg": 34.6
+        "avg_ms": 21.3,
+        "p50_ms": 21,
+        "p95_ms": 24,
+        "fps_from_avg": 47
       },
       "networkIdle": true,
-      "audioErrors": [],
+      "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed"
+      ],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -913,7 +932,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 6872
+      "elapsedMs": 7056
     },
     {
       "hideExt": false,
@@ -939,10 +958,8 @@
       "kind": "game",
       "url": "http://127.0.0.1:8779/?nosw=1",
       "finalUrl": "http://127.0.0.1:8779/?nosw=1",
-      "pass": false,
-      "fails": [
-        "ошибки консоли/страницы: 2"
-      ],
+      "pass": true,
+      "fails": [],
       "probe": {
         "canvasW": 2560,
         "canvasH": 1440,
@@ -957,26 +974,22 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": false,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc.",
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 19,
+        "n": 43,
         "window_ms": 3000,
-        "avg_ms": 287.7,
-        "p50_ms": 133.4,
-        "p95_ms": 2533.3,
-        "fps_from_avg": 3.5
+        "avg_ms": 71.3,
+        "p50_ms": 66.7,
+        "p95_ms": 83.4,
+        "fps_from_avg": 14
       },
       "networkIdle": true,
       "audioErrors": [],
-      "blockerErrors": [
-        "glBindTexture called with an already deleted texture ID 20!",
-        "glBindTexture called with an already deleted texture ID 20!"
-      ],
+      "blockerErrors": [],
       "warnings": [
-        "A preload for 'http://127.0.0.1:8779/rich-dad-game.wasm' is found, but is not used because the request credentials mode does not match. Consider taking a look at crossorigin attribute.",
         "No glRenderbufferStorageMultisample function in gl.js",
         "No glFramebufferRenderbuffer function in gl.js",
         "No glCheckFramebufferStatus function in gl.js",
@@ -992,7 +1005,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 9986
+      "elapsedMs": 5713
     },
     {
       "hideExt": false,
@@ -1033,16 +1046,16 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": false,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 96,
+        "n": 166,
         "window_ms": 3000,
-        "avg_ms": 31.9,
-        "p50_ms": 33.3,
-        "p95_ms": 66.6,
-        "fps_from_avg": 31.3
+        "avg_ms": 18.2,
+        "p50_ms": 16.7,
+        "p95_ms": 33.3,
+        "fps_from_avg": 55
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -1063,7 +1076,7 @@
         "rdg_storage.js",
         "rich-dad-game.wasm"
       ],
-      "elapsedMs": 4557
+      "elapsedMs": 27224
     },
     {
       "hideExt": false,
@@ -1108,15 +1121,18 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 175,
+        "n": 184,
         "window_ms": 3000,
-        "avg_ms": 17.1,
-        "p50_ms": 17,
-        "p95_ms": 22,
-        "fps_from_avg": 58.4
+        "avg_ms": 16.3,
+        "p50_ms": 16,
+        "p95_ms": 17,
+        "fps_from_avg": 61.4
       },
       "networkIdle": true,
-      "audioErrors": [],
+      "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed"
+      ],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -1134,7 +1150,7 @@
         "rdg_storage.js",
         "rich-dad-game.wasm"
       ],
-      "elapsedMs": 6564
+      "elapsedMs": 5573
     }
   ]
 }
