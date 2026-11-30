@@ -66,8 +66,18 @@
       stash[UTF8ToString(kp, kl)] = UTF8ToString(vp, vl);
     };
     importObject.env.rdg_ui_ready = function () {
+      try { window.__rdgGameReady = true; } catch (e) {}
+      if (typeof window.__rdgMarkGameReady === "function") {
+        window.__rdgMarkGameReady();
+        return;
+      }
       var el = document.getElementById("loader");
       if (el) { el.style.display = "none"; }
+    };
+    importObject.env.rdg_load_progress = function (done, total, phase) {
+      if (typeof window.__rdgAssetProgress === "function") {
+        window.__rdgAssetProgress(done, total, phase);
+      }
     };
     importObject.env.rdg_prompt_export = function (vp, vl) {
       try {

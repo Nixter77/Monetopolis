@@ -364,7 +364,7 @@ def all_groups(ids: dict[str, str]) -> list[dict]:
     del ids
     groups = []
     for name, files, tier in building_groups():
-        groups.append((name, files, "nearest", tier, (0.5, 1.0), False))
+        groups.append((name, files, "linear", tier, (0.5, 1.0), False))
     ui = sorted((SPRITES / "ui").glob("*.png"))
     groups.append(("boot_ui", ui, "linear", None, (0.5, 0.5), False))
     chars = sorted((SPRITES / "characters").glob("*.png")) + sorted((SPRITES / "placeholders").glob("*.png"))

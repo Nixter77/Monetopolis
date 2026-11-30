@@ -1037,6 +1037,11 @@ impl App {
                 g.text_c(&t, W / 2.0, ty + 10.0, 17.0, Color { a: oa, ..tc });
             } else { self.toast = None; }
         }
+        let (ld, lt, lp) = self.sprites.load_progress();
+        storage::report_progress(ld, lt, lp);
+        if lt > 0 && ld < lt {
+            g.draw_load_bar(ld, lt, lp);
+        }
         // letterbox поверх (рамки вне 16:9)
         let v = g.v;
         if v.ox > 0.5 { draw_rectangle(0.0, 0.0, v.ox, screen_height(), pal::BG); draw_rectangle(screen_width() - v.ox, 0.0, v.ox, screen_height(), pal::BG); }
@@ -1123,7 +1128,7 @@ impl App {
     // ================= экраны =================
     fn draw_title(&mut self, g: &Gfx) {
         let now = get_time();
-        g.draw_bg(self.sprites.bg_title.as_ref(), pal::INK);
+        g.draw_bg(self.sprites.bg_title.as_ref(), pal::BG);
         // мягкая вуаль на нижней половине для читаемости футера
         g.rect(0.0, 646.0, W, 74.0, Color { a: 0.62, ..pal::BG });
 

@@ -63,6 +63,7 @@ pub struct Sprites {
     boot_open: u32,
     scene_open: u32,
     scene_started: bool,
+    jobs_started: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -196,8 +197,9 @@ async fn read_bytes(path: &str) -> Option<Vec<u8>> {
     load_file(path).await.ok()
 }
 
-fn filter_of(name: &str) -> FilterMode {
-    if name == "linear" { FilterMode::Linear } else { FilterMode::Nearest }
+fn filter_of(_name: &str) -> FilterMode {
+    // Мультяшные спрайты 256×256, не пиксель-арт: Linear, как на main.
+    FilterMode::Linear
 }
 
 /// PNG через `Image` (Result). Не `Texture2D::from_file_with_format`: тот паникует на битом файле.
@@ -394,6 +396,7 @@ impl Sprites {
             boot_open: 0,
             scene_open: 0,
             scene_started: false,
+            jobs_started: 0,
         }
     }
 
@@ -426,6 +429,21 @@ impl Sprites {
 
     pub fn boot_ready(&self) -> bool {
         self.boot_open == 0
+    }
+
+    /// (готово, всего, фаза 0=boot, 1=сцена, 2=прочее). Для полосы загрузки.
+    pub fn load_progress(&self) -> (u32, u32, u32) {
+        let pending = (self.atlas_jobs.len() + self.loose_jobs.len() + self.queue.len()) as u32;
+        let total = self.jobs_started.max(pending);
+        let done = total.saturating_sub(pending);
+        let phase = if self.boot_open > 0 {
+            0
+        } else if self.scene_started && !self.scene_bgs {
+            1
+        } else {
+            2
+        };
+        (done, total, phase)
     }
 
     pub fn request_scene_backgrounds(&mut self) {
@@ -545,6 +563,7 @@ impl Sprites {
         if scene {
             self.scene_open = self.scene_open.saturating_add(1);
         }
+        self.jobs_started = self.jobs_started.saturating_add(1);
         let name = stem.to_string();
         let co = start_coroutine(async move { load_atlas_payload(name).await });
         self.atlas_jobs.push(AtlasJob { stem: stem.to_string(), after, co });
@@ -623,6 +642,7 @@ impl Sprites {
         if scene {
             self.scene_open = self.scene_open.saturating_add(1);
         }
+        self.jobs_started = self.jobs_started.saturating_add(1);
         let rel_s = rel.to_string();
         let co = start_coroutine(async move { read_sprite_bytes(rel_s).await });
         self.loose_jobs.push(LooseJob {
@@ -716,7 +736,7 @@ impl Sprites {
             if self.bld_named.contains_key(*name) {
                 continue;
             }
-            self.start_loose(&format!("buildings/{name}.png"), FilterMode::Nearest, name, false, false, Some(tier));
+            self.start_loose(&format!("buildings/{name}.png"), FilterMode::Linear, name, false, false, Some(tier));
         }
         // если все имена уже есть — тир готов сразу
         if !self.loose_jobs.iter().any(|j| j.tier == Some(tier)) {
@@ -1013,8 +1033,50 @@ impl Gfx {
         if let Some(t) = tex {
             self.texture(t, 0.0, 0.0, super::W, super::H);
         } else {
-            self.rect(0.0, 0.0, super::W, super::H, fallback);
+            self.draw_bg_placeholder(fallback);
         }
+    }
+
+    /// Плейсхолдер, пока атлас фона качается: градиент, не чёрный экран.
+    pub fn draw_bg_placeholder(&self, mid: Color) {
+        let lift = |c: Color, d: f32| Color {
+            r: (c.r + d).clamp(0.08, 1.0),
+            g: (c.g + d).clamp(0.08, 1.0),
+            b: (c.b + d).clamp(0.10, 1.0),
+            a: 1.0,
+        };
+        let top = lift(mid, 0.16);
+        let bot = lift(mid, -0.04);
+        let bands = 12;
+        let h = super::H / bands as f32;
+        for i in 0..bands {
+            let t = i as f32 / (bands - 1).max(1) as f32;
+            let col = Color {
+                r: top.r + (bot.r - top.r) * t,
+                g: top.g + (bot.g - top.g) * t,
+                b: top.b + (bot.b - top.b) * t,
+                a: 1.0,
+            };
+            self.rect(0.0, i as f32 * h, super::W, h + 0.5, col);
+        }
+    }
+
+    pub fn draw_load_bar(&self, done: u32, total: u32, phase: u32) {
+        if total == 0 || done >= total { return; }
+        let pct = (done as f32 / total as f32).clamp(0.0, 1.0);
+        let label = match phase {
+            0 => "Загрузка",
+            1 => "Фоны сцены",
+            _ => "Ресурсы",
+        };
+        let bar_w = 420.0;
+        let x = (super::W - bar_w) * 0.5;
+        let y = 640.0;
+        self.panel_r(x - 18.0, y - 14.0, bar_w + 36.0, 52.0, 12.0, Color { a: 0.88, ..super::pal::NAVY_DEEP });
+        self.panel_r(x, y + 8.0, bar_w, 10.0, 5.0, super::pal::PANEL);
+        self.panel_r(x, y + 8.0, (bar_w * pct).max(8.0), 10.0, 5.0, super::pal::GOLD);
+        let text = format!("{label} · {}%", (pct * 100.0).round() as u32);
+        self.text_c(&text, super::W * 0.5, y - 8.0, 16.0, super::pal::CREAM);
     }
 
     /// Рисует спрайт с якорем внизу по центру и мягкой тенью-эллипсом. Возвращает (x, y, w, h).

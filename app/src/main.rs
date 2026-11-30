@@ -19,7 +19,13 @@ fn window_conf() -> Conf {
     }
 }
 
-fn draw_splash(font: &Font, v: View) {
+fn fresh_font() -> Font {
+    let mut font = load_ttf_font_from_bytes(FONT).expect("шрифт");
+    font.set_filter(FilterMode::Linear);
+    font
+}
+
+fn draw_splash(font: &Font, v: View, sprites: &Sprites) {
     clear_background(ui::pal::BG);
     let g_load = Gfx {
         v,
@@ -29,13 +35,19 @@ fn draw_splash(font: &Font, v: View) {
         shake: Vec2::ZERO,
         colorblind: false,
     };
+    g_load.draw_bg_placeholder(ui::pal::BG);
     g_load.text_c("МОНЕТОПОЛИС", ui::W / 2.0, 310.0, 40.0, ui::pal::GOLD);
-    g_load.text_c("Загрузка ресурсов…", ui::W / 2.0, 370.0, 20.0, ui::pal::CREAM);
+    let (done, total, phase) = sprites.load_progress();
+    if total > 0 && done < total {
+        g_load.draw_load_bar(done, total, phase);
+    } else {
+        g_load.text_c("Загрузка ресурсов…", ui::W / 2.0, 370.0, 20.0, ui::pal::CREAM);
+    }
 }
 
 #[macroquad::main(window_conf)]
 async fn main() {
-    let font = load_ttf_font_from_bytes(FONT).expect("шрифт");
+    let font = fresh_font();
     let v0 = View::current();
     // Полный набор глифов и кеглей до первого next_frame — иначе на Chromium DPR 2
     // атлас шрифта растёт посреди кадра и miniquad биндит уже удалённую текстуру.
@@ -46,14 +58,29 @@ async fn main() {
     audio.start_critical();
     let mut sprites = Sprites::blank();
     sprites.start_boot();
+    let boot_t0 = get_time();
 
     // Держим заставку на экране, пока критический звук и boot-атласы качаются (без чёрных кадров).
+    let mut font = font;
     loop {
+        let vk = View::current();
+        let wk = font_warm_key(vk);
+        if wk != last_warm {
+            font = fresh_font();
+            warmup_font(&font, vk, FONT_WARM_SIZES);
+            last_warm = wk;
+        }
         audio.poll();
         sprites.poll();
-        draw_splash(&font, View::current());
+        let (d, tot, ph) = sprites.load_progress();
+        storage::report_progress(d, tot, ph);
+        draw_splash(&font, View::current(), &sprites);
+
         next_frame().await;
-        if audio.critical_ready() && sprites.boot_ready() {
+        // Звук не держит заставку: в WebKit декод WAV может не ответить вовсе.
+        // Клик догрузится позже; ждём только boot-атласы (и короткий шанс звуку).
+        let audio_ok = audio.critical_ready() || get_time() - boot_t0 > 1.2;
+        if sprites.boot_ready() && audio_ok {
             break;
         }
     }
@@ -75,6 +102,9 @@ async fn main() {
         g.v = View::current();
         let warm = font_warm_key(g.v);
         if warm != last_warm {
+            // Новый атлас вместо дорастания старого: иначе после смены DPR/масштаба
+            // он удваивается до 8–16K и текст рисуется пустыми плашками.
+            g.font = fresh_font();
             warmup_font(&g.font, g.v, FONT_WARM_SIZES);
             last_warm = warm;
         }
