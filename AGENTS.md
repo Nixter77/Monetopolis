@@ -23,6 +23,7 @@ Dev save at a given month: `cargo run --release --example make_save -- <seed> <t
 - `app/src/ui/` — screens, audio, localStorage plugin. All rendering in logical 1280×720, letterboxed.
 - `GDD.md` — design source of truth. `docs/DESIGN_V2.md` — approved character-UI plan.
 - `tools/economy_sim.py` — Resercher's reference sim; do not overwrite.
+- `TASK_FOR_OTHER_MODEL.md` — brief for another model (save/replay studio in `tools/save_studio/`, branch `feat/save-studio`). Do not start that work on `feat/more-purchases` and do not edit the live game catalog or `site/`.
 
 ## Conventions
 
