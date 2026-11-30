@@ -71,6 +71,8 @@ pub struct Balance {
 pub struct AssetDef {
     pub id: String, pub tier: u8, pub name: String, pub price: f64, pub vacancy: f64,
     pub upkeep_share: f64, pub crisis_sens: f64, #[serde(default)] pub tags: Vec<String>, pub sprite: String,
+    /// Необязательный оттенок повторно используемого спрайта, RGB 0–255. Нет поля = без оттенка.
+    #[serde(default)] pub tint: Option<[u8; 3]>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -207,9 +209,19 @@ mod tests {
     #[test]
     fn embedded_data_parses() {
         let d = GameData::load_embedded().unwrap();
-        assert_eq!(d.assets.len(), 32);
+        assert_eq!(d.assets.len(), 96);
         assert!(d.events.len() >= 15);
-        for t in 1..=8u8 { assert_eq!(d.assets.iter().filter(|a| a.tier == t).count(), 4); }
+        for t in 1..=8u8 { assert_eq!(d.assets.iter().filter(|a| a.tier == t).count(), 12); }
+        // исходные 32 вида и их цены гибрида C на месте
+        assert!((d.asset_def("t1_lemonade").unwrap().price - 1_500.0).abs() < 1e-9);
+        assert!((d.asset_def("t2_studio").unwrap().price - 48_000.0).abs() < 1e-9);
+        assert!((d.asset_def("t8_taleria").unwrap().price - 1_200_000_000_000.0).abs() < 1.0);
+        assert!(d.assets.iter().all(|a| !a.sprite.is_empty()));
+        let houses = d.assets.iter().filter(|a| a.tags.iter().any(|x| x == "realty")).count();
+        let countries = d.assets.iter().filter(|a| a.tier == 8).count();
+        assert_eq!(houses, 12);
+        assert_eq!(countries, 12);
+        assert_eq!(d.assets.len() - houses - countries, 72);
     }
     #[test]
     fn salary_tax_matches_gdd_examples() {

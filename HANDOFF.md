@@ -6,7 +6,7 @@
 
 ## Состояние сейчас
 
-- Полная экономика по `GDD.md` (8 тиров, 32 актива, 20 событий, кредиты, выход из крысиных бегов, страны) + **система улучшений бизнесов Ур. 1 → Ур. 5 «Флагман»** (рост NOI ×1,00…×2,65, рост рыночной оценки / BRRRR-синергия с рефинансированием, снижение простоя до 0,2× и удара кризиса до 0,5×, учёт капвложений в `basis`) + `State::replay` с логом действий и безаппроксимационный `pow_int` в ядре.
+- Полная экономика по `GDD.md` (8 тиров, **96 активов** — по 12 на тир, исходные 32 вида сохранены; 20 событий, кредиты, выход из крысиных бегов, страны) + **система улучшений бизнесов Ур. 1 → Ур. 5 «Флагман»** (рост NOI ×1,00…×2,65, рост рыночной оценки / BRRRR-синергия с рефинансированием, снижение простоя до 0,2× и удара кризиса до 0,5×, учёт капвложений в `basis`) + `State::replay` с логом действий и безаппроксимационный `pow_int` в ядре.
 - Все 10 звуковых эффектов (WAV) из GDD §6.1 подключены: 4 базовых + 6 новых (`sfx_sell_asset`, `sfx_ui_click`, `sfx_crisis`, `sfx_lucky`, `sfx_build_upgrade`, `sfx_escape`).
 - **Графика и UI апгрейднуты под стиль концептов (`main_screen.jpg`, `market_event.jpg`) — Фаза 1–5 + полный арт 32/32 зданий**:
   - 5 полноэкранных фонов 1280×720 (`bg_title`, `bg_board_meadow`, `bg_board_street`, `bg_board_city`, `bg_market`) в PNG-8;
@@ -16,10 +16,10 @@
   - **главный экран без тёмных плашек**: мягкие виньетки вместо глухих полос, 3 плавающие кнопки `РЫНОК`/`ПОРТФЕЛЬ`/`СОБЫТИЯ` прямо над пейзажем, 3 точки серии выхода на баре «Крысиных бегов», цветные карточки соперников по архетипам, корона `badge_flagship` и пилюли `+$X/мес` у зданий;
   - **инспектор и экраны**: тёплые кремовые карточки Профессии, скруглённый полосатый навес на Рынке, шапка `header` с пилюлями Кэш/Слоты/Месяц, индикаторы карты и ЛДН на вкладке `Банк`, график «Пассив vs Расходы» в Фин. отчёте, карточки Лавки соблазнов с Дядей Монти и улучшенная таблица-сравнение «Было » Станет».
 - Все спрайты и фоны грузятся асинхронно из `dist/assets/sprites/`, за счёт чего **wasm укладывается в бюджет GDD**: `1 168 146` байт (~1,11 МБ) raw / `428 378` байт (~418 КБ) gzip -9 (проверено 29.11.2026 через `bash tools/verify_release.sh`: `sfx: 10, png: 76`, `verify_release: OK`).
-- 33 теста (`cargo test` и `cargo test --release`): все зелёные (5 unit + 28 интеграционных), 0 предупреждений компилятора. Порог: `bash tools/verify_release.sh`.
+- `cargo test` и `cargo test --release` зелёные (в т.ч. разбор 96 активов и покрытие витрины по всем видам). Порог: `bash tools/verify_release.sh`.
 - Подробное послание и рекомендации для следующих моделей: `docs/NEXT_MODELS_HANDOFF.md`.
-- **D-1 решено nixter 29.11.2026: гибрид C** — живой дефолт в `data/balance.json` и `data/assets.json`, после выхода авто-2× (не 4×). Официальный прогон 60 сидов: выход ≈ 27,8 мин, завод ≈ 53,2 мин, первая страна ≈ 84,2 мин, три страны ≈ 86,7 мин. См. `docs/BALANCE_D1.md`.
-- Публичный репозиторий: https://github.com/Nixter77/Monetopolis (создан 30.11.2026 по просьбе nixter). На Vercel пока не деплоили.
+- **D-1 решено nixter 29.11.2026: гибрид C** — живой дефолт в `data/balance.json` и `data/assets.json`, после выхода авто-2× (не 4×). Официальный прогон 60 сидов на 32 видах: выход ≈ 27,8 мин, завод ≈ 53,2 мин, первая страна ≈ 84,2 мин, три страны ≈ 86,7 мин. После расширения каталога до 96 видов (30.11.2026, `feat/more-purchases`, тот же гибрид C, цены исходных 32 не трогали): выход **28,3 мин** (тик 262), завод **54,1** (953), первая страна **85,4** (2206), три страны **88,0** (2338), банкротств **0/60**. См. `docs/BALANCE_D1.md` §10.
+- Публичный репозиторий: https://github.com/Nixter77/Monetopolis (создан 30.11.2026 по просьбе nixter). Production: https://monetopolis.vercel.app (CLI-деплой `site/` с `feat/vercel-deploy`).
 - Секретов в репозитории нет. Ключи, токены и `.env` сюда не класть.
 
 ## Как собрать на macOS (Intel или Apple Silicon)
@@ -79,7 +79,7 @@ cd dist && python3 -m http.server 8000
 
 ## Открытые решения
 
-Из `docs/ROADMAP.md`: **D-1 решено nixter 29.11.2026: гибрид C** (после выхода авто-2×, плечо T4–T8, мягкие цены T5–T8; завод ≈ 53 мин, три страны ≈ 87 мин), **D-2** название «Монетополис», **D-3 решено 29.11.2026** (возврат цен после кризиса за 36 месяцев), **D-4** пересэмпл и имена звуков, **D-5** шрифт Nunito, **D-6** клавиши M = рынок и N = звук, **D-7** только десктоп или сразу тач, **D-8 решено nixter 30.11.2026: публичный репозиторий** [Nixter77/Monetopolis](https://github.com/Nixter77/Monetopolis) (изначально в дорожной карте фигурировал приватный; опубликован публично по явной просьбе). Деплой на Vercel по-прежнему ждёт отдельного «можно».
+Из `docs/ROADMAP.md`: **D-1 решено nixter 29.11.2026: гибрид C** (после выхода авто-2×, плечо T4–T8, мягкие цены T5–T8; завод ≈ 53 мин, три страны ≈ 87 мин), **D-2** название «Монетополис», **D-3 решено 29.11.2026** (возврат цен после кризиса за 36 месяцев), **D-4** пересэмпл и имена звуков, **D-5** шрифт Nunito, **D-6** клавиши M = рынок и N = звук, **D-7** только десктоп или сразу тач, **D-8 решено nixter 30.11.2026: публичный репозиторий** [Nixter77/Monetopolis](https://github.com/Nixter77/Monetopolis) (изначально в дорожной карте фигурировал приватный; опубликован публично по явной просьбе). Production уже на [https://monetopolis.vercel.app](https://monetopolis.vercel.app) (CLI-деплой `site/` с `feat/vercel-deploy`; в `main` не слито). Расширенный каталог — ветка `feat/more-purchases`, на production не выкладывать без «можно». Для другой модели есть отдельное большое задание: `TASK_FOR_OTHER_MODEL.md` (студия реплеев и миграции сохранений, ветка `feat/save-studio`).
 
 Из `docs/DESIGN_V2.md` (стиль макетов **одобрен**, итерации позже): **D-V2-1** источник финального арта (нарисовать / сгенерировать / купить пак), **D-V2-2** герой фиксированный или конструктор, **D-V2-3** строгие комбинации частей, **D-V2-4** не вводить XP/уровни с макета (рекомендуется не вводить), **D-V2-5** соперники покупают только в конце тика, когда время идёт (так и сделано), **D-V2-6** старые сохранения без соперников, **D-V2-7** сколько соперников по умолчанию (в прототипе 4), **D-V2-8** режим «только я».
 
@@ -99,7 +99,8 @@ cd dist && python3 -m http.server 8000
 1. Скачать архив / скопировать папку на Mac, прогнать `cd app && cargo test && cargo run --release`.
 2. Поиграть в v2 (`cargo run --release` или `./build.sh` + локальный сервер): герой, город, соперники, рынок, кнопка «ТОП» / клавиша R — рейтинг. Замечания по ощущению — в итерацию арта и баланса соперников. Wasm сейчас ~1,47 МБ raw / ~844 КБ gzip из-за встроенных PNG-заглушек (выше потолка GDD 1,2 МБ) — потом вынести в `dist/assets/`.
 3. Ответить на оставшиеся D-2, D-4…D-7 и D-V2-1 (источник арта). D-1 (гибрид C), D-3 и D-8 (публичный репозиторий) уже закрыты.
-4. Деплой на Vercel делается из каталога `site/` (ветка `feat/vercel-deploy`; в `main` — только после явного «можно»).
+4. Production уже живой с `feat/vercel-deploy`. Обновления каталога деплоить как **preview** ветки `feat/more-purchases`, не заменять production и не сливать в `main` без явного «можно».
+5. Задание для другой модели лежит в корне: `TASK_FOR_OTHER_MODEL.md` (изолированная студия `tools/save_studio/`, ветка `feat/save-studio`).
 
 ---
 
@@ -112,4 +113,4 @@ cd app && cargo test && cargo run --release
 ./build.sh && cd dist && python3 -m http.server 8000   # stop with Ctrl+C
 ```
 
-Design v2 is implemented in this prototype (chibi hero in the foreground, cartoon town, 4 AI rivals sharing the market, speech bubbles, leaderboard). Look is approved; final art is still open (D-V2-1). Details: `docs/DESIGN_V2.md`, screenshots in `docs/screenshots/`. Public repo: https://github.com/Nixter77/Monetopolis. Commit green work and use a normal push only (no force-push). Use feature branches and ask nixter before merging into `main`. Vercel Hobby deploy is the prebuilt `site/` folder; ask before merging into `main`. Do not commit secrets. Do not overwrite `GDD.md` or `tools/economy_sim.py`. Keep `rdg_core` free of macroquad and keep `cargo test` green. Full map, pending decisions (D-2, D-4…D-7, D-V2-*) and next steps are in the Russian sections above and in `AGENTS.md`. D-1 was decided by nixter on 2026-11-29 as hybrid C; D-8 (public repo) on 2026-11-30.
+Design v2 is implemented in this prototype (chibi hero in the foreground, cartoon town, 4 AI rivals sharing the market, speech bubbles, leaderboard). Look is approved; final art is still open (D-V2-1). Details: `docs/DESIGN_V2.md`, screenshots in `docs/screenshots/`. Public repo: https://github.com/Nixter77/Monetopolis. Commit green work and use a normal push only (no force-push). Use feature branches and ask nixter before merging into `main`. Vercel Hobby deploy is the prebuilt `site/` folder; ask before merging into `main`. Do not commit secrets. Do not overwrite `GDD.md` or `tools/economy_sim.py`. Keep `rdg_core` free of macroquad and keep `cargo test` green. Full map, pending decisions (D-2, D-4…D-7, D-V2-*) and next steps are in the Russian sections above and in `AGENTS.md`. D-1 was decided by nixter on 2026-11-29 as hybrid C; D-8 (public repo) on 2026-11-30. Catalog is 96 assets (12 per tier) on `feat/more-purchases`; production stays on the previous 32-asset build until nixter says go. A large isolated brief for another model is in `TASK_FOR_OTHER_MODEL.md`.

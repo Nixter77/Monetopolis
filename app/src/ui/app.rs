@@ -718,6 +718,14 @@ impl App {
         }
     }
 
+
+    fn building_look(&self, kind: &str, tier: u8) -> (Option<&Texture2D>, Color) {
+        let def = self.d.asset_def(kind);
+        let sprite = def.map(|a| a.sprite.as_str()).unwrap_or("");
+        let tint = def.and_then(|a| a.tint).map(|[r, g, b]| Color::from_rgba(r, g, b, 255)).unwrap_or(WHITE);
+        (self.sprites.building_of(kind, sprite, tier), tint)
+    }
+
     fn draw_building(&self, g: &Gfx, cx: f32, foot: f32, kind: &str, tier: u8, level: u8, name: &str, cf: f64, vacant: bool, crisis: bool, boom: bool, locked: bool, can_upgrade: bool, pop: f32, now: f64) -> bool {
         let cb = g.colorblind;
         let bob = if pop >= 1.0 { (now * 1.5 + cx as f64 * 0.017).sin() as f32 * 1.7 } else { 0.0 };
@@ -743,8 +751,9 @@ impl App {
             g.panel_r(cx - 50.0, foot - 10.0, 100.0, 20.0, 10.0, Color { a: 0.45, ..pal::GOLD });
         }
 
-        if let Some(tex) = self.sprites.building(kind, tier) {
-            g.draw_sprite_bottom(tex, cx, foot, h, 0.30);
+        let (tex, tint) = self.building_look(kind, tier);
+        if let Some(tex) = tex {
+            g.draw_sprite_bottom_tint(tex, cx, foot, h, 0.30, tint);
         } else {
             let bw = 72.0 * sc;
             g.panel(cx - bw * 0.5, foot - h, bw, h, pal::tier(tier));
@@ -1362,8 +1371,9 @@ impl App {
 
                 let def = self.d.asset_def(&l.kind).unwrap();
                 let icon_sz = if rows == 3 { 48.0 } else { 76.0 };
-                if let Some(tex) = self.sprites.building(&l.kind, l.tier) {
-                    g.draw_sprite_bottom(tex, cx + 44.0, cy + 16.0 + icon_sz, icon_sz, 0.16);
+                let (tex, tint) = self.building_look(&l.kind, l.tier);
+                if let Some(tex) = tex {
+                    g.draw_sprite_bottom_tint(tex, cx + 44.0, cy + 16.0 + icon_sz, icon_sz, 0.16, tint);
                 } else {
                     g.rect(cx + 14.0, cy + 18.0, icon_sz * 0.7, icon_sz * 0.7, pal::tier(l.tier));
                 }
@@ -1601,8 +1611,9 @@ impl App {
                     let y = 168.0 + (r - self.port_scroll) as f32 * 32.0;
                     let name = self.d.asset_def(&a.kind).map(|d| d.name.clone()).unwrap_or_default();
                     g.panel_r(16.0, y - 2.0, 1248.0, 30.0, 6.0, if r % 2 == 0 { pal::INK } else { Color { a: 0.90, ..pal::PANEL } });
-                    if let Some(tex) = self.sprites.building(&a.kind, a.tier) {
-                        g.texture(tex, 20.0, y, 26.0, 26.0);
+                    let (tex, tint) = self.building_look(&a.kind, a.tier);
+                    if let Some(tex) = tex {
+                        g.texture_tint(tex, 20.0, y, 26.0, 26.0, tint);
                     }
                     g.text(&name.chars().take(22).collect::<String>(), 52.0, y + 3.0, 17.0, pal::CREAM);
                     g.text(&format!("T{}", a.tier), 308.0, y + 3.0, 17.0, pal::tier(a.tier));
@@ -2143,8 +2154,9 @@ impl App {
         if a.level >= max_lvl {
             g.panel_r(304.0, 286.0, 164.0, 28.0, 14.0, Color { a: 0.45, ..pal::GOLD });
         }
-        if let Some(tex) = self.sprites.building(&a.kind, a.tier) {
-            g.draw_sprite_bottom(tex, 386.0, 304.0, 132.0, 0.28);
+        let (tex, tint) = self.building_look(&a.kind, a.tier);
+        if let Some(tex) = tex {
+            g.draw_sprite_bottom_tint(tex, 386.0, 304.0, 132.0, 0.28, tint);
         }
         g.text(&format!("Качество: {:.0}%", a.quality * 100.0), 290.0, 326.0, 15.0, pal::INK);
         g.text(&format!("Владение: {} мес.", s.t.saturating_sub(a.bought_t)), 290.0, 350.0, 15.0, pal::PANEL);

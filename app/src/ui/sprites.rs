@@ -3,6 +3,7 @@ use super::{pal, Gfx};
 use macroquad::prelude::*;
 use rdg_core::model::Look;
 use rdg_core::rivals;
+use std::collections::HashMap;
 
 pub struct Sprites {
     pub hero_front: Option<Texture2D>,
@@ -41,6 +42,8 @@ pub struct Sprites {
     pub badge_flagship: Option<Texture2D>,
     pub trap_car: Option<Texture2D>,
     pub trap_vacation: Option<Texture2D>,
+    /// Имя файла без пути (`bld_t1_lemonade`) → текстура. Новые активы переиспользуют эти ключи.
+    bld_named: HashMap<String, Texture2D>,
 }
 
 async fn try_tex(rel: &str) -> Option<Texture2D> {
@@ -65,7 +68,7 @@ async fn try_tex(rel: &str) -> Option<Texture2D> {
 
 impl Sprites {
     pub async fn load() -> Sprites {
-        Sprites {
+        let mut s = Sprites {
             hero_front: try_tex("placeholders/char_hero_front.png").await,
             hero_back: match try_tex("characters/char_hero_back.png").await {
                 Some(t) => Some(t),
@@ -159,6 +162,98 @@ impl Sprites {
             badge_flagship: try_tex("ui/ui_badge_flagship.png").await,
             trap_car: try_tex("ui/ui_trap_car.png").await,
             trap_vacation: try_tex("ui/ui_trap_vacation.png").await,
+            bld_named: HashMap::new(),
+        };
+        s.index_buildings();
+        s
+    }
+
+    fn index_buildings(&mut self) {
+        let named: [(&str, Option<&Texture2D>); 39] = [
+            ("bld_t1_lemonade", self.bld_t1[0].as_ref()),
+            ("bld_t1_coffee_cart", self.bld_t1[1].as_ref()),
+            ("bld_t1_donut_kiosk", self.bld_t1[2].as_ref()),
+            ("bld_t1_scooters", self.bld_t1[3].as_ref()),
+            ("bld_t2_room", self.bld_t2[0].as_ref()),
+            ("bld_t2_studio", self.bld_t2[1].as_ref()),
+            ("bld_t2_flat", self.bld_t2[2].as_ref()),
+            ("bld_t2_shop", self.bld_t2[3].as_ref()),
+            ("bld_t3_cafe", self.bld_t3[0].as_ref()),
+            ("bld_t3_carwash", self.bld_t3[1].as_ref()),
+            ("bld_t3_laundry", self.bld_t3[2].as_ref()),
+            ("bld_t3_hostel", self.bld_t3[3].as_ref()),
+            ("bld_t4_apartments8", self.bld_t4[0].as_ref()),
+            ("bld_t4_office_floor", self.bld_t4[1].as_ref()),
+            ("bld_t4_mall", self.bld_t4[2].as_ref()),
+            ("bld_t4_bakery_chain", self.bld_t4[3].as_ref()),
+            ("bld_t5_packaging", self.bld_t5[0].as_ref()),
+            ("bld_t5_plastics", self.bld_t5[1].as_ref()),
+            ("bld_t5_food_plant", self.bld_t5[2].as_ref()),
+            ("bld_t5_electronics", self.bld_t5[3].as_ref()),
+            ("bld_t6_solar", self.bld_t6[0].as_ref()),
+            ("bld_t6_seaport", self.bld_t6[1].as_ref()),
+            ("bld_t6_logistics", self.bld_t6[2].as_ref()),
+            ("bld_t6_petrochem", self.bld_t6[3].as_ref()),
+            ("bld_t7_bank", self.bld_t7[0].as_ref()),
+            ("bld_t7_telecom", self.bld_t7[1].as_ref()),
+            ("bld_t7_airport", self.bld_t7[2].as_ref()),
+            ("bld_t7_energy", self.bld_t7[3].as_ref()),
+            ("bld_t8_monetia", self.bld_t8[0].as_ref()),
+            ("bld_t8_groshia", self.bld_t8[1].as_ref()),
+            ("bld_t8_dukatia", self.bld_t8[2].as_ref()),
+            ("bld_t8_taleria", self.bld_t8[3].as_ref()),
+            ("bld_t2", self.bld_tiers[0].as_ref()),
+            ("bld_t3", self.bld_tiers[1].as_ref()),
+            ("bld_t4", self.bld_tiers[2].as_ref()),
+            ("bld_t5", self.bld_tiers[3].as_ref()),
+            ("bld_t6", self.bld_tiers[4].as_ref()),
+            ("bld_t7", self.bld_tiers[5].as_ref()),
+            ("bld_t8", self.bld_tiers[6].as_ref()),
+        ];
+        for (key, tex) in named {
+            if let Some(tex) = tex {
+                self.bld_named.insert(key.to_string(), tex.clone());
+            }
+        }
+        // исходные id активов совпадают со стемом спрайта
+        let aliases: [(&str, &str); 32] = [
+            ("t1_lemonade", "bld_t1_lemonade"),
+            ("t1_coffee_cart", "bld_t1_coffee_cart"),
+            ("t1_donut_kiosk", "bld_t1_donut_kiosk"),
+            ("t1_scooters", "bld_t1_scooters"),
+            ("t2_room", "bld_t2_room"),
+            ("t2_studio", "bld_t2_studio"),
+            ("t2_flat", "bld_t2_flat"),
+            ("t2_shop", "bld_t2_shop"),
+            ("t3_cafe", "bld_t3_cafe"),
+            ("t3_carwash", "bld_t3_carwash"),
+            ("t3_laundry", "bld_t3_laundry"),
+            ("t3_hostel", "bld_t3_hostel"),
+            ("t4_apartments8", "bld_t4_apartments8"),
+            ("t4_office_floor", "bld_t4_office_floor"),
+            ("t4_mall", "bld_t4_mall"),
+            ("t4_bakery_chain", "bld_t4_bakery_chain"),
+            ("t5_packaging", "bld_t5_packaging"),
+            ("t5_plastics", "bld_t5_plastics"),
+            ("t5_food_plant", "bld_t5_food_plant"),
+            ("t5_electronics", "bld_t5_electronics"),
+            ("t6_solar", "bld_t6_solar"),
+            ("t6_seaport", "bld_t6_seaport"),
+            ("t6_logistics", "bld_t6_logistics"),
+            ("t6_petrochem", "bld_t6_petrochem"),
+            ("t7_bank", "bld_t7_bank"),
+            ("t7_telecom", "bld_t7_telecom"),
+            ("t7_airport", "bld_t7_airport"),
+            ("t7_energy", "bld_t7_energy"),
+            ("t8_monetia", "bld_t8_monetia"),
+            ("t8_groshia", "bld_t8_groshia"),
+            ("t8_dukatia", "bld_t8_dukatia"),
+            ("t8_taleria", "bld_t8_taleria"),
+        ];
+        for (id, sprite) in aliases {
+            if let Some(tex) = self.bld_named.get(sprite).cloned() {
+                self.bld_named.insert(id.to_string(), tex);
+            }
         }
     }
 
@@ -175,7 +270,17 @@ impl Sprites {
         self.arch[i].as_ref()
     }
 
+    #[allow(dead_code)]
     pub fn building(&self, kind: &str, tier: u8) -> Option<&Texture2D> {
+        self.building_of(kind, "", tier)
+    }
+
+    /// Сначала поле `sprite` из каталога, затем id вида, затем прежний match / силуэт тира.
+    pub fn building_of(&self, kind: &str, sprite: &str, tier: u8) -> Option<&Texture2D> {
+        if !sprite.is_empty() {
+            if let Some(t) = self.bld_named.get(sprite) { return Some(t); }
+        }
+        if let Some(t) = self.bld_named.get(kind) { return Some(t); }
         match kind {
             "t1_lemonade" => self.bld_t1[0].as_ref(),
             "t1_coffee_cart" => self.bld_t1[1].as_ref(),
@@ -242,6 +347,10 @@ impl Gfx {
 
     /// Рисует спрайт с якорем внизу по центру и мягкой тенью-эллипсом. Возвращает (x, y, w, h).
     pub fn draw_sprite_bottom(&self, tex: &Texture2D, cx: f32, foot_y: f32, h: f32, shadow_alpha: f32) -> (f32, f32, f32, f32) {
+        self.draw_sprite_bottom_tint(tex, cx, foot_y, h, shadow_alpha, WHITE)
+    }
+
+    pub fn draw_sprite_bottom_tint(&self, tex: &Texture2D, cx: f32, foot_y: f32, h: f32, shadow_alpha: f32, tint: Color) -> (f32, f32, f32, f32) {
         let aspect = if tex.height() > 0.0 { tex.width() / tex.height() } else { 1.0 };
         let w = h * aspect;
         let x = cx - w * 0.5;
@@ -249,7 +358,7 @@ impl Gfx {
         if shadow_alpha > 0.0 {
             self.panel(cx - w * 0.34, foot_y - 7.0, w * 0.68, 14.0, Color { a: shadow_alpha, ..pal::INK });
         }
-        self.texture(tex, x, y, w, h);
+        self.texture_tint(tex, x, y, w, h, tint);
         (x, y, w, h)
     }
 

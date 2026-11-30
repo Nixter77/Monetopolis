@@ -194,6 +194,36 @@ fn bot_progression_close_to_gdd_table() {
 }
 
 #[test]
+fn refresh_market_is_deterministic_and_covers_catalog() {
+    let d = data();
+    let mut a = State::new(&d, "teacher", 11);
+    a.max_tier = 8;
+    a.refresh_market(&d);
+    let mut b = State::new(&d, "teacher", 11);
+    b.max_tier = 8;
+    b.refresh_market(&d);
+    assert_eq!(a.market, b.market, "витрина детерминирована (seed, эпоха)");
+
+    // самый дешёвый вид каждого открытого тира всегда в витрине
+    for tier in 1..=8u8 {
+        let cheapest = d.assets.iter().filter(|x| x.tier == tier).min_by(|x, y| x.price.total_cmp(&y.price)).unwrap();
+        assert!(a.market.iter().any(|l| l.kind == cheapest.id && l.tier == tier), "в витрине должен быть {}", cheapest.id);
+    }
+
+    // за много эпох должны появиться все 96 видов
+    let mut seen = std::collections::HashSet::new();
+    let mut s = State::new(&d, "teacher", 3);
+    s.max_tier = 8;
+    let step = d.bal.rules.market_refresh_ticks.max(1);
+    for _ in 0..80 {
+        s.refresh_market(&d);
+        for l in &s.market { seen.insert(l.kind.clone()); }
+        s.t += step;
+    }
+    assert_eq!(seen.len(), d.assets.len(), "за 80 эпох должны показаться все виды, увидели {}", seen.len());
+}
+
+#[test]
 fn golden_save_v1_still_loads() {
     // tests/fixtures/save_v1.json — сохранение версии 1 (seed 1, тик 60). Должно грузиться всеми будущими версиями (GDD §9.5).
     let d = data();
@@ -531,7 +561,7 @@ fn advice_seen_once_per_run_and_save_v1_defaults_empty() {
 #[test]
 fn replay_all_actions_fnv_stable() {
     // Эталон native. Тот же FNV-1a64 обязан совпасть на wasm при том же сиде и логе.
-    const REPLAY_FNV: u64 = 0x057d_4e29_6e0d_bbcf;
+    const REPLAY_FNV: u64 = 0x48cf_b803_ea94_7170; // каталог 96 видов, 30.11.2026
     let d = data();
     let cfg = BotCfg { activity: 1.0, reserve_lv: 0.0, use_loans: true, upgrade: true, refinance: true };
     let mut s = State::new(&d, "teacher", 3);

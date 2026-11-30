@@ -1,406 +1,1525 @@
 {
- "_comment": "Каталог активов, GDD.md §1.4 (по 4 на тир). price — базовая цена; NOI/мес = price × noi_rate тира × качество объявления. upkeep_share — доля валового дохода, уходящая на содержание: gross = NOI/(1−upkeep_share), upkeep = gross − NOI (для показа игроку). Условия открытия — в balance.json, поле tiers (unlock_nw, requires_free).",
- "assets": [
-  {
-   "id": "t1_lemonade",
-   "tier": 1,
-   "name": "Лимонадный ларёк",
-   "price": 1500,
-   "vacancy": 0.03,
-   "upkeep_share": 0.3,
-   "crisis_sens": 1.0,
-   "tags": [
-    "competitors"
-   ],
-   "sprite": "bld_t1_lemonade"
-  },
-  {
-   "id": "t1_coffee_cart",
-   "tier": 1,
-   "name": "Тележка с кофе",
-   "price": 3500,
-   "vacancy": 0.03,
-   "upkeep_share": 0.3,
-   "crisis_sens": 1.0,
-   "tags": [
-    "competitors"
-   ],
-   "sprite": "bld_t1_coffee_cart"
-  },
-  {
-   "id": "t1_donut_kiosk",
-   "tier": 1,
-   "name": "Пончиковый киоск",
-   "price": 5500,
-   "vacancy": 0.03,
-   "upkeep_share": 0.3,
-   "crisis_sens": 1.0,
-   "tags": [
-    "competitors"
-   ],
-   "sprite": "bld_t1_donut_kiosk"
-  },
-  {
-   "id": "t1_scooters",
-   "tier": 1,
-   "name": "Прокат самокатов",
-   "price": 9000,
-   "vacancy": 0.03,
-   "upkeep_share": 0.35,
-   "crisis_sens": 1.0,
-   "tags": [
-    "viral"
-   ],
-   "sprite": "bld_t1_scooters"
-  },
-  {
-   "id": "t2_room",
-   "tier": 2,
-   "name": "Комната в аренду",
-   "price": 35000,
-   "vacancy": 0.02,
-   "upkeep_share": 0.25,
-   "crisis_sens": 0.8,
-   "tags": [
-    "realty"
-   ],
-   "sprite": "bld_t2_room"
-  },
-  {
-   "id": "t2_studio",
-   "tier": 2,
-   "name": "Студия",
-   "price": 48000,
-   "vacancy": 0.02,
-   "upkeep_share": 0.25,
-   "crisis_sens": 1.0,
-   "tags": [
-    "realty"
-   ],
-   "sprite": "bld_t2_studio"
-  },
-  {
-   "id": "t2_flat",
-   "tier": 2,
-   "name": "Квартира-двушка",
-   "price": 70000,
-   "vacancy": 0.02,
-   "upkeep_share": 0.25,
-   "crisis_sens": 1.0,
-   "tags": [
-    "realty"
-   ],
-   "sprite": "bld_t2_flat"
-  },
-  {
-   "id": "t2_shop",
-   "tier": 2,
-   "name": "Магазин «У дома»",
-   "price": 90000,
-   "vacancy": 0.05,
-   "upkeep_share": 0.35,
-   "crisis_sens": 1.3,
-   "tags": [
-    "shop"
-   ],
-   "sprite": "bld_t2_shop"
-  },
-  {
-   "id": "t3_cafe",
-   "tier": 3,
-   "name": "Кофейня",
-   "price": 400000,
-   "vacancy": 0.03,
-   "upkeep_share": 0.55,
-   "crisis_sens": 1.0,
-   "tags": [
-    "tourism"
-   ],
-   "sprite": "bld_t3_cafe"
-  },
-  {
-   "id": "t3_carwash",
-   "tier": 3,
-   "name": "Автомойка",
-   "price": 550000,
-   "vacancy": 0.03,
-   "upkeep_share": 0.45,
-   "crisis_sens": 1.0,
-   "tags": [],
-   "sprite": "bld_t3_carwash"
-  },
-  {
-   "id": "t3_laundry",
-   "tier": 3,
-   "name": "Прачечная",
-   "price": 750000,
-   "vacancy": 0.03,
-   "upkeep_share": 0.45,
-   "crisis_sens": 1.0,
-   "tags": [],
-   "sprite": "bld_t3_laundry"
-  },
-  {
-   "id": "t3_hostel",
-   "tier": 3,
-   "name": "Мини-хостел",
-   "price": 1000000,
-   "vacancy": 0.03,
-   "upkeep_share": 0.5,
-   "crisis_sens": 1.0,
-   "tags": [
-    "tourism"
-   ],
-   "sprite": "bld_t3_hostel"
-  },
-  {
-   "id": "t4_apartments8",
-   "tier": 4,
-   "name": "Дом на 8 квартир",
-   "price": 6000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.3,
-   "crisis_sens": 1.0,
-   "tags": [
-    "realty"
-   ],
-   "sprite": "bld_t4_apartments8"
-  },
-  {
-   "id": "t4_office_floor",
-   "tier": 4,
-   "name": "Этаж бизнес-центра",
-   "price": 9000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.35,
-   "crisis_sens": 1.0,
-   "tags": [],
-   "sprite": "bld_t4_office_floor"
-  },
-  {
-   "id": "t4_mall",
-   "tier": 4,
-   "name": "Торговый пассаж",
-   "price": 12000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.4,
-   "crisis_sens": 1.1,
-   "tags": [
-    "shop"
-   ],
-   "sprite": "bld_t4_mall"
-  },
-  {
-   "id": "t4_bakery_chain",
-   "tier": 4,
-   "name": "Сеть пекарен-франшиз",
-   "price": 15000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.55,
-   "crisis_sens": 1.0,
-   "tags": [],
-   "sprite": "bld_t4_bakery_chain"
-  },
-  {
-   "id": "t5_packaging",
-   "tier": 5,
-   "name": "Завод упаковки",
-   "price": 63000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.6,
-   "crisis_sens": 1.0,
-   "tags": [
-    "factory"
-   ],
-   "sprite": "bld_t5_packaging"
-  },
-  {
-   "id": "t5_plastics",
-   "tier": 5,
-   "name": "Завод пластика",
-   "price": 91000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.6,
-   "crisis_sens": 1.0,
-   "tags": [
-    "factory"
-   ],
-   "sprite": "bld_t5_plastics"
-  },
-  {
-   "id": "t5_food_plant",
-   "tier": 5,
-   "name": "Пищевой комбинат",
-   "price": 133000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.6,
-   "crisis_sens": 1.0,
-   "tags": [
-    "factory"
-   ],
-   "sprite": "bld_t5_food_plant"
-  },
-  {
-   "id": "t5_electronics",
-   "tier": 5,
-   "name": "Фабрика электроники",
-   "price": 175000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.65,
-   "crisis_sens": 1.0,
-   "tags": [
-    "factory"
-   ],
-   "sprite": "bld_t5_electronics"
-  },
-  {
-   "id": "t6_solar",
-   "tier": 6,
-   "name": "Солнечная ферма",
-   "price": 1125000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.4,
-   "crisis_sens": 1.0,
-   "tags": [
-    "sanctions_weak"
-   ],
-   "sprite": "bld_t6_solar"
-  },
-  {
-   "id": "t6_seaport",
-   "tier": 6,
-   "name": "Морской порт",
-   "price": 1650000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.5,
-   "crisis_sens": 1.0,
-   "tags": [
-    "sanctions"
-   ],
-   "sprite": "bld_t6_seaport"
-  },
-  {
-   "id": "t6_logistics",
-   "tier": 6,
-   "name": "Сеть логистики",
-   "price": 2250000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.55,
-   "crisis_sens": 1.0,
-   "tags": [],
-   "sprite": "bld_t6_logistics"
-  },
-  {
-   "id": "t6_petrochem",
-   "tier": 6,
-   "name": "Нефтехимкомбинат",
-   "price": 3000000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.6,
-   "crisis_sens": 1.0,
-   "tags": [
-    "sanctions",
-    "factory"
-   ],
-   "sprite": "bld_t6_petrochem"
-  },
-  {
-   "id": "t7_bank",
-   "tier": 7,
-   "name": "Региональный банк",
-   "price": 20000000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.5,
-   "crisis_sens": 1.0,
-   "tags": [],
-   "sprite": "bld_t7_bank"
-  },
-  {
-   "id": "t7_telecom",
-   "tier": 7,
-   "name": "Телеком-оператор",
-   "price": 28000000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.5,
-   "crisis_sens": 1.0,
-   "tags": [],
-   "sprite": "bld_t7_telecom"
-  },
-  {
-   "id": "t7_airport",
-   "tier": 7,
-   "name": "Аэропорт",
-   "price": 38400000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.55,
-   "crisis_sens": 1.0,
-   "tags": [],
-   "sprite": "bld_t7_airport"
-  },
-  {
-   "id": "t7_energy",
-   "tier": 7,
-   "name": "Энергохолдинг",
-   "price": 48000000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.55,
-   "crisis_sens": 1.0,
-   "tags": [
-    "sanctions"
-   ],
-   "sprite": "bld_t7_energy"
-  },
-  {
-   "id": "t8_monetia",
-   "tier": 8,
-   "name": "Остров-государство «Монетия»",
-   "price": 320000000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.6,
-   "crisis_sens": 1.0,
-   "tags": [
-    "coup"
-   ],
-   "sprite": "bld_t8_monetia"
-  },
-  {
-   "id": "t8_groshia",
-   "tier": 8,
-   "name": "Республика «Грошия»",
-   "price": 560000000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.6,
-   "crisis_sens": 1.0,
-   "tags": [
-    "coup"
-   ],
-   "sprite": "bld_t8_groshia"
-  },
-  {
-   "id": "t8_dukatia",
-   "tier": 8,
-   "name": "Королевство «Дукатия»",
-   "price": 880000000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.6,
-   "crisis_sens": 1.0,
-   "tags": [
-    "coup"
-   ],
-   "sprite": "bld_t8_dukatia"
-  },
-  {
-   "id": "t8_taleria",
-   "tier": 8,
-   "name": "Союз «Талерия»",
-   "price": 1200000000000.0,
-   "vacancy": 0.03,
-   "upkeep_share": 0.6,
-   "crisis_sens": 1.0,
-   "tags": [
-    "coup"
-   ],
-   "sprite": "bld_t8_taleria"
-  }
- ]
+  "_comment": "Каталог активов (96 шт., по 12 на тир T1–T8; исходные 32 вида сохранены). GDD.md §1.4 описывает исходные 4 на тир — расширение 30.11.2026, ветка feat/more-purchases. price — базовая цена; NOI/мес = price × noi_rate тира × качество объявления. upkeep_share — доля валового дохода, уходящая на содержание: gross = NOI/(1−upkeep_share), upkeep = gross − NOI (для показа игроку). Опциональное tint [R,G,B] — лёгкий оттенок повторно используемого спрайта. Условия открытия — в balance.json, поле tiers (unlock_nw, requires_free).",
+  "assets": [
+    {
+      "id": "t1_lemonade",
+      "tier": 1,
+      "name": "Лимонадный ларёк",
+      "price": 1500,
+      "vacancy": 0.03,
+      "upkeep_share": 0.3,
+      "crisis_sens": 1.0,
+      "tags": [
+        "competitors"
+      ],
+      "sprite": "bld_t1_lemonade"
+    },
+    {
+      "id": "t1_coffee_cart",
+      "tier": 1,
+      "name": "Тележка с кофе",
+      "price": 3500,
+      "vacancy": 0.03,
+      "upkeep_share": 0.3,
+      "crisis_sens": 1.0,
+      "tags": [
+        "competitors"
+      ],
+      "sprite": "bld_t1_coffee_cart"
+    },
+    {
+      "id": "t1_donut_kiosk",
+      "tier": 1,
+      "name": "Пончиковый киоск",
+      "price": 5500,
+      "vacancy": 0.03,
+      "upkeep_share": 0.3,
+      "crisis_sens": 1.0,
+      "tags": [
+        "competitors"
+      ],
+      "sprite": "bld_t1_donut_kiosk"
+    },
+    {
+      "id": "t1_scooters",
+      "tier": 1,
+      "name": "Прокат самокатов",
+      "price": 9000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.35,
+      "crisis_sens": 1.0,
+      "tags": [
+        "viral"
+      ],
+      "sprite": "bld_t1_scooters"
+    },
+    {
+      "id": "t1_shoe_shine",
+      "tier": 1,
+      "name": "Чистка обуви",
+      "price": 1800,
+      "vacancy": 0.03,
+      "upkeep_share": 0.3,
+      "crisis_sens": 1.0,
+      "tags": [
+        "competitors"
+      ],
+      "sprite": "bld_t1_lemonade",
+      "tint": [
+        255,
+        228,
+        200
+      ]
+    },
+    {
+      "id": "t1_flower_stall",
+      "tier": 1,
+      "name": "Цветочный лоток",
+      "price": 2200,
+      "vacancy": 0.03,
+      "upkeep_share": 0.3,
+      "crisis_sens": 1.0,
+      "tags": [
+        "competitors"
+      ],
+      "sprite": "bld_t1_lemonade",
+      "tint": [
+        210,
+        230,
+        255
+      ]
+    },
+    {
+      "id": "t1_corn_cart",
+      "tier": 1,
+      "name": "Кукурузная тележка",
+      "price": 2800,
+      "vacancy": 0.03,
+      "upkeep_share": 0.3,
+      "crisis_sens": 1.0,
+      "tags": [
+        "competitors"
+      ],
+      "sprite": "bld_t1_coffee_cart",
+      "tint": [
+        220,
+        255,
+        220
+      ]
+    },
+    {
+      "id": "t1_newspaper",
+      "tier": 1,
+      "name": "Киоск печати",
+      "price": 4200,
+      "vacancy": 0.03,
+      "upkeep_share": 0.3,
+      "crisis_sens": 1.0,
+      "tags": [
+        "competitors"
+      ],
+      "sprite": "bld_t1_donut_kiosk",
+      "tint": [
+        255,
+        242,
+        196
+      ]
+    },
+    {
+      "id": "t1_key_copy",
+      "tier": 1,
+      "name": "Точилка ключей",
+      "price": 4800,
+      "vacancy": 0.03,
+      "upkeep_share": 0.35,
+      "crisis_sens": 1.0,
+      "tags": [
+        "competitors"
+      ],
+      "sprite": "bld_t1_scooters",
+      "tint": [
+        236,
+        214,
+        255
+      ]
+    },
+    {
+      "id": "t1_bubble_tea",
+      "tier": 1,
+      "name": "Чай с шариками",
+      "price": 6200,
+      "vacancy": 0.03,
+      "upkeep_share": 0.3,
+      "crisis_sens": 1.0,
+      "tags": [
+        "competitors"
+      ],
+      "sprite": "bld_t1_coffee_cart",
+      "tint": [
+        255,
+        214,
+        222
+      ]
+    },
+    {
+      "id": "t1_ice_cream",
+      "tier": 1,
+      "name": "Тележка мороженого",
+      "price": 7000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.3,
+      "crisis_sens": 1.0,
+      "tags": [
+        "competitors"
+      ],
+      "sprite": "bld_t1_donut_kiosk",
+      "tint": [
+        210,
+        255,
+        245
+      ]
+    },
+    {
+      "id": "t1_phone_booth",
+      "tier": 1,
+      "name": "Ремонт телефонов",
+      "price": 8000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.35,
+      "crisis_sens": 1.0,
+      "tags": [
+        "viral"
+      ],
+      "sprite": "bld_t1_scooters",
+      "tint": [
+        255,
+        224,
+        180
+      ]
+    },
+    {
+      "id": "t2_room",
+      "tier": 2,
+      "name": "Комната в аренду",
+      "price": 35000,
+      "vacancy": 0.02,
+      "upkeep_share": 0.25,
+      "crisis_sens": 0.8,
+      "tags": [
+        "realty"
+      ],
+      "sprite": "bld_t2_room"
+    },
+    {
+      "id": "t2_studio",
+      "tier": 2,
+      "name": "Студия",
+      "price": 48000,
+      "vacancy": 0.02,
+      "upkeep_share": 0.25,
+      "crisis_sens": 1.0,
+      "tags": [
+        "realty"
+      ],
+      "sprite": "bld_t2_studio"
+    },
+    {
+      "id": "t2_flat",
+      "tier": 2,
+      "name": "Квартира-двушка",
+      "price": 70000,
+      "vacancy": 0.02,
+      "upkeep_share": 0.25,
+      "crisis_sens": 1.0,
+      "tags": [
+        "realty"
+      ],
+      "sprite": "bld_t2_flat"
+    },
+    {
+      "id": "t2_shop",
+      "tier": 2,
+      "name": "Магазин «У дома»",
+      "price": 90000,
+      "vacancy": 0.05,
+      "upkeep_share": 0.35,
+      "crisis_sens": 1.3,
+      "tags": [
+        "shop"
+      ],
+      "sprite": "bld_t2_shop"
+    },
+    {
+      "id": "t2_garage",
+      "tier": 2,
+      "name": "Гараж-бокс",
+      "price": 38000,
+      "vacancy": 0.02,
+      "upkeep_share": 0.25,
+      "crisis_sens": 0.8,
+      "tags": [
+        "realty"
+      ],
+      "sprite": "bld_t2_room",
+      "tint": [
+        255,
+        228,
+        200
+      ]
+    },
+    {
+      "id": "t2_loft",
+      "tier": 2,
+      "name": "Лофт на чердаке",
+      "price": 40000,
+      "vacancy": 0.02,
+      "upkeep_share": 0.25,
+      "crisis_sens": 0.8,
+      "tags": [
+        "realty"
+      ],
+      "sprite": "bld_t2_room",
+      "tint": [
+        210,
+        230,
+        255
+      ]
+    },
+    {
+      "id": "t2_attic",
+      "tier": 2,
+      "name": "Мансарда",
+      "price": 42000,
+      "vacancy": 0.02,
+      "upkeep_share": 0.25,
+      "crisis_sens": 1.0,
+      "tags": [
+        "realty"
+      ],
+      "sprite": "bld_t2_studio",
+      "tint": [
+        220,
+        255,
+        220
+      ]
+    },
+    {
+      "id": "t2_one_room",
+      "tier": 2,
+      "name": "Однушка",
+      "price": 55000,
+      "vacancy": 0.02,
+      "upkeep_share": 0.25,
+      "crisis_sens": 1.0,
+      "tags": [
+        "realty"
+      ],
+      "sprite": "bld_t2_flat",
+      "tint": [
+        255,
+        242,
+        196
+      ]
+    },
+    {
+      "id": "t2_workshop",
+      "tier": 2,
+      "name": "Мастерская в подвале",
+      "price": 60000,
+      "vacancy": 0.05,
+      "upkeep_share": 0.35,
+      "crisis_sens": 1.2,
+      "tags": [
+        "shop"
+      ],
+      "sprite": "bld_t2_shop",
+      "tint": [
+        236,
+        214,
+        255
+      ]
+    },
+    {
+      "id": "t2_garden_house",
+      "tier": 2,
+      "name": "Дачный домик",
+      "price": 65000,
+      "vacancy": 0.02,
+      "upkeep_share": 0.25,
+      "crisis_sens": 1.0,
+      "tags": [
+        "realty"
+      ],
+      "sprite": "bld_t2_studio",
+      "tint": [
+        255,
+        214,
+        222
+      ]
+    },
+    {
+      "id": "t2_townhouse",
+      "tier": 2,
+      "name": "Таунхаус",
+      "price": 80000,
+      "vacancy": 0.02,
+      "upkeep_share": 0.25,
+      "crisis_sens": 1.0,
+      "tags": [
+        "realty"
+      ],
+      "sprite": "bld_t2_flat",
+      "tint": [
+        210,
+        255,
+        245
+      ]
+    },
+    {
+      "id": "t2_mini_market",
+      "tier": 2,
+      "name": "Мини-маркет",
+      "price": 85000,
+      "vacancy": 0.05,
+      "upkeep_share": 0.35,
+      "crisis_sens": 1.3,
+      "tags": [
+        "shop"
+      ],
+      "sprite": "bld_t2_shop",
+      "tint": [
+        255,
+        224,
+        180
+      ]
+    },
+    {
+      "id": "t3_cafe",
+      "tier": 3,
+      "name": "Кофейня",
+      "price": 400000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [
+        "tourism"
+      ],
+      "sprite": "bld_t3_cafe"
+    },
+    {
+      "id": "t3_carwash",
+      "tier": 3,
+      "name": "Автомойка",
+      "price": 550000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.45,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t3_carwash"
+    },
+    {
+      "id": "t3_laundry",
+      "tier": 3,
+      "name": "Прачечная",
+      "price": 750000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.45,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t3_laundry"
+    },
+    {
+      "id": "t3_hostel",
+      "tier": 3,
+      "name": "Мини-хостел",
+      "price": 1000000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [
+        "tourism"
+      ],
+      "sprite": "bld_t3_hostel"
+    },
+    {
+      "id": "t3_barber",
+      "tier": 3,
+      "name": "Барбершоп",
+      "price": 450000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t3_cafe",
+      "tint": [
+        255,
+        228,
+        200
+      ]
+    },
+    {
+      "id": "t3_gym",
+      "tier": 3,
+      "name": "Фитнес-студия",
+      "price": 500000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.45,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t3_carwash",
+      "tint": [
+        210,
+        230,
+        255
+      ]
+    },
+    {
+      "id": "t3_pet",
+      "tier": 3,
+      "name": "Зоосалон",
+      "price": 600000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.45,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t3_laundry",
+      "tint": [
+        220,
+        255,
+        220
+      ]
+    },
+    {
+      "id": "t3_bakery",
+      "tier": 3,
+      "name": "Пекарня у парка",
+      "price": 650000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [
+        "tourism"
+      ],
+      "sprite": "bld_t3_cafe",
+      "tint": [
+        255,
+        242,
+        196
+      ]
+    },
+    {
+      "id": "t3_coworking",
+      "tier": 3,
+      "name": "Коворкинг",
+      "price": 800000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t3_hostel",
+      "tint": [
+        236,
+        214,
+        255
+      ]
+    },
+    {
+      "id": "t3_auto_service",
+      "tier": 3,
+      "name": "Автосервис",
+      "price": 850000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.45,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t3_carwash",
+      "tint": [
+        255,
+        214,
+        222
+      ]
+    },
+    {
+      "id": "t3_sushi",
+      "tier": 3,
+      "name": "Суши-бар",
+      "price": 900000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [
+        "tourism"
+      ],
+      "sprite": "bld_t3_cafe",
+      "tint": [
+        210,
+        255,
+        245
+      ]
+    },
+    {
+      "id": "t3_guest_house",
+      "tier": 3,
+      "name": "Гостевой дом",
+      "price": 950000,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [
+        "tourism"
+      ],
+      "sprite": "bld_t3_hostel",
+      "tint": [
+        255,
+        224,
+        180
+      ]
+    },
+    {
+      "id": "t4_apartments8",
+      "tier": 4,
+      "name": "Дом на 8 квартир",
+      "price": 6000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.3,
+      "crisis_sens": 1.0,
+      "tags": [
+        "realty"
+      ],
+      "sprite": "bld_t4_apartments8"
+    },
+    {
+      "id": "t4_office_floor",
+      "tier": 4,
+      "name": "Этаж бизнес-центра",
+      "price": 9000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.35,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t4_office_floor"
+    },
+    {
+      "id": "t4_mall",
+      "tier": 4,
+      "name": "Торговый пассаж",
+      "price": 12000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.4,
+      "crisis_sens": 1.1,
+      "tags": [
+        "shop"
+      ],
+      "sprite": "bld_t4_mall"
+    },
+    {
+      "id": "t4_bakery_chain",
+      "tier": 4,
+      "name": "Сеть пекарен-франшиз",
+      "price": 15000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t4_bakery_chain"
+    },
+    {
+      "id": "t4_townhouses",
+      "tier": 4,
+      "name": "Таунхаусы на 4 семьи",
+      "price": 7000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.3,
+      "crisis_sens": 1.0,
+      "tags": [
+        "realty"
+      ],
+      "sprite": "bld_t4_apartments8",
+      "tint": [
+        255,
+        228,
+        200
+      ]
+    },
+    {
+      "id": "t4_warehouse",
+      "tier": 4,
+      "name": "Складской корпус",
+      "price": 7500000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.35,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t4_office_floor",
+      "tint": [
+        210,
+        230,
+        255
+      ]
+    },
+    {
+      "id": "t4_office_tower",
+      "tier": 4,
+      "name": "Башня офисов",
+      "price": 8000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.35,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t4_office_floor",
+      "tint": [
+        220,
+        255,
+        220
+      ]
+    },
+    {
+      "id": "t4_clinic",
+      "tier": 4,
+      "name": "Частная клиника",
+      "price": 10000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.4,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t4_mall",
+      "tint": [
+        255,
+        242,
+        196
+      ]
+    },
+    {
+      "id": "t4_supermarket",
+      "tier": 4,
+      "name": "Супермаркет сети",
+      "price": 11000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.4,
+      "crisis_sens": 1.1,
+      "tags": [
+        "shop"
+      ],
+      "sprite": "bld_t4_mall",
+      "tint": [
+        236,
+        214,
+        255
+      ]
+    },
+    {
+      "id": "t4_hotel_boutique",
+      "tier": 4,
+      "name": "Бутик-отель",
+      "price": 13000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.45,
+      "crisis_sens": 1.0,
+      "tags": [
+        "realty",
+        "tourism"
+      ],
+      "sprite": "bld_t4_apartments8",
+      "tint": [
+        255,
+        214,
+        222
+      ]
+    },
+    {
+      "id": "t4_cinema",
+      "tier": 4,
+      "name": "Кинотеатр",
+      "price": 13500000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.4,
+      "crisis_sens": 1.1,
+      "tags": [
+        "shop"
+      ],
+      "sprite": "bld_t4_mall",
+      "tint": [
+        210,
+        255,
+        245
+      ]
+    },
+    {
+      "id": "t4_fitness_chain",
+      "tier": 4,
+      "name": "Сеть клубов",
+      "price": 14000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t4_bakery_chain",
+      "tint": [
+        255,
+        224,
+        180
+      ]
+    },
+    {
+      "id": "t5_packaging",
+      "tier": 5,
+      "name": "Завод упаковки",
+      "price": 63000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_packaging"
+    },
+    {
+      "id": "t5_plastics",
+      "tier": 5,
+      "name": "Завод пластика",
+      "price": 91000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_plastics"
+    },
+    {
+      "id": "t5_food_plant",
+      "tier": 5,
+      "name": "Пищевой комбинат",
+      "price": 133000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_food_plant"
+    },
+    {
+      "id": "t5_electronics",
+      "tier": 5,
+      "name": "Фабрика электроники",
+      "price": 175000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.65,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_electronics"
+    },
+    {
+      "id": "t5_furniture",
+      "tier": 5,
+      "name": "Мебельная фабрика",
+      "price": 72000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_packaging",
+      "tint": [
+        255,
+        228,
+        200
+      ]
+    },
+    {
+      "id": "t5_textile",
+      "tier": 5,
+      "name": "Ткацкая фабрика",
+      "price": 80000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_plastics",
+      "tint": [
+        210,
+        230,
+        255
+      ]
+    },
+    {
+      "id": "t5_dairy",
+      "tier": 5,
+      "name": "Молочный завод",
+      "price": 100000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_food_plant",
+      "tint": [
+        220,
+        255,
+        220
+      ]
+    },
+    {
+      "id": "t5_cement",
+      "tier": 5,
+      "name": "Цементный завод",
+      "price": 110000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_packaging",
+      "tint": [
+        255,
+        242,
+        196
+      ]
+    },
+    {
+      "id": "t5_auto_parts",
+      "tier": 5,
+      "name": "Завод автозапчастей",
+      "price": 145000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_electronics",
+      "tint": [
+        236,
+        214,
+        255
+      ]
+    },
+    {
+      "id": "t5_pharma",
+      "tier": 5,
+      "name": "Фармацевтический завод",
+      "price": 150000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.65,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_electronics",
+      "tint": [
+        255,
+        214,
+        222
+      ]
+    },
+    {
+      "id": "t5_glass",
+      "tier": 5,
+      "name": "Стекольный завод",
+      "price": 160000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_plastics",
+      "tint": [
+        210,
+        255,
+        245
+      ]
+    },
+    {
+      "id": "t5_print",
+      "tier": 5,
+      "name": "Полиграфический комбинат",
+      "price": 170000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "factory"
+      ],
+      "sprite": "bld_t5_packaging",
+      "tint": [
+        255,
+        224,
+        180
+      ]
+    },
+    {
+      "id": "t6_solar",
+      "tier": 6,
+      "name": "Солнечная ферма",
+      "price": 1125000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.4,
+      "crisis_sens": 1.0,
+      "tags": [
+        "sanctions_weak"
+      ],
+      "sprite": "bld_t6_solar"
+    },
+    {
+      "id": "t6_seaport",
+      "tier": 6,
+      "name": "Морской порт",
+      "price": 1650000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [
+        "sanctions"
+      ],
+      "sprite": "bld_t6_seaport"
+    },
+    {
+      "id": "t6_logistics",
+      "tier": 6,
+      "name": "Сеть логистики",
+      "price": 2250000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t6_logistics"
+    },
+    {
+      "id": "t6_petrochem",
+      "tier": 6,
+      "name": "Нефтехимкомбинат",
+      "price": 3000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "sanctions",
+        "factory"
+      ],
+      "sprite": "bld_t6_petrochem"
+    },
+    {
+      "id": "t6_wind",
+      "tier": 6,
+      "name": "Ветропарк",
+      "price": 1300000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.4,
+      "crisis_sens": 1.0,
+      "tags": [
+        "sanctions_weak"
+      ],
+      "sprite": "bld_t6_solar",
+      "tint": [
+        255,
+        228,
+        200
+      ]
+    },
+    {
+      "id": "t6_data_center",
+      "tier": 6,
+      "name": "Дата-центр",
+      "price": 1450000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t6_logistics",
+      "tint": [
+        210,
+        230,
+        255
+      ]
+    },
+    {
+      "id": "t6_rail",
+      "tier": 6,
+      "name": "Железнодорожный узел",
+      "price": 1800000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [
+        "sanctions"
+      ],
+      "sprite": "bld_t6_seaport",
+      "tint": [
+        220,
+        255,
+        220
+      ]
+    },
+    {
+      "id": "t6_cold_chain",
+      "tier": 6,
+      "name": "Холодильная логистика",
+      "price": 2000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t6_logistics",
+      "tint": [
+        255,
+        242,
+        196
+      ]
+    },
+    {
+      "id": "t6_shipyard",
+      "tier": 6,
+      "name": "Судоверфь",
+      "price": 2400000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [
+        "sanctions"
+      ],
+      "sprite": "bld_t6_seaport",
+      "tint": [
+        236,
+        214,
+        255
+      ]
+    },
+    {
+      "id": "t6_agro_hold",
+      "tier": 6,
+      "name": "Агрохолдинг",
+      "price": 2550000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.45,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t6_solar",
+      "tint": [
+        255,
+        214,
+        222
+      ]
+    },
+    {
+      "id": "t6_mining",
+      "tier": 6,
+      "name": "Горнорудный комбинат",
+      "price": 2700000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "sanctions",
+        "factory"
+      ],
+      "sprite": "bld_t6_petrochem",
+      "tint": [
+        210,
+        255,
+        245
+      ]
+    },
+    {
+      "id": "t6_refinery",
+      "tier": 6,
+      "name": "НПЗ малого моря",
+      "price": 2850000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "sanctions",
+        "factory"
+      ],
+      "sprite": "bld_t6_petrochem",
+      "tint": [
+        255,
+        224,
+        180
+      ]
+    },
+    {
+      "id": "t7_bank",
+      "tier": 7,
+      "name": "Региональный банк",
+      "price": 20000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t7_bank"
+    },
+    {
+      "id": "t7_telecom",
+      "tier": 7,
+      "name": "Телеком-оператор",
+      "price": 28000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t7_telecom"
+    },
+    {
+      "id": "t7_airport",
+      "tier": 7,
+      "name": "Аэропорт",
+      "price": 38400000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t7_airport"
+    },
+    {
+      "id": "t7_energy",
+      "tier": 7,
+      "name": "Энергохолдинг",
+      "price": 48000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [
+        "sanctions"
+      ],
+      "sprite": "bld_t7_energy"
+    },
+    {
+      "id": "t7_insure",
+      "tier": 7,
+      "name": "Страховой дом",
+      "price": 22000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t7_bank",
+      "tint": [
+        255,
+        228,
+        200
+      ]
+    },
+    {
+      "id": "t7_exchange",
+      "tier": 7,
+      "name": "Фондовая биржа",
+      "price": 24000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t7_bank",
+      "tint": [
+        210,
+        230,
+        255
+      ]
+    },
+    {
+      "id": "t7_media",
+      "tier": 7,
+      "name": "Медиахолдинг",
+      "price": 30000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t7_telecom",
+      "tint": [
+        220,
+        255,
+        220
+      ]
+    },
+    {
+      "id": "t7_satellite",
+      "tier": 7,
+      "name": "Спутниковая сеть",
+      "price": 32000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.5,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t7_telecom",
+      "tint": [
+        255,
+        242,
+        196
+      ]
+    },
+    {
+      "id": "t7_highspeed",
+      "tier": 7,
+      "name": "Скоростная железная дорога",
+      "price": 36000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t7_airport",
+      "tint": [
+        236,
+        214,
+        255
+      ]
+    },
+    {
+      "id": "t7_seaport_hub",
+      "tier": 7,
+      "name": "Хаб международных портов",
+      "price": 40000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [],
+      "sprite": "bld_t7_airport",
+      "tint": [
+        255,
+        214,
+        222
+      ]
+    },
+    {
+      "id": "t7_hydro",
+      "tier": 7,
+      "name": "Гидрокаскад",
+      "price": 44000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [
+        "sanctions"
+      ],
+      "sprite": "bld_t7_energy",
+      "tint": [
+        210,
+        255,
+        245
+      ]
+    },
+    {
+      "id": "t7_grid",
+      "tier": 7,
+      "name": "Национальная энергосеть",
+      "price": 46000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.55,
+      "crisis_sens": 1.0,
+      "tags": [
+        "sanctions"
+      ],
+      "sprite": "bld_t7_energy",
+      "tint": [
+        255,
+        224,
+        180
+      ]
+    },
+    {
+      "id": "t8_monetia",
+      "tier": 8,
+      "name": "Остров-государство «Монетия»",
+      "price": 320000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_monetia"
+    },
+    {
+      "id": "t8_groshia",
+      "tier": 8,
+      "name": "Республика «Грошия»",
+      "price": 560000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_groshia"
+    },
+    {
+      "id": "t8_dukatia",
+      "tier": 8,
+      "name": "Королевство «Дукатия»",
+      "price": 880000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_dukatia"
+    },
+    {
+      "id": "t8_taleria",
+      "tier": 8,
+      "name": "Союз «Талерия»",
+      "price": 1200000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_taleria"
+    },
+    {
+      "id": "t8_obolia",
+      "tier": 8,
+      "name": "Княжество «Оболия»",
+      "price": 380000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_monetia",
+      "tint": [
+        255,
+        228,
+        200
+      ]
+    },
+    {
+      "id": "t8_kassara",
+      "tier": 8,
+      "name": "Республика «Кассара»",
+      "price": 440000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_groshia",
+      "tint": [
+        210,
+        230,
+        255
+      ]
+    },
+    {
+      "id": "t8_nomalia",
+      "tier": 8,
+      "name": "Федерация «Номалия»",
+      "price": 500000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_groshia",
+      "tint": [
+        220,
+        255,
+        220
+      ]
+    },
+    {
+      "id": "t8_chekania",
+      "tier": 8,
+      "name": "Графство «Чекания»",
+      "price": 640000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_dukatia",
+      "tint": [
+        255,
+        242,
+        196
+      ]
+    },
+    {
+      "id": "t8_aversia",
+      "tier": 8,
+      "name": "Конфедерация «Аверсия»",
+      "price": 720000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_dukatia",
+      "tint": [
+        236,
+        214,
+        255
+      ]
+    },
+    {
+      "id": "t8_kladria",
+      "tier": 8,
+      "name": "Султанат «Кладрия»",
+      "price": 800000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_taleria",
+      "tint": [
+        255,
+        214,
+        222
+      ]
+    },
+    {
+      "id": "t8_pfuggia",
+      "tier": 8,
+      "name": "Архипелаг «Пфуггия»",
+      "price": 1000000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_taleria",
+      "tint": [
+        210,
+        255,
+        245
+      ]
+    },
+    {
+      "id": "t8_reversia",
+      "tier": 8,
+      "name": "Империя «Реверсия»",
+      "price": 1100000000000.0,
+      "vacancy": 0.03,
+      "upkeep_share": 0.6,
+      "crisis_sens": 1.0,
+      "tags": [
+        "coup"
+      ],
+      "sprite": "bld_t8_taleria",
+      "tint": [
+        255,
+        224,
+        180
+      ]
+    }
+  ]
 }
