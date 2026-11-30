@@ -237,6 +237,9 @@ impl App {
         self.audio.sfx_vol = self.settings.sfx_vol.clamp(0.0, 1.0);
         self.fx.shake_enabled = self.settings.shake;
         self.settings_dirty = true;
+        if let Ok(json) = serde_json::to_string(&self.settings) {
+            storage::stash(save::SETTINGS_KEY, &json);
+        }
     }
 
     fn sync_flashes(&mut self, snap: bool) {
@@ -246,7 +249,12 @@ impl App {
         for i in 0..4 { if snap { self.fl[i] = Flash::new(vals[i]); } else { self.fl[i].set(vals[i], th[i]); } }
     }
 
-    fn persist(&mut self) { self.save_dirty = true; }
+    fn persist(&mut self) {
+        self.save_dirty = true;
+        if let Some(s) = &self.s {
+            storage::stash(save::SAVE_KEY, &save::to_string(s));
+        }
+    }
 
     /// Запись на диск / localStorage. На кадре нажатия откладывается, чтобы клик успел нарисоваться.
     fn flush_storage(&mut self, reaction: bool) {
@@ -642,8 +650,35 @@ impl App {
         i < 3 || free || !self.d.bal.fast_speed_requires_free
     }
 
+    /// Баннер и тост перехватывают клик, чтобы он не проваливался в кнопки под ними.
+    fn overlay_eats_click(&self, g: &Gfx) -> bool {
+        if !g.clicked { return false; }
+        let now = get_time();
+        if let Some((_, _, at, _)) = &self.banner {
+            let a = now - *at;
+            if (0.0..3.4).contains(&a) {
+                let slide = 1.0 - (1.0 - (a / 0.28).clamp(0.0, 1.0) as f32).powi(3);
+                let by = 92.0 + slide * 56.0;
+                if Rect::new(W / 2.0 - 280.0, by, 560.0, 68.0).contains(g.mouse) { return true; }
+            }
+        }
+        if let Some((t, at, _)) = &self.toast {
+            let a = now - *at;
+            if (0.0..3.5).contains(&a) {
+                let w = (g.text_w(t, 17.0) + 34.0).min(W - 40.0);
+                let slide = 1.0 - (1.0 - (a / 0.2).clamp(0.0, 1.0) as f32).powi(3);
+                let ty = 590.0 - slide * 30.0;
+                if Rect::new(W / 2.0 - w / 2.0, ty, w, 38.0).contains(g.mouse) { return true; }
+            }
+        }
+        false
+    }
+
     /// Жест обрабатывается до отрисовки, чтобы новый экран или pressed попали в этот же кадр.
     fn dispatch_pointer(&mut self, g: &mut Gfx) {
+        if self.overlay_eats_click(g) {
+            g.clicked = false;
+        }
         let p = g.mouse - g.shake;
         if self.screen == Screen::Title && !self.started {
             if g.clicked || is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space) {
