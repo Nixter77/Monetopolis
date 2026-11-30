@@ -517,6 +517,11 @@ impl App {
             for f in &mut self.fl { f.update(); }
             return;
         }
+        // Время симуляции копится всегда, в том числе на кадре клика. Иначе каждый
+        // ввод терял get_frame_time и игра «отставала». Откладываем только тики.
+        if !self.fast_skip {
+            self.acc += get_frame_time().min(0.25);
+        }
         if !run_ticks {
             for f in &mut self.fl { f.update(); }
             return;
@@ -535,7 +540,6 @@ impl App {
             }
         } else {
             let step = self.d.bal.speeds_sec_per_tick[self.speed] as f32;
-            self.acc += get_frame_time().min(0.25);
             let mut guard = 0;
             while self.acc >= step && guard < 4 && self.time_runs() {
                 self.acc -= step;

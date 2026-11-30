@@ -268,8 +268,9 @@ pub fn draw_contact_shadow(g: &Gfx, x: f32, y: f32, w: f32) {
 #[allow(dead_code)] // хук координатора: вешать в draw_main / draw_market, см. VFX_HOOKS.md
 pub fn draw_tier_vignette(g: &Gfx, tier: u8) {
     let c = pal::tier(tier.clamp(1, 8));
-    g.rect(0.0, 0.0, super::W, 56.0, Color { a: 0.10, ..c });
-    g.rect(0.0, super::H - 48.0, super::W, 48.0, Color { a: 0.08, ..c });
+    g.rect(0.0, 0.0, super::W, 72.0, Color { a: 0.11, ..c });
+    g.rect(0.0, 0.0, super::W, 3.0, Color { a: 0.28, ..c });
+    g.rect(0.0, super::H - 56.0, super::W, 56.0, Color { a: 0.09, ..c });
 }
 
 impl Fx {

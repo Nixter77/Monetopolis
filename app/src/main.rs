@@ -117,6 +117,7 @@ async fn main() {
         g.clicked = is_mouse_button_pressed(MouseButton::Left);
         g.colorblind = app.settings.colorblind;
         app.frame(&mut g);
+        let _ = ui::batch::end_frame();
         next_frame().await;
     }
 }

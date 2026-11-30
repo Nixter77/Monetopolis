@@ -3,14 +3,16 @@
 //! на группу и UV кадра. Иначе прежние отдельные PNG.
 //! `app.rs` по-прежнему получает `&Texture2D` по id: у кадра атласа свой ключ-текстура 1×1,
 //! а рисунок берётся из атласа в `Gfx::texture_tint` (сигнатуру `building_of` не меняем).
-use super::{pal, Gfx};
+//! Карта UV — `thread_local` без Mutex (игровой цикл однопоточный). Один proxy на уникальный rect.
+use super::{batch, pal, Gfx};
 use macroquad::prelude::*;
 use rdg_core::model::Look;
 use rdg_core::rivals;
 use macroquad::experimental::coroutines::{start_coroutine, Coroutine};
 use serde::Deserialize;
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
-use std::sync::{Mutex, OnceLock};
+use std::hash::{Hash, Hasher};
 
 pub struct Sprites {
     pub hero_front: Option<Texture2D>,
@@ -98,19 +100,39 @@ struct UvSprite {
     h: f32,
 }
 
-fn uv_map() -> &'static Mutex<HashMap<macroquad::miniquad::TextureId, UvSprite>> {
-    static UV: OnceLock<Mutex<HashMap<macroquad::miniquad::TextureId, UvSprite>>> = OnceLock::new();
-    UV.get_or_init(|| Mutex::new(HashMap::new()))
+struct UvStore {
+    by_id: HashMap<macroquad::miniquad::TextureId, UvSprite>,
+    by_rect: HashMap<(u64, u32, u32, u32, u32), Texture2D>,
+}
+
+thread_local! {
+    static UV: RefCell<UvStore> = RefCell::new(UvStore { by_id: HashMap::new(), by_rect: HashMap::new() });
+}
+
+fn atlas_key(atlas: &Texture2D) -> u64 {
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    atlas.raw_miniquad_id().hash(&mut hasher);
+    hasher.finish()
+}
+
+fn texture_key(tex: &Texture2D) -> u64 {
+    atlas_key(tex)
 }
 
 /// Ключ кадра для `app.rs`: отдельный Texture2D, пиксели остаются в атласе.
+/// Повтор той же пары (атлас, rect) переиспользует уже созданный proxy — без висячих 1×1.
 fn adopt_uv(atlas: &Texture2D, src: Rect, w: f32, h: f32) -> Texture2D {
-    let proxy = Texture2D::from_rgba8(1, 1, &[0, 0, 0, 0]);
-    let id = proxy.raw_miniquad_id();
-    if let Ok(mut map) = uv_map().lock() {
-        map.insert(id, UvSprite { atlas: atlas.clone(), src, w, h });
-    }
-    proxy
+    let key = (atlas_key(atlas), src.x.to_bits(), src.y.to_bits(), src.w.to_bits(), src.h.to_bits());
+    UV.with(|slot| {
+        let mut store = slot.borrow_mut();
+        if let Some(existing) = store.by_rect.get(&key) {
+            return existing.clone();
+        }
+        let proxy = Texture2D::from_rgba8(1, 1, &[0, 0, 0, 0]);
+        store.by_id.insert(proxy.raw_miniquad_id(), UvSprite { atlas: atlas.clone(), src, w, h });
+        store.by_rect.insert(key, proxy.clone());
+        proxy
+    })
 }
 
 struct Sample {
@@ -121,12 +143,13 @@ struct Sample {
 }
 
 fn sample_of(tex: &Texture2D) -> Sample {
-    if let Ok(map) = uv_map().lock() {
-        if let Some(s) = map.get(&tex.raw_miniquad_id()) {
-            return Sample { tex: s.atlas.clone(), source: Some(s.src), w: s.w, h: s.h };
+    UV.with(|slot| {
+        if let Some(s) = slot.borrow().by_id.get(&tex.raw_miniquad_id()) {
+            Sample { tex: s.atlas.clone(), source: Some(s.src), w: s.w, h: s.h }
+        } else {
+            Sample { tex: tex.clone(), source: None, w: tex.width().max(1.0), h: tex.height().max(1.0) }
         }
-    }
-    Sample { tex: tex.clone(), source: None, w: tex.width().max(1.0), h: tex.height().max(1.0) }
+    })
 }
 
 #[derive(Deserialize)]
@@ -161,6 +184,8 @@ struct AtlasSize {
 #[derive(Deserialize)]
 struct AtlasMeta {
     image: String,
+    #[serde(default)]
+    image_webp: Option<String>,
     size: AtlasSize,
     #[serde(default)]
     filter: String,
@@ -213,6 +238,78 @@ fn texture_from_png_bytes(bytes: &[u8], filter: FilterMode) -> Option<Texture2D>
     Some(tex)
 }
 
+fn is_webp(bytes: &[u8]) -> bool {
+    bytes.len() >= 12 && bytes.starts_with(b"RIFF") && bytes[8..12] == *b"WEBP"
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn texture_from_webp_bytes(bytes: &[u8], filter: FilterMode) -> Option<Texture2D> {
+    let mut dec = image_webp::WebPDecoder::new(std::io::Cursor::new(bytes)).ok()?;
+    let (w, h) = dec.dimensions();
+    if w == 0 || h == 0 || w > 4096 || h > 4096 {
+        return None;
+    }
+    let has_alpha = dec.has_alpha();
+    let buf_len = dec.output_buffer_size()?;
+    let mut buf = vec![0u8; buf_len];
+    dec.read_image(&mut buf).ok()?;
+    let rgba = if has_alpha {
+        buf
+    } else {
+        let mut out = Vec::with_capacity((w as usize) * (h as usize) * 4);
+        for chunk in buf.chunks_exact(3) {
+            out.extend_from_slice(&[chunk[0], chunk[1], chunk[2], 255]);
+        }
+        out
+    };
+    if (w as usize) * (h as usize) * 4 != rgba.len() {
+        return None;
+    }
+    let tex = Texture2D::from_rgba8(w as u16, h as u16, &rgba);
+    tex.set_filter(filter);
+    Some(tex)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn texture_from_webp_bytes(_bytes: &[u8], _filter: FilterMode) -> Option<Texture2D> {
+    // На wasm XHR/fetch в index.html перекодирует .webp в PNG до load_file.
+    None
+}
+
+fn texture_from_image_bytes(bytes: &[u8], filter: FilterMode) -> Option<Texture2D> {
+    if is_webp(bytes) {
+        texture_from_webp_bytes(bytes, filter)
+    } else {
+        texture_from_png_bytes(bytes, filter)
+    }
+}
+
+fn join_atlas_path(dir: &str, name: &str) -> String {
+    if dir.is_empty() {
+        name.to_string()
+    } else {
+        format!("{dir}/{name}")
+    }
+}
+
+fn atlas_image_paths(dir: &str, doc: &AtlasFile) -> Vec<String> {
+    let mut out = Vec::new();
+    if let Some(webp) = doc.meta.image_webp.as_deref() {
+        if !webp.is_empty() {
+            out.push(join_atlas_path(dir, webp));
+        }
+    }
+    let png = doc.meta.image.as_str();
+    if let Some(stem) = png.strip_suffix(".png") {
+        let derived = format!("{stem}.webp");
+        if doc.meta.image_webp.as_deref() != Some(derived.as_str()) {
+            out.push(join_atlas_path(dir, &derived));
+        }
+    }
+    out.push(join_atlas_path(dir, png));
+    out
+}
+
 async fn load_atlas_payload(stem: String) -> Option<(Vec<u8>, AtlasFile)> {
     let mut text = None;
     let mut dir = String::new();
@@ -227,9 +324,14 @@ async fn load_atlas_payload(stem: String) -> Option<(Vec<u8>, AtlasFile)> {
     }
     let text = text?;
     let doc: AtlasFile = serde_json::from_str(&text).ok()?;
-    let image_path = if dir.is_empty() { doc.meta.image.clone() } else { format!("{dir}/{}", doc.meta.image) };
-    let bytes = read_bytes(&image_path).await?;
-    Some((bytes, doc))
+    for image_path in atlas_image_paths(&dir, &doc) {
+        if let Some(bytes) = read_bytes(&image_path).await {
+            if !bytes.is_empty() {
+                return Some((bytes, doc));
+            }
+        }
+    }
+    None
 }
 
 fn loose_fallback(rel: &str) -> Option<&'static str> {
@@ -398,27 +500,6 @@ impl Sprites {
             scene_started: false,
             jobs_started: 0,
         }
-    }
-
-    /// Титул: фон титула, UI, герой и портреты (мелкие). Здания и фоны доски — не здесь.
-    #[allow(dead_code)]
-    pub async fn load_boot() -> Sprites {
-        let mut s = Sprites::blank();
-        s.start_boot();
-        s.finish_blocking().await;
-        s
-    }
-
-    /// Как раньше: boot + фоны доски/рынка + все тиры зданий.
-    #[allow(dead_code)]
-    pub async fn load() -> Sprites {
-        let mut s = Sprites::load_boot().await;
-        s.request_scene_backgrounds();
-        for tier in 1..=8 {
-            s.queue_tier(tier);
-        }
-        s.finish_blocking().await;
-        s
     }
 
     pub fn start_boot(&mut self) {
@@ -746,7 +827,7 @@ impl Sprites {
     }
 
     fn install_atlas_bytes(&mut self, bytes: &[u8], doc: AtlasFile) -> bool {
-        let Some(tex) = texture_from_png_bytes(bytes, filter_of(&doc.meta.filter)) else {
+        let Some(tex) = texture_from_image_bytes(bytes, filter_of(&doc.meta.filter)) else {
             return false;
         };
         let tw = f64::from(tex.width());
@@ -1016,6 +1097,7 @@ impl Gfx {
 
     pub fn texture_tint(&self, tex: &Texture2D, x: f32, y: f32, w: f32, h: f32, tint: Color) {
         let sample = sample_of(tex);
+        batch::note_texture(texture_key(&sample.tex));
         draw_texture_ex(
             &sample.tex,
             self.tx(x),
@@ -1164,5 +1246,23 @@ mod atlas_decode_tests {
         assert!(Image::from_file_with_format(b"not a png", Some(ImageFormat::Png)).is_err());
         assert!(Image::from_file_with_format(b"\x89PNG\r\n\x1a\ntruncated", Some(ImageFormat::Png)).is_err());
         assert!(texture_from_png_bytes(b"????", FilterMode::Nearest).is_none());
+        assert!(texture_from_image_bytes(b"????", FilterMode::Linear).is_none());
+        assert!(texture_from_webp_bytes(b"RIFF????WEBP", FilterMode::Linear).is_none());
+    }
+
+    #[test]
+    fn tiny_lossless_webp_decodes() {
+        // 2×2 lossless WebP, записанный Pillow: красный, зелёный, полупрозрачный синий, прозрачный.
+        const WEBP: &[u8] = &[
+            82,73,70,70,52,0,0,0,87,69,66,80,86,80,56,76,39,0,0,0,47,1,64,0,16,31,32,16,72,218,31,122,13,1,65,145,255,163,205,191,128,36,161,233,45,55,134,21,116,40,72,219,128,69,251,139,232,127,232,0,
+        ];
+        assert!(is_webp(WEBP));
+        let mut dec = image_webp::WebPDecoder::new(std::io::Cursor::new(WEBP)).expect("webp header");
+        assert_eq!(dec.dimensions(), (2, 2));
+        assert!(dec.has_alpha());
+        let mut buf = vec![0u8; dec.output_buffer_size().unwrap()];
+        dec.read_image(&mut buf).expect("decode");
+        assert_eq!(&buf[0..4], &[255, 0, 0, 255]);
+        assert_eq!(&buf[4..8], &[0, 255, 0, 255]);
     }
 }

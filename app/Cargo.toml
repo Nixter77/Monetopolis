@@ -34,6 +34,9 @@ macroquad = { version = "0.4", features = ["audio"], optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+image-webp = { version = "0.2.4", default-features = false }
+
 [profile.release]
 # "z" остаётся: rustc opt-level=3 + wasm-opt -Oz дал 1_536_997 байт против 1_066_803 у "z" (30.11.2026).
 opt-level = "z"

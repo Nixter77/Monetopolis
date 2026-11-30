@@ -146,24 +146,6 @@ impl Audio {
         }
     }
 
-    /// Все 10 WAV (тесты / натив). В игровом цикле не использовать: блокирует кадр.
-    #[allow(dead_code)]
-    pub async fn load() -> Audio {
-        let mut audio = Audio::blank();
-        audio.start_critical();
-        audio.start_rest();
-        // На нативе корутины продвигаются после next_frame; для тестов грузим напрямую.
-        for i in 0..FILES.len() {
-            if audio.bank[i].is_none() {
-                audio.bank[i] = try_load(FILES[i].0).await;
-            }
-        }
-        audio.loaded = audio.bank.iter().filter(|b| b.is_some()).count();
-        audio.rest_done = true;
-        audio.critical_started = true;
-        audio
-    }
-
     pub fn play(&mut self, id: Sfx, vol: f32) {
         let now = get_time();
         let i = id as usize;
