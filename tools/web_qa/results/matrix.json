@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T17:20:33.991Z",
-  "gitRev": "4ae5d858fc45ab566b84842761aed07b91e68dd6",
+  "generatedAt": "2026-11-30T18:07:15.028Z",
+  "gitRev": "5b5e4bdae024121976d7694c489ed88e3385605d",
   "playwright": "1.65.1",
   "chromium": "159.0.8154.6",
   "webkit": "27.2",
@@ -10,8 +10,8 @@
   "prodUrl": "https://monetopolis.vercel.app/?nosw=1",
   "wasmContentType": "application/wasm",
   "appCompatSha256": "604c94d503f647249a9bbe7c3e9136c60652685b0c4df90094d853d29e4a1a9c",
-  "siteCompatSha256": "a01cd7baac61eff4d7b9bc40fac7ce127587ba4c4a7783f8c1d1addf4afc6026",
-  "siteCompatHasQualityFlag": false,
+  "siteCompatSha256": "604c94d503f647249a9bbe7c3e9136c60652685b0c4df90094d853d29e4a1a9c",
+  "siteCompatHasQualityFlag": true,
   "perfHarness": "tools/web_perf/run.mjs отсутствует, не вызывался и не копировался",
   "notRun": [
     "живой iPhone / мобильный Safari — нет устройства",
@@ -32,8 +32,8 @@
       "fps": null,
       "audioErrors": [],
       "blockerErrors": [],
-      "perfHarnessPresent": false,
-      "notes": "tools/web_perf/run.mjs на ветке нет, свой скрипт не копия harness"
+      "perfHarnessPresent": true,
+      "notes": "tools/web_perf/run.mjs есть — этот прогон его не вызывал"
     },
     {
       "id": "contract-webkit-dpr2",
@@ -57,6 +57,7 @@
         "hasOwnGetter": true,
         "readsLayout": false,
         "mentionsCeiling": true,
+        "getterPreview": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n     ",
         "reads": {
           "unset": 1,
           "q2": 2,
@@ -68,7 +69,7 @@
           "deleted": 1
         }
       },
-      "elapsedMs": 2077,
+      "elapsedMs": 681,
       "notes": "пустая страница, исходник app/web/rdg_compat.js, не site/ и не production"
     },
     {
@@ -105,7 +106,7 @@
           "deleted": 2
         }
       },
-      "elapsedMs": 301,
+      "elapsedMs": 172,
       "notes": "пустая страница: флаг __rdgQuality не должен менять DPR Chromium"
     },
     {
@@ -151,37 +152,38 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 95,
+        "n": 52,
         "window_ms": 3000,
-        "avg_ms": 31.8,
-        "p50_ms": 33.3,
-        "p95_ms": 50.1,
-        "fps_from_avg": 31.5
+        "avg_ms": 59.3,
+        "p50_ms": 50.1,
+        "p95_ms": 83.4,
+        "fps_from_avg": 16.9
       },
       "networkIdle": true,
       "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
+        "A preload for 'http://127.0.0.1:8779/rich-dad-game.wasm' is found, but is not used because the request credentials mode does not match. Consider taking a look at crossorigin attribute.",
         "No glRenderbufferStorageMultisample function in gl.js",
         "No glFramebufferRenderbuffer function in gl.js",
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
         "No glBlitFramebuffer function in gl.js",
-        "[.WebGL-0x12400e0a400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x12400e0a400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x12400e0a400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x12400e0a400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        "[.WebGL-0x13c00e0a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x13c00e0a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x13c00e0a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x13c00e0a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
       ],
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 4202
+      "elapsedMs": 4366
     },
     {
       "hideExt": false,
@@ -221,17 +223,17 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          var s = n > MAX_DPR ? MAX_DPR : n;\n          window.__rdgDprCap = s;\n          return s;\n        }",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          window.__rdgDprCap",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 175,
+        "n": 145,
         "window_ms": 3000,
-        "avg_ms": 23.9,
+        "avg_ms": 20.7,
         "p50_ms": 17,
-        "p95_ms": 18,
-        "fps_from_avg": 41.8
+        "p95_ms": 44,
+        "fps_from_avg": 48.3
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -242,17 +244,18 @@
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
-        "No glBlitFramebuffer function in gl.js"
+        "No glBlitFramebuffer function in gl.js",
+        "The resource http://127.0.0.1:8779/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
       ],
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 18632
+      "elapsedMs": 5948
     },
     {
       "hideExt": false,
@@ -292,17 +295,17 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          var s = n > MAX_DPR ? MAX_DPR : n;\n          window.__rdgDprCap = s;\n          return s;\n        }",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          window.__rdgDprCap",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 162,
+        "n": 179,
         "window_ms": 3000,
-        "avg_ms": 21.5,
+        "avg_ms": 16.9,
         "p50_ms": 17,
-        "p95_ms": 21,
-        "fps_from_avg": 46.4
+        "p95_ms": 25,
+        "fps_from_avg": 59.3
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -313,17 +316,18 @@
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
-        "No glBlitFramebuffer function in gl.js"
+        "No glBlitFramebuffer function in gl.js",
+        "The resource http://127.0.0.1:8779/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
       ],
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 6671
+      "elapsedMs": 6219
     },
     {
       "hideExt": false,
@@ -349,8 +353,10 @@
       "kind": "game",
       "url": "http://127.0.0.1:8779/?nosw=1",
       "finalUrl": "http://127.0.0.1:8779/?nosw=1",
-      "pass": true,
-      "fails": [],
+      "pass": false,
+      "fails": [
+        "ошибки консоли/страницы: 2"
+      ],
       "probe": {
         "canvasW": 2560,
         "canvasH": 1440,
@@ -368,17 +374,21 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 27,
+        "n": 14,
         "window_ms": 3000,
-        "avg_ms": 114.2,
-        "p50_ms": 116.6,
-        "p95_ms": 133.4,
-        "fps_from_avg": 8.8
+        "avg_ms": 341.7,
+        "p50_ms": 133.3,
+        "p95_ms": 2516.5,
+        "fps_from_avg": 2.9
       },
       "networkIdle": true,
       "audioErrors": [],
-      "blockerErrors": [],
+      "blockerErrors": [
+        "glBindTexture called with an already deleted texture ID 20!",
+        "glBindTexture called with an already deleted texture ID 20!"
+      ],
       "warnings": [
+        "A preload for 'http://127.0.0.1:8779/rich-dad-game.wasm' is found, but is not used because the request credentials mode does not match. Consider taking a look at crossorigin attribute.",
         "No glRenderbufferStorageMultisample function in gl.js",
         "No glFramebufferRenderbuffer function in gl.js",
         "No glCheckFramebufferStatus function in gl.js",
@@ -389,12 +399,12 @@
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 5118
+      "elapsedMs": 7332
     },
     {
       "hideExt": true,
@@ -439,17 +449,18 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 78,
+        "n": 45,
         "window_ms": 3000,
-        "avg_ms": 38.7,
-        "p50_ms": 33.4,
-        "p95_ms": 66.6,
-        "fps_from_avg": 25.9
+        "avg_ms": 68.1,
+        "p50_ms": 66.7,
+        "p95_ms": 116.6,
+        "fps_from_avg": 14.7
       },
       "networkIdle": true,
       "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
+        "A preload for 'http://127.0.0.1:8779/rich-dad-game.wasm' is found, but is not used because the request credentials mode does not match. Consider taking a look at crossorigin attribute.",
         "No glRenderbufferStorageMultisample function in gl.js",
         "No glFramebufferRenderbuffer function in gl.js",
         "No glCheckFramebufferStatus function in gl.js",
@@ -460,12 +471,12 @@
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 3913
+      "elapsedMs": 5306
     },
     {
       "hideExt": true,
@@ -505,17 +516,17 @@
         "inst": true,
         "version": "WebGL 1.0",
         "hideInstalled": true,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          var s = n > MAX_DPR ? MAX_DPR : n;\n          window.__rdgDprCap = s;\n          return s;\n        }",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          window.__rdgDprCap",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 172,
+        "n": 180,
         "window_ms": 3000,
-        "avg_ms": 17.5,
+        "avg_ms": 16.7,
         "p50_ms": 17,
-        "p95_ms": 27,
-        "fps_from_avg": 57.2
+        "p95_ms": 22,
+        "fps_from_avg": 60
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -526,17 +537,18 @@
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
-        "No glBlitFramebuffer function in gl.js"
+        "No glBlitFramebuffer function in gl.js",
+        "The resource http://127.0.0.1:8779/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
       ],
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 6482
+      "elapsedMs": 6363
     },
     {
       "hideExt": false,
@@ -581,17 +593,18 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 58,
+        "n": 44,
         "window_ms": 3000,
-        "avg_ms": 52.3,
-        "p50_ms": 50,
-        "p95_ms": 83.3,
-        "fps_from_avg": 19.1
+        "avg_ms": 70.1,
+        "p50_ms": 66.7,
+        "p95_ms": 100.1,
+        "fps_from_avg": 14.3
       },
       "networkIdle": true,
       "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
+        "A preload for 'http://127.0.0.1:8779/rich-dad-game.wasm' is found, but is not used because the request credentials mode does not match. Consider taking a look at crossorigin attribute.",
         "No glRenderbufferStorageMultisample function in gl.js",
         "No glFramebufferRenderbuffer function in gl.js",
         "No glCheckFramebufferStatus function in gl.js",
@@ -602,12 +615,12 @@
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 4215
+      "elapsedMs": 4594
     },
     {
       "hideExt": false,
@@ -647,7 +660,7 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          var s = n > MAX_DPR ? MAX_DPR : n;\n          window.__rdgDprCap = s;\n          return s;\n        }",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          window.__rdgDprCap",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
@@ -656,8 +669,8 @@
         "window_ms": 3000,
         "avg_ms": 16.7,
         "p50_ms": 17,
-        "p95_ms": 23,
-        "fps_from_avg": 59.8
+        "p95_ms": 20,
+        "fps_from_avg": 60
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -668,17 +681,18 @@
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
-        "No glBlitFramebuffer function in gl.js"
+        "No glBlitFramebuffer function in gl.js",
+        "The resource http://127.0.0.1:8779/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
       ],
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 8220
+      "elapsedMs": 5344
     },
     {
       "hideExt": false,
@@ -724,12 +738,12 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 175,
+        "n": 180,
         "window_ms": 3000,
-        "avg_ms": 17.1,
+        "avg_ms": 16.7,
         "p50_ms": 17,
-        "p95_ms": 28,
-        "fps_from_avg": 58.4
+        "p95_ms": 23,
+        "fps_from_avg": 60
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -740,17 +754,18 @@
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
-        "No glBlitFramebuffer function in gl.js"
+        "No glBlitFramebuffer function in gl.js",
+        "The resource http://127.0.0.1:8779/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
       ],
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 6912
+      "elapsedMs": 6284
     },
     {
       "hideExt": false,
@@ -797,12 +812,12 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 148,
+        "n": 153,
         "window_ms": 3000,
-        "avg_ms": 20.2,
-        "p50_ms": 18,
-        "p95_ms": 30,
-        "fps_from_avg": 49.5
+        "avg_ms": 19.7,
+        "p50_ms": 20,
+        "p95_ms": 28,
+        "fps_from_avg": 50.8
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -813,17 +828,18 @@
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
-        "No glBlitFramebuffer function in gl.js"
+        "No glBlitFramebuffer function in gl.js",
+        "The resource http://127.0.0.1:8779/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
       ],
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 9210
+      "elapsedMs": 5855
     },
     {
       "hideExt": false,
@@ -870,12 +886,12 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 168,
+        "n": 104,
         "window_ms": 3000,
-        "avg_ms": 17.9,
-        "p50_ms": 17,
-        "p95_ms": 29,
-        "fps_from_avg": 56
+        "avg_ms": 28.9,
+        "p50_ms": 31,
+        "p95_ms": 40,
+        "fps_from_avg": 34.6
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -886,17 +902,18 @@
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
-        "No glBlitFramebuffer function in gl.js"
+        "No glBlitFramebuffer function in gl.js",
+        "The resource http://127.0.0.1:8779/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
       ],
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 6764
+      "elapsedMs": 6872
     },
     {
       "hideExt": false,
@@ -922,8 +939,10 @@
       "kind": "game",
       "url": "http://127.0.0.1:8779/?nosw=1",
       "finalUrl": "http://127.0.0.1:8779/?nosw=1",
-      "pass": true,
-      "fails": [],
+      "pass": false,
+      "fails": [
+        "ошибки консоли/страницы: 2"
+      ],
       "probe": {
         "canvasW": 2560,
         "canvasH": 1440,
@@ -943,17 +962,21 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 17,
+        "n": 19,
         "window_ms": 3000,
-        "avg_ms": 187.2,
-        "p50_ms": 166.7,
-        "p95_ms": 383.3,
-        "fps_from_avg": 5.3
+        "avg_ms": 287.7,
+        "p50_ms": 133.4,
+        "p95_ms": 2533.3,
+        "fps_from_avg": 3.5
       },
       "networkIdle": true,
       "audioErrors": [],
-      "blockerErrors": [],
+      "blockerErrors": [
+        "glBindTexture called with an already deleted texture ID 20!",
+        "glBindTexture called with an already deleted texture ID 20!"
+      ],
       "warnings": [
+        "A preload for 'http://127.0.0.1:8779/rich-dad-game.wasm' is found, but is not used because the request credentials mode does not match. Consider taking a look at crossorigin attribute.",
         "No glRenderbufferStorageMultisample function in gl.js",
         "No glFramebufferRenderbuffer function in gl.js",
         "No glCheckFramebufferStatus function in gl.js",
@@ -964,12 +987,12 @@
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 7882
+      "elapsedMs": 9986
     },
     {
       "hideExt": false,
@@ -1014,12 +1037,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 62,
+        "n": 96,
         "window_ms": 3000,
-        "avg_ms": 48.7,
-        "p50_ms": 50,
-        "p95_ms": 66.7,
-        "fps_from_avg": 20.6
+        "avg_ms": 31.9,
+        "p50_ms": 33.3,
+        "p95_ms": 66.6,
+        "fps_from_avg": 31.3
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -1040,7 +1063,7 @@
         "rdg_storage.js",
         "rich-dad-game.wasm"
       ],
-      "elapsedMs": 5350
+      "elapsedMs": 4557
     },
     {
       "hideExt": false,
@@ -1085,12 +1108,12 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 179,
+        "n": 175,
         "window_ms": 3000,
-        "avg_ms": 16.7,
+        "avg_ms": 17.1,
         "p50_ms": 17,
-        "p95_ms": 20,
-        "fps_from_avg": 59.8
+        "p95_ms": 22,
+        "fps_from_avg": 58.4
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -1111,9 +1134,7 @@
         "rdg_storage.js",
         "rich-dad-game.wasm"
       ],
-      "elapsedMs": 9962
+      "elapsedMs": 6564
     }
-  ],
-  "contractChromiumRecheckedAt": "2026-11-30T17:21:07.688Z",
-  "note": "Игровые строки сняты в generatedAt. contract-chromium-dpr2 переснят после ложного критерия «свой геттер = ограничение»: у Chromium нативный геттер, DPR остался 2 при любом __rdgQuality."
+  ]
 }
