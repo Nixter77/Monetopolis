@@ -87,7 +87,7 @@ cd dist && python3 -m http.server 8000
 
 - Репозиторий: https://github.com/Nixter77/Monetopolis. Зелёную работу можно коммитить и делать **обычный push**. Не force-push, не переписывать историю.
 - Ветка `main` — основная. Новую работу вести в feature-ветках и **спрашивать nixter перед слиянием в `main`**.
-- Не деплоить на Vercel, пока nixter явно не скажет.
+- Деплой на Vercel (Hobby) разрешён: статика из `site/`, репозиторий привязан к проекту. Платные опции не включать. Пересборка: `bash tools/prepare_site.sh`, затем коммит `site/`.
 - Не печатать и не класть в репозиторий секреты, ключи, `.env`.
 - `GDD.md` и `tools/economy_sim.py` не перезаписывать.
 - Ядро (`rdg_core`) не должно зависеть от macroquad. `cargo test` должен оставаться зелёным.
@@ -99,7 +99,7 @@ cd dist && python3 -m http.server 8000
 1. Скачать архив / скопировать папку на Mac, прогнать `cd app && cargo test && cargo run --release`.
 2. Поиграть в v2 (`cargo run --release` или `./build.sh` + локальный сервер): герой, город, соперники, рынок, кнопка «ТОП» / клавиша R — рейтинг. Замечания по ощущению — в итерацию арта и баланса соперников. Wasm сейчас ~1,47 МБ raw / ~844 КБ gzip из-за встроенных PNG-заглушек (выше потолка GDD 1,2 МБ) — потом вынести в `dist/assets/`.
 3. Ответить на оставшиеся D-2, D-4…D-7 и D-V2-1 (источник арта). D-1 (гибрид C), D-3 и D-8 (публичный репозиторий) уже закрыты.
-4. Когда скажешь — деплой `app/dist/` на Vercel.
+4. Деплой на Vercel делается из каталога `site/` (ветка `feat/vercel-deploy`; в `main` — только после явного «можно»).
 
 ---
 
@@ -112,4 +112,4 @@ cd app && cargo test && cargo run --release
 ./build.sh && cd dist && python3 -m http.server 8000   # stop with Ctrl+C
 ```
 
-Design v2 is implemented in this prototype (chibi hero in the foreground, cartoon town, 4 AI rivals sharing the market, speech bubbles, leaderboard). Look is approved; final art is still open (D-V2-1). Details: `docs/DESIGN_V2.md`, screenshots in `docs/screenshots/`. Public repo: https://github.com/Nixter77/Monetopolis. Commit green work and use a normal push only (no force-push). Use feature branches and ask nixter before merging into `main`. Do not deploy to Vercel unless the owner asks. Do not commit secrets. Do not overwrite `GDD.md` or `tools/economy_sim.py`. Keep `rdg_core` free of macroquad and keep `cargo test` green. Full map, pending decisions (D-2, D-4…D-7, D-V2-*) and next steps are in the Russian sections above and in `AGENTS.md`. D-1 was decided by nixter on 2026-11-29 as hybrid C; D-8 (public repo) on 2026-11-30.
+Design v2 is implemented in this prototype (chibi hero in the foreground, cartoon town, 4 AI rivals sharing the market, speech bubbles, leaderboard). Look is approved; final art is still open (D-V2-1). Details: `docs/DESIGN_V2.md`, screenshots in `docs/screenshots/`. Public repo: https://github.com/Nixter77/Monetopolis. Commit green work and use a normal push only (no force-push). Use feature branches and ask nixter before merging into `main`. Vercel Hobby deploy is the prebuilt `site/` folder; ask before merging into `main`. Do not commit secrets. Do not overwrite `GDD.md` or `tools/economy_sim.py`. Keep `rdg_core` free of macroquad and keep `cargo test` green. Full map, pending decisions (D-2, D-4…D-7, D-V2-*) and next steps are in the Russian sections above and in `AGENTS.md`. D-1 was decided by nixter on 2026-11-29 as hybrid C; D-8 (public repo) on 2026-11-30.

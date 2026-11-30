@@ -38,7 +38,7 @@ Dev save at a given month: `cargo run --release --example make_save -- <seed> <t
 - Public repo: https://github.com/Nixter77/Monetopolis (created 2026-11-30 at nixter's request). On-disk source of truth: `/Users/nikolay/gemini_projekts/mometopolis`.
 - Commit green work and use a **normal push** only. No force-push, no history rewrite.
 - `main` is the only long-lived branch. For new work, open a feature branch and **ask nixter before merging into `main`**.
-- Do not deploy to Vercel unless the owner explicitly asks.
+- Vercel (Hobby): project should stay linked to https://github.com/Nixter77/Monetopolis. Production is the prebuilt static tree in `site/` (`vercel.json` at the repo root). After game changes run `bash tools/prepare_site.sh` and commit `site/`. Do not enable paid Vercel features.
 
 ## Do / don't
 
