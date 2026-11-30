@@ -241,14 +241,14 @@ impl Gfx {
     }
 
     pub fn text_w(&self, s: &str, size: f32) -> f32 {
-        let fs = (size * self.v.s).round().max(1.0) as u16;
-        measure_text(s, Some(&self.font), fs, 1.0).width / self.v.s
+        let (fs, sc) = text_raster(size, self.v.s, screen_dpi_scale());
+        measure_text(s, Some(&self.font), fs, sc).width / self.v.s
     }
 
-    /// Текст: (x, y) — левый верхний угол строки.
+    /// Текст: (x, y) — левый верхний угол строки. Растр — только из прогретого набора кеглей.
     pub fn text(&self, s: &str, x: f32, y: f32, size: f32, c: Color) {
-        let fs = (size * self.v.s).round().max(1.0) as u16;
-        draw_text_ex(s, self.tx(x), self.ty(y + size * 0.82), TextParams { font: Some(&self.font), font_size: fs, color: c, ..Default::default() });
+        let (fs, sc) = text_raster(size, self.v.s, screen_dpi_scale());
+        draw_text_ex(s, self.tx(x), self.ty(y + size * 0.82), TextParams { font: Some(&self.font), font_size: fs, font_scale: sc, color: c, ..Default::default() });
     }
     pub fn text_c(&self, s: &str, cx: f32, y: f32, size: f32, c: Color) { let w = self.text_w(s, size); self.text(s, cx - w / 2.0, y, size, c); }
     pub fn text_r(&self, s: &str, rx: f32, y: f32, size: f32, c: Color) { let w = self.text_w(s, size); self.text(s, rx - w, y, size, c); }
@@ -346,32 +346,103 @@ pub fn hover(&self, x: f32, y: f32, w: f32, h: f32) -> bool {
     }
 }
 
-/// Кегли, которыми рисует UI. Прогревать все до первого кадра и снова при смене scale/DPR.
+/// Кегли, которыми рисует UI (по возрастанию). Любой запрошенный размер округляется вверх
+/// до одного из них, `font_scale` добирает точный размер. Так атлас шрифта не растёт после прогрева.
 pub const FONT_WARM_SIZES: &[u16] = &[
     10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 30, 32, 34, 40, 42, 72, 74,
 ];
 
+/// Начиная с этого кегля — только заголовки: кириллица, цифры и простая пунктуация.
+pub const FONT_WARM_BIG_MIN: u16 = 36;
+
 /// Глифы, которые реально встречаются в UI и данных: кириллица, латиница, цифры, знаки (T1…T8, 8×, «»).
 pub const FONT_WARM_SAMPLE: &str = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,+-−×$%/:·•—…«»()!#;<=>?[]_{}~§–∞";
 
-pub fn warmup_font(font: &Font, v: View, sizes: &[u16]) {
-    for &sz in sizes {
-        let fs = ((sz as f32) * v.s).round().max(1.0) as u16;
-        let _ = measure_text(FONT_WARM_SAMPLE, Some(font), fs, 1.0);
+/// Для крупных кеглей (заголовки, титул): без латиницы и редких знаков — иначе атлас раздувается.
+pub const FONT_WARM_SAMPLE_BIG: &str = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789.,+-−×$%:—–…«»()!? ";
+
+/// Физические размеры глифов (пиксели растра). Мало корзин — атлас остаётся ≤ 2048.
+/// `draw_text_ex` умножает font_size на DPR, поэтому в TextParams идёт phys/dpi.
+pub const FONT_PHYS_SIZES: &[u16] = &[13, 16, 20, 24, 28, 36, 48, 64];
+
+fn snap_phys(want: f32) -> u16 {
+    for &sz in FONT_PHYS_SIZES {
+        if want <= sz as f32 * 1.04 {
+            return sz;
+        }
+    }
+    FONT_PHYS_SIZES[FONT_PHYS_SIZES.len() - 1]
+}
+
+/// (font_size для macroquad, font_scale): растр из FONT_PHYS_SIZES, видимый размер = size·s.
+pub fn text_raster(size: f32, s: f32, dpi: f32) -> (u16, f32) {
+    let dpi = if dpi > 0.25 { dpi } else { 1.0 };
+    let s = if s > 0.0001 { s } else { 1.0 };
+    let want = (size.max(1.0) * s * dpi).max(1.0);
+    let phys = snap_phys(want) as f32;
+    let fs = (phys / dpi).round().max(1.0) as u16;
+    let scale = (size.max(1.0) * s) / fs as f32;
+    (fs, scale)
+}
+
+pub fn warmup_font(font: &Font, _v: View, _sizes: &[u16]) {
+    let dpi = screen_dpi_scale();
+    // Все физические корзины, от крупных к мелким. measure_text сам умножит на DPI.
+    for &phys in FONT_PHYS_SIZES.iter().rev() {
+        let fs = (phys as f32 / dpi).round().max(1.0) as u16;
+        let sample = if phys >= 40 { FONT_WARM_SAMPLE_BIG } else { FONT_WARM_SAMPLE };
+        let _ = measure_text(sample, Some(font), fs, 1.0);
     }
 }
 
-/// Ключ прогрева: логический scale и framebuffer DPR. При смене — греть заново до любой отрисовки.
-pub fn font_warm_key(v: View) -> u64 {
+/// Ключ прогрева: смена DPR меняет font_size в TextParams (phys/dpi).
+pub fn font_warm_key(_v: View) -> u64 {
     let dpi = screen_dpi_scale();
-    let s_bits = v.s.to_bits() as u64;
-    let d_bits = dpi.to_bits() as u64;
-    s_bits ^ d_bits.rotate_left(32)
+    dpi.to_bits() as u64
 }
 
 #[cfg(test)]
 mod font_warm_tests {
     use super::*;
+
+    #[test]
+    fn any_size_maps_to_a_warmed_raster_size() {
+        for &(s, dpi) in &[(1.0f32, 1.0f32), (1.0, 2.0), (0.83, 2.0), (1.37, 1.0), (0.61, 3.0), (2.4, 1.0)] {
+            let warmed: Vec<u16> = FONT_PHYS_SIZES.iter().map(|&phys| (phys as f32 / dpi).round().max(1.0) as u16).collect();
+            let mut k = 8.0f32;
+            while k < 90.0 {
+                let (fs, sc) = text_raster(k, s, dpi);
+                assert!(warmed.contains(&fs), "кегль {k} при s={s} dpi={dpi} даёт непрогретый растр {fs}");
+                let shown = fs as f32 * sc;
+                assert!((shown - k * s).abs() < 0.02, "видимый размер {shown} ≠ {}", k * s);
+                k += 0.37;
+            }
+        }
+    }
+
+    #[test]
+    fn raster_stays_on_physical_buckets() {
+        for &(s, dpi) in &[(1.0f32, 2.0f32), (0.9, 2.0), (1.0, 1.0), (1.2, 1.0)] {
+            for &sz in FONT_WARM_SIZES {
+                let (fs, _) = text_raster(sz as f32, s, dpi);
+                let raster_px = (fs as f32 * dpi).round() as u16;
+                assert!(FONT_PHYS_SIZES.contains(&raster_px), "растр {raster_px} не из FONT_PHYS_SIZES (sz={sz} s={s} dpi={dpi})");
+            }
+        }
+    }
+
+    #[test]
+    fn only_a_handful_of_raster_sizes() {
+        for &(s, dpi) in &[(1.0f32, 1.0f32), (1.0, 2.0), (1.0, 3.0), (0.7, 2.0)] {
+            let mut set = std::collections::BTreeSet::new();
+            let mut k = 8.0f32;
+            while k < 90.0 {
+                set.insert(text_raster(k, s, dpi).0);
+                k += 0.5;
+            }
+            assert!(set.len() <= FONT_PHYS_SIZES.len(), "слишком много растров {set:?}");
+        }
+    }
 
     #[test]
     fn font_warm_sample_covers_latin_digits_and_ui_symbols() {
