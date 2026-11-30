@@ -27,7 +27,7 @@ Dev save at a given month: `cargo run --release --example make_save -- <seed> <t
 - `GDD.md` — design source of truth. `docs/DESIGN_V2.md` — approved character-UI plan.
 - `tools/economy_sim.py` — Resercher's reference sim; do not overwrite.
 - `TASK_FOR_OTHER_MODEL.md` — brief for another model (save/replay studio in `tools/save_studio/`, branch `feat/save-studio`). Do not start that work here and do not touch `tools/save_studio/`.
-- `TASK_GROK_BUILD_WEB.md` — large distributed brief (Grok Build / parallel agents) to speed up and polish the **web** game: graphics, load, input latency, PWA. Branches `perf/*`, `gfx/*`, `web/*`, `qa/*`, integration `integration/web-v2`. Preview only; do not merge to `main` or deploy Vercel production without nixter. Do not overlap save-studio. On 2026-11-30 that branch builds wasm raw 1_091_904 / gzip-9 440_703; `site/` is larger than main because loose PNGs and atlases ship together. Replay FNV is unchanged.
+- `TASK_GROK_BUILD_WEB.md` — completed web-v2 brief (now in `main` @ `c2a917d`, also production as of 30.11.2026 23:18 IST). New brief: `TASK_GFX_SPEED_V3.md`, integration branch `integration/gfx-speed-v3`. Preview only; do not merge to `main` or deploy Vercel production without nixter. Replay FNV is unchanged (`0x48cf_b803_ea94_7170`). `tools/save_studio/` lives on this tree; do not break its fixtures. On `c2a917d` wasm is raw 1_083_488 / gzip-9 439_509.
 
 ## Conventions
 

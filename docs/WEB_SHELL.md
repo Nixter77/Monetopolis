@@ -39,7 +39,7 @@ Service worker ставится **после** скрытия оверлея, ч
 
 ## Service worker и `?nosw=1`
 
-Регистрация: `navigator.serviceWorker.register("sw.js")` только если в адресе **нет** `?nosw=1`. Имя кэша в странице и в `sw.js` одно: `monetopolis-shell-v1`. Менять его нужно в обоих файлах.
+Регистрация: `navigator.serviceWorker.register("sw.js")` только если в адресе **нет** `?nosw=1`. Имя кэша в `sw.js`: `monetopolis-shell-v3-<штамп>`, штамп = первые 12 hex SHA-256 wasm, его пишет `app/build.sh` / `tools/prepare_site.sh` вместо `__RDG_CACHE_STAMP__`. Старые имена кэша удаляются в `activate`. В SHELL есть `rdg_boot.js`. Двойной записи тел в Cache Storage из `index.html` больше нет; `/assets` SW не копит.
 
 `?nosw=1` выключает перехват **до** регистрации:
 
