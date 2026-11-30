@@ -484,6 +484,10 @@ impl App {
         if self.prev_screen != self.screen {
             self.prev_screen = self.screen;
             self.screen_at = get_time();
+            self.fx.begin_transition();
+            if matches!(self.screen, Screen::Main | Screen::Market) {
+                self.queue_visible_tiers();
+            }
         }
         g.shake = self.fx.shake();
         if self.overlay_eats_click(g) { g.clicked = false; }
@@ -497,10 +501,6 @@ impl App {
             Screen::Portfolio => self.draw_portfolio(g),
             Screen::Events => self.draw_events(g),
             Screen::Menu => self.draw_menu(g),
-        }
-        let fade = (get_time() - self.screen_at) as f32;
-        if fade >= 0.0 && fade < 0.22 {
-            g.rect(0.0, 0.0, W, H, Color { a: (1.0 - fade / 0.22) * 0.42, ..pal::BG });
         }
         if self.s.is_some() && !matches!(self.screen, Screen::Title | Screen::Profession | Screen::Menu) { self.draw_modals(g); }
         g.shake = Vec2::ZERO;
@@ -583,11 +583,25 @@ impl App {
         self.speed = i; self.paused = false; self.fast_skip = false;
     }
 
+    fn queue_visible_tiers(&mut self) {
+        let tiers = {
+            let Some(s) = self.s.as_ref() else { return };
+            let mut tiers = vec![1u8, s.max_tier.clamp(1, 8)];
+            tiers.extend(s.assets.iter().map(|a| a.tier).filter(|t| (1..=8).contains(t)));
+            tiers
+        };
+        for t in tiers {
+            self.sprites.queue_tier(t);
+        }
+    }
+
     fn open_market(&mut self, tier: Option<u8>) {
-        let s = self.s.as_ref().unwrap();
-        let tier_n = tier.unwrap_or(s.max_tier.min(8));
-        let special = s.market.iter().any(|l| l.special);
+        let (tier_n, special) = {
+            let s = self.s.as_ref().unwrap();
+            (tier.unwrap_or(s.max_tier.min(8)), s.market.iter().any(|l| l.special))
+        };
         self.market_tier = tier_n;
+        self.sprites.queue_tier(tier_n);
         self.market_sel = None;
         self.watched = None;
         self.market_traps = false;
@@ -755,9 +769,10 @@ impl App {
             g.panel_r(cx - 50.0, foot - 10.0, 100.0, 20.0, 10.0, Color { a: 0.45, ..pal::GOLD });
         }
 
+        super::fx::draw_contact_shadow(g, cx, foot + 1.0, (96.0 * sc).clamp(40.0, 128.0));
         let (tex, tint) = self.building_look(kind, tier);
         if let Some(tex) = tex {
-            g.draw_sprite_bottom_tint(tex, cx, foot, h, 0.30, tint);
+            g.draw_sprite_bottom_tint(tex, cx, foot, h, 0.0, tint);
         } else {
             let bw = 72.0 * sc;
             g.panel(cx - bw * 0.5, foot - h, bw, h, pal::tier(tier));
@@ -873,6 +888,7 @@ impl App {
             self.sprites.bg_city.as_ref()
         };
         g.draw_bg(bg, Color::from_hex(0x6BAA5A));
+        super::fx::draw_tier_vignette(g, s.max_tier);
         // живой мир: плывущие облачка, кризисный дождь, налоговые каникулы
         for c in 0..5 {
             let speed = 5.5 + c as f64 * 1.3;
@@ -1311,7 +1327,7 @@ impl App {
             let col = if self.market_tier == t && !self.market_traps { pal::GOLD } else if open { pal::BLUE } else { pal::BLUE_DARK };
             if g.button(&lbl, x, 64.0, 124.0, 38.0, true, col) {
                 self.audio.play(Sfx::UiClick, 0.6);
-                self.market_tier = t; self.market_traps = false; self.select_listing(None);
+                self.market_tier = t; self.sprites.queue_tier(t); self.market_traps = false; self.select_listing(None);
             }
             if !open { g.draw_lock(x + 28.0, 74.0, 16.0, pal::CONCRETE); }
         }
@@ -1321,6 +1337,7 @@ impl App {
         }
         if self.market_traps { return self.draw_traps(g); }
 
+        super::fx::draw_tier_vignette(g, self.market_tier);
         let tc = self.d.tier(self.market_tier).clone();
         // полосатый навес рынка как на концепте `market_event.jpg`
         g.panel_r(20.0, 113.0, 780.0, 12.0, 6.0, Color { a: 0.32, ..pal::INK });

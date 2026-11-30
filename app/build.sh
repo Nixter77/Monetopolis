@@ -79,6 +79,11 @@ cp ../assets/sprites/backgrounds/*.png dist/assets/sprites/backgrounds/
 cp ../assets/sprites/buildings/*.png dist/assets/sprites/buildings/
 cp ../assets/sprites/characters/*.png dist/assets/sprites/characters/
 cp ../assets/sprites/ui/*.png dist/assets/sprites/ui/
+# Атласы. Исходные PNG выше не удалять: без манифеста загрузчик берёт их.
+if [ -d ../assets/atlases ]; then
+  mkdir -p dist/assets/atlases
+  cp -R ../assets/atlases/. dist/assets/atlases/
+fi
 
 echo "dist/ ready:"
 ls -lh dist/ dist/assets/sfx/ dist/assets/sprites/placeholders/

@@ -34,19 +34,26 @@ async fn main() {
     let g_load = Gfx { v: v0, font: font.clone(), mouse: Vec2::ZERO, clicked: false, shake: Vec2::ZERO, colorblind: false };
     g_load.text_c("МОНЕТОПОЛИС", ui::W / 2.0, 310.0, 40.0, ui::pal::GOLD);
     g_load.text_c("Загрузка ресурсов…", ui::W / 2.0, 370.0, 20.0, ui::pal::CREAM);
+    // До первого кадра — только клик UI. Остальные 9 WAV догружает цикл, по одному.
+    let audio = Audio::load_critical().await;
     next_frame().await;
 
     let data = rdg_core::GameData::load_embedded().expect("data/*.json");
-    let audio = Audio::load().await;
-    let sprites = Sprites::load().await;
+    // Титул: фон титула, UI, герой. Здания и фоны доски — после ухода с титула.
+    let sprites = Sprites::load_boot().await;
     storage::notify_ready();
 
     let mut app = App::new(data, audio, sprites);
     let mut g = Gfx { v: View::current(), font, mouse: Vec2::ZERO, clicked: false, shake: Vec2::ZERO, colorblind: app.settings.colorblind };
     // Индекс прогрева — локальные переменные цикла, не поле App. Letterbox считает View::current.
     let mut font_warm_i = 0usize;
+    let mut sfx_rest_done = false;
     loop {
         g.v = View::current();
+        if app.screen != ui::app::Screen::Title {
+            app.sprites.ensure_scene_backgrounds().await;
+        }
+        app.sprites.pump().await;
         if font_warm_i < FONT_WARM_REST.len() {
             let end = (font_warm_i + 2).min(FONT_WARM_REST.len());
             warmup_font(&g.font, g.v, &FONT_WARM_REST[font_warm_i..end]);
@@ -57,5 +64,8 @@ async fn main() {
         g.colorblind = app.settings.colorblind;
         app.frame(&mut g);
         next_frame().await;
+        if !sfx_rest_done {
+            sfx_rest_done = app.audio.load_rest().await;
+        }
     }
 }
