@@ -95,6 +95,45 @@ test('новая ошибка консоли валит, известная ст
   assert.ok(extra.regressions.some((r) => r.metric === 'console.pageerrors'));
 });
 
+test('wasm +2% проходит, чуть выше — регрессия', () => {
+  const raw = 1_212_606;
+  const edge = judgePair(run(), run({ wasm: { raw: Math.floor(raw * 1.02), gzip: 443_115 } }));
+  assert.equal(edge.regressions.some((r) => r.metric === 'wasm.raw'), false);
+  const over = judgePair(run(), run({ wasm: { raw: Math.ceil(raw * 1.02) + 1, gzip: 443_115 } }));
+  assert.ok(over.regressions.some((r) => r.metric === 'wasm.raw'));
+});
+
+test('другой backing не валит FPS, тот же backing валит', () => {
+  const base = run({
+    titleFrame: { fps: 60, p95: 18, drawingBufferWidth: 2560, drawingBufferHeight: 1440 },
+  });
+  const other = judgePair(base, run({
+    titleFrame: { fps: 20, p95: 40, drawingBufferWidth: 1280, drawingBufferHeight: 720 },
+  }));
+  assert.equal(other.regressions.some((r) => r.metric === 'titleFrame.fps'), false);
+  assert.ok(other.skipped.some((s) => s.metric === 'titleFrame.backing'));
+  const same = judgePair(base, run({
+    titleFrame: { fps: 50, p95: 18, drawingBufferWidth: 2560, drawingBufferHeight: 1440 },
+  }));
+  assert.ok(same.regressions.some((r) => r.metric === 'titleFrame.fps'));
+});
+
+test('чёрные кадры и wasm: рост валит, равенство и файл с собой — нет', () => {
+  const base = run({
+    wasmRequests: 1,
+    blackFrames: { black: 0, samples: 100 },
+    boardFrame: { n: 200, avg: 16, p50: 16, p95: 18, max: 20, fps: 60, drawingBufferWidth: 1280, drawingBufferHeight: 720 },
+  });
+  assert.equal(judgePair(base, base).regressions.length, 0);
+  const worse = judgePair(base, run({ wasmRequests: 2, blackFrames: { black: 2, samples: 100 } }));
+  assert.ok(worse.regressions.some((r) => r.metric === 'wasmRequests'));
+  assert.ok(worse.regressions.some((r) => r.metric === 'blackFrames.black'));
+  const doc = { schemaVersion: 2, runs: [base] };
+  const self = compareDocuments(doc, doc);
+  assert.equal(self.ok, true);
+  assert.equal(self.unpaired.length, 0);
+});
+
 test('CLI: фикстура +50% даёт код 1, допуск — код 0', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'web-perf-'));
   const base = { schemaVersion: 1, runs: [run()] };

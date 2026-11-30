@@ -91,6 +91,27 @@ export function isMarketHeader(sample) {
   return m.r < 58 && m.g < 72 && m.b < 96 && m.b + 8 > m.r && sample.navy >= 0.55;
 }
 
+/**
+ * Чёрный кадр: почти все пиксели около (0,0,0).
+ * Фон лоадера #121826 (18,24,38) сюда не попадает.
+ * Пустой буфер — не кадр.
+ */
+export function blackFraction(data) {
+  if (!data || data.length < 16) return 0;
+  let n = 0;
+  let black = 0;
+  const step = data.length > 256 * 4 ? 16 : 4;
+  for (let i = 0; i + 2 < data.length; i += step) {
+    n += 1;
+    if (data[i] < 8 && data[i + 1] < 8 && data[i + 2] < 8) black += 1;
+  }
+  return n ? black / n : 0;
+}
+
+export function isBlackFrame(data) {
+  return blackFraction(data) >= 0.9;
+}
+
 /** Доля пикселей, которые заметно отличаются. Мелкий шум анимации не считается. */
 export function diffRatio(a, b) {
   const n = Math.min(a.length, b.length);

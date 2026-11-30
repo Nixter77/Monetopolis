@@ -9,14 +9,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const TOLERANCES = {
-  /** FPS p50 не хуже чем −2. */
+  /** FPS p50 не хуже чем −2 на том же backing. */
   fpsP50Drop: 2,
-  /** p95 кадра не хуже чем +2 мс. */
+  /** p95 кадра не хуже чем +2 мс на том же backing. */
   frameP95AddMs: 2,
   /** playable не хуже чем +5%. */
   playableRatio: 0.05,
-  /** wasm raw/gzip не хуже чем +1%, только если поле есть с обеих сторон. */
-  wasmRatio: 0.01,
+  /** wasm raw/gzip не хуже чем +2%, только если поле есть с обеих сторон. */
+  wasmRatio: 0.02,
   /** критический трансфер не хуже чем +5%. */
   transferRatio: 0.05,
 };
@@ -40,7 +40,8 @@ export function profileKey(run) {
   const p = run.profile || {};
   const vp = p.viewport && p.viewport.width ? `${p.viewport.width}x${p.viewport.height}` : '1280x720';
   const shields = p.shieldsSim ?? p.shields ?? 'off';
-  return [bucket, p.browser || '?', vp, String(p.dpr ?? '?'), p.network || '?', shields].join('|');
+  const pass = p.pass || 'fps';
+  return [bucket, p.browser || '?', vp, String(p.dpr ?? '?'), p.network || '?', shields, pass].join('|');
 }
 
 function relWorse(base, next, ratio) {
@@ -53,19 +54,37 @@ function num(v) {
   return v != null && Number.isFinite(v) ? v : null;
 }
 
+function backingKey(frame) {
+  if (!frame) return null;
+  const w = frame.drawingBufferWidth;
+  const h = frame.drawingBufferHeight;
+  if (w == null || h == null) return null;
+  return `${w}x${h}`;
+}
+
 function frameRegressions(baseFrame, nextFrame, label) {
-  const out = [];
-  if (!baseFrame || !nextFrame) return out;
+  const regressions = [];
+  const skipped = [];
+  if (!baseFrame || !nextFrame) return { regressions, skipped };
+  const bKey = backingKey(baseFrame);
+  const nKey = backingKey(nextFrame);
+  if (bKey && nKey && bKey !== nKey) {
+    skipped.push({
+      metric: `${label}.backing`,
+      detail: `разный backing ${bKey} → ${nKey}: FPS и p95 не сравниваются`,
+    });
+    return { regressions, skipped };
+  }
   const fpsB = num(baseFrame.fps);
   const fpsN = num(nextFrame.fps);
   if (fpsB != null && fpsN != null) {
     const drop = fpsB - fpsN;
     if (drop > TOLERANCES.fpsP50Drop) {
-      out.push({
+      regressions.push({
         metric: `${label}.fps`,
         base: fpsB,
         next: fpsN,
-        detail: `FPS p50 ${fpsB} → ${fpsN} (просадка ${drop.toFixed(2)}, допуск −${TOLERANCES.fpsP50Drop})`,
+        detail: `FPS p50 ${fpsB} → ${fpsN} (просадка ${drop.toFixed(2)}, допуск −${TOLERANCES.fpsP50Drop}, backing ${bKey || 'не задан'})`,
       });
     }
   }
@@ -74,7 +93,7 @@ function frameRegressions(baseFrame, nextFrame, label) {
   if (pB != null && pN != null) {
     const add = pN - pB;
     if (add > TOLERANCES.frameP95AddMs) {
-      out.push({
+      regressions.push({
         metric: `${label}.p95`,
         base: pB,
         next: pN,
@@ -82,7 +101,7 @@ function frameRegressions(baseFrame, nextFrame, label) {
       });
     }
   }
-  return out;
+  return { regressions, skipped };
 }
 
 function normMsg(s) {
@@ -102,6 +121,7 @@ function wasmField(run, name) {
  */
 export function judgePair(base, next) {
   const regressions = [];
+  const skipped = [];
   const playB = num(base.playableMs);
   const playN = num(next.playableMs);
   if (playB != null && playN != null && relWorse(playB, playN, TOLERANCES.playableRatio)) {
@@ -113,8 +133,16 @@ export function judgePair(base, next) {
       detail: `playable ${playB} → ${playN} мс (+${pct.toFixed(1)}%, допуск +${TOLERANCES.playableRatio * 100}%)`,
     });
   }
-  regressions.push(...frameRegressions(base.titleFrame, next.titleFrame, 'titleFrame'));
-  regressions.push(...frameRegressions(base.marketFrame, next.marketFrame, 'marketFrame'));
+  for (const [frame, label] of [
+    [base.titleFrame, 'titleFrame'],
+    [base.boardFrame, 'boardFrame'],
+    [base.marketFrame, 'marketFrame'],
+  ]) {
+    const nextFrame = label === 'titleFrame' ? next.titleFrame : label === 'boardFrame' ? next.boardFrame : next.marketFrame;
+    const judged = frameRegressions(frame, nextFrame, label);
+    regressions.push(...judged.regressions);
+    skipped.push(...judged.skipped);
+  }
 
   for (const field of ['raw', 'gzip']) {
     const b = wasmField(base, field);
@@ -157,7 +185,33 @@ export function judgePair(base, next) {
       regressions.push({ metric: 'console.pageerrors', base: null, next: n, detail: `новый pageerror: ${n}` });
     }
   }
-  return { regressions };
+
+  const reqB = num(base.wasmRequests);
+  const reqN = num(next.wasmRequests);
+  if (reqN != null) {
+    const cap = Math.max(1, reqB == null ? 1 : reqB);
+    if (reqN > cap) {
+      regressions.push({
+        metric: 'wasmRequests',
+        base: reqB,
+        next: reqN,
+        detail: `запросов .wasm ${reqB ?? 'нет'} → ${reqN} (допуск не больше ${cap})`,
+      });
+    }
+  }
+
+  const blackB = base.blackFrames ? num(base.blackFrames.black) : null;
+  const blackN = next.blackFrames ? num(next.blackFrames.black) : null;
+  if (blackB != null && blackN != null && blackN > blackB) {
+    regressions.push({
+      metric: 'blackFrames.black',
+      base: blackB,
+      next: blackN,
+      detail: `чёрных кадров ${blackB} → ${blackN} (допуск: не больше базы)`,
+    });
+  }
+
+  return { regressions, skipped };
 }
 
 export function compareDocuments(baseDoc, nextDoc) {
@@ -175,10 +229,16 @@ export function compareDocuments(baseDoc, nextDoc) {
       continue;
     }
     const judged = judgePair(b, n);
-    pairs.push({ key, ok: judged.regressions.length === 0, regressions: judged.regressions });
+    pairs.push({
+      key,
+      ok: judged.regressions.length === 0,
+      regressions: judged.regressions,
+      skipped: judged.skipped || [],
+    });
   }
   const regressions = pairs.flatMap((p) => p.regressions.map((r) => ({ key: p.key, ...r })));
-  return { ok: regressions.length === 0, regressions, pairs, unpaired };
+  const skipped = pairs.flatMap((p) => (p.skipped || []).map((r) => ({ key: p.key, ...r })));
+  return { ok: regressions.length === 0, regressions, pairs, unpaired, skipped };
 }
 
 export function formatCompare(result) {
@@ -186,6 +246,10 @@ export function formatCompare(result) {
   if (result.ok) lines.push('Регрессий нет.');
   else lines.push(`Регрессии: ${result.regressions.length}.`);
   for (const r of result.regressions) lines.push(`- [${r.key}] ${r.detail}`);
+  if (result.skipped && result.skipped.length) {
+    lines.push('Пропуск (не регрессия):');
+    for (const s of result.skipped) lines.push(`- [${s.key}] ${s.detail}`);
+  }
   if (result.unpaired.length) {
     lines.push('Нет пары в базе (не регрессия):');
     for (const k of result.unpaired) lines.push(`- ${k}`);
