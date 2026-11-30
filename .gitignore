@@ -19,3 +19,6 @@ __pycache__/
 .vscode/
 *.tmp
 *.log
+
+# Vercel local link (contains project ids; do not commit)
+.vercel/
