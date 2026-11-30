@@ -33,6 +33,13 @@ if [ -n "$saved_wasm" ]; then
   rm -f "$saved_wasm"
   echo "prepare_site: wasm в site/ оставлен прежним."
 fi
+if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  cache_rev=$(git -C "$ROOT" rev-parse --short=12 HEAD)
+  if [ -n "$cache_rev" ] && [ -f "$ROOT/site/sw.js" ]; then
+    perl -i -pe "s/monetopolis-shell-v2/monetopolis-shell-${cache_rev}/g" "$ROOT/site/sw.js"
+    echo "prepare_site: кэш SW = monetopolis-shell-${cache_rev}"
+  fi
+fi
 echo "site/ обновлён из app/dist. Закоммить изменения перед деплоем."
 if [ -n "$wasm_commit" ] && git -C "$ROOT" diff --quiet -- site/rich-dad-game.wasm; then
   echo "prepare_site: diff wasm пуст, коммить его не нужно."
