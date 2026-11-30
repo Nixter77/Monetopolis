@@ -17,7 +17,7 @@ cp target/wasm32-unknown-unknown/release/rich-dad-game.wasm dist/
 if command -v wasm-opt >/dev/null 2>&1; then
   wasm-opt -Oz --strip-debug --strip-producers dist/rich-dad-game.wasm -o dist/rich-dad-game.wasm || echo "wasm-opt: пропущено"
 fi
-cp web/index.html web/rdg_storage.js dist/
+cp web/index.html web/rdg_storage.js web/rdg_compat.js dist/
 if [ ! -f web/mq_js_bundle.js ]; then
   curl -fsSL "https://not-fl3.github.io/miniquad-samples/mq_js_bundle.js" -o web/mq_js_bundle.js
 fi

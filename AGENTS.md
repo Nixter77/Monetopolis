@@ -21,6 +21,7 @@ Dev save at a given month: `cargo run --release --example make_save -- <seed> <t
 - `data/*.json` — content, compiled in via `include_str!`. Live catalog is 96 assets (12 per tier) on `feat/more-purchases`; do not shrink or reshuffle ids of the original 32.
 - `app/src/lib.rs` (`rdg_core`) — economy, bot, save, rivals. **No macroquad, no wall clock, no `rand` crate.**
 - `app/src/ui/` — screens, audio, localStorage plugin. All rendering in logical 1280×720, letterboxed.
+- `app/web/rdg_compat.js` — must load *before* `mq_js_bundle.js`. Polyfills WebGL1 VAO/instancing so the market still renders under Brave Shields fingerprinting (1.93+). Do not rely on `getSupportedExtensions()` being complete.
 - `GDD.md` — design source of truth. `docs/DESIGN_V2.md` — approved character-UI plan.
 - `tools/economy_sim.py` — Resercher's reference sim; do not overwrite.
 - `TASK_FOR_OTHER_MODEL.md` — brief for another model (save/replay studio in `tools/save_studio/`, branch `feat/save-studio`). Do not start that work on `feat/more-purchases` and do not touch this catalog while doing it.

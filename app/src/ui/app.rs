@@ -719,6 +719,10 @@ impl App {
     }
 
 
+    fn asset_label(&self, kind: &str) -> String {
+        self.d.asset_def(kind).map(|a| a.name.clone()).unwrap_or_else(|| kind.to_string())
+    }
+
     fn building_look(&self, kind: &str, tier: u8) -> (Option<&Texture2D>, Color) {
         let def = self.d.asset_def(kind);
         let sprite = def.map(|a| a.sprite.as_str()).unwrap_or("");
@@ -1289,6 +1293,7 @@ impl App {
     }
 
     fn draw_market(&mut self, g: &Gfx) {
+        let Some(_) = self.s.as_ref() else { return };
         let cb = g.colorblind;
         let now = get_time();
         g.draw_bg(self.sprites.bg_market.as_ref(), pal::PANEL);
@@ -1369,7 +1374,7 @@ impl App {
                 let fill = if sel { Color::from_hex(0xFFF3C4) } else { pal::PAPER };
                 g.cartoon_panel(cx, cy - if hov { 2.0 } else { 0.0 }, 250.0, card_h, fill, border);
 
-                let def = self.d.asset_def(&l.kind).unwrap();
+                let def_name = self.asset_label(&l.kind);
                 let icon_sz = if rows == 3 { 48.0 } else { 76.0 };
                 let (tex, tint) = self.building_look(&l.kind, l.tier);
                 if let Some(tex) = tex {
@@ -1378,7 +1383,7 @@ impl App {
                     g.rect(cx + 14.0, cy + 18.0, icon_sz * 0.7, icon_sz * 0.7, pal::tier(l.tier));
                 }
 
-                for (j, line) in wrap(g, &def.name, if rows == 3 { 14.0 } else { 16.0 }, 152.0).iter().take(2).enumerate() {
+                for (j, line) in wrap(g, &def_name, if rows == 3 { 14.0 } else { 16.0 }, 152.0).iter().take(2).enumerate() {
                     g.text(line, cx + 84.0, cy + 14.0 + j as f32 * 18.0, if rows == 3 { 14.0 } else { 16.0 }, pal::INK);
                 }
 
@@ -1399,7 +1404,7 @@ impl App {
                     self.market_sel = Some(i);
                     self.watched = s.market.get(i).cloned();
                     self.loan_frac = 1.0;
-                    self.realtor_line = format!("{}: доходность {} в год.", def.name, pct(rate * 12.0));
+                    self.realtor_line = format!("{}: доходность {} в год.", def_name, pct(rate * 12.0));
                 }
             }
             if idxs.is_empty() {
@@ -1459,10 +1464,14 @@ impl App {
             return;
         };
         let l = s.market[i].clone();
-        let def = self.d.asset_def(&l.kind).unwrap().clone();
-        g.text(&def.name, 844.0, 166.0, 22.0, pal::GOLD);
-        let q = s.quote_buy(&self.d, i, self.loan_frac).unwrap();
-        let gross = q.noi / (1.0 - def.upkeep_share);
+        let def_name = self.asset_label(&l.kind);
+        let upkeep_share = self.d.asset_def(&l.kind).map(|d| d.upkeep_share).unwrap_or(0.3);
+        g.text(&def_name, 844.0, 166.0, 22.0, pal::GOLD);
+        let Ok(q) = s.quote_buy(&self.d, i, self.loan_frac) else {
+            g.text("Не удалось рассчитать покупку.", 848.0, 208.0, 18.0, pal::MUTED);
+            return;
+        };
+        let gross = q.noi / (1.0 - upkeep_share);
         let mut y = 204.0;
         let mut row = |k: &str, v: String, c: Color| { g.text(k, 844.0, y, 17.0, pal::CONCRETE); g.text_r(&v, 1244.0, y, 17.0, c); y += 28.0; };
         row("Цена", money(l.ask), pal::GOLD);
@@ -2125,7 +2134,7 @@ impl App {
         let now = get_time();
         let ready = now - self.inspect_opened_at > 0.06;
         let max_lvl = self.d.max_upgrade_level();
-        let def = self.d.asset_def(&a.kind).unwrap().clone();
+        let Some(def) = self.d.asset_def(&a.kind).cloned() else { return };
         let stage = self.d.upgrade_stage(a.level);
 
         g.rect(0.0, 0.0, W, H, Color { a: 0.62, ..pal::BG });

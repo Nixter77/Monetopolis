@@ -28,7 +28,8 @@
 <body>
   <div id="loader"><b>МОНЕТОПОЛИС</b><span>Загрузка WebAssembly…</span></div>
   <canvas id="glcanvas" tabindex="1"></canvas>
-  <!-- порядок важен: бандл miniquad → плагин localStorage → загрузка wasm -->
+  <!-- порядок важен: compat (Brave Shields / WebGL) → бандл miniquad → плагин localStorage → wasm -->
+  <script src="rdg_compat.js"></script>
   <script src="mq_js_bundle.js"></script>
   <script src="rdg_storage.js"></script>
   <script>load("rich-dad-game.wasm");</script>

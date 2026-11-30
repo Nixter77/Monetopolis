@@ -101,6 +101,8 @@ cd dist && python3 -m http.server 8000
 3. Ответить на оставшиеся D-2, D-4…D-7 и D-V2-1 (источник арта). D-1 (гибрид C), D-3 и D-8 (публичный репозиторий) уже закрыты.
 4. Production уже живой с `feat/vercel-deploy`. Обновления каталога деплоить как **preview** ветки `feat/more-purchases`, не заменять production и не сливать в `main` без явного «можно».
 5. Задание для другой модели лежит в корне: `TASK_FOR_OTHER_MODEL.md` (изолированная студия `tools/save_studio/`, ветка `feat/save-studio`).
+6. **Brave Shields (30.11.2026).** Если Shields включены, карточки покупок на рынке могли не рисоваться: miniquad требует `OES_vertex_array_object` / `ANGLE_instanced_arrays`, а Brave 1.93+ при fingerprinting (особенно Strict) прячет расширения или портит `getParameter`. Исправление — `app/web/rdg_compat.js` (полифилы, безопасный `getParameter`) и запасной localStorage в `rdg_storage.js`. Production не трогали; фикс на `feat/more-purchases` / preview. `GDD.md` не меняли.
+
 
 ---
 

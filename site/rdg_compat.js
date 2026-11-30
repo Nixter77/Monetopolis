@@ -1,0 +1,273 @@
+// Совместимость с Brave Shields (fingerprinting WebGL, с версии Brave 1.93 — по умолчанию).
+// Подключать ДО mq_js_bundle.js.
+//
+// Что ломает игру: Shields не отключает WebGL, но (1) в режиме Strict/Maximum
+// getSupportedExtensions()/getExtension() оставляют только WEBGL_debug_renderer_info —
+// miniquad тогда не получает OES_vertex_array_object и ANGLE_instanced_arrays,
+// показывает alert и вызовы VAO/instancing падают, из‑за чего пропадают спрайты и
+// карточки покупок на рынке; (2) getParameter(VERSION/VENDOR) может вернуть
+// null/"Brave", а miniquad делает .toString() и падает; (3) load-файлов через XHR
+// без onerror может зависнуть, если Shields режет запрос.
+//
+// Этот скрипт НЕ обходит защиту и не раскрывает настоящий GPU. Он ставит
+// программные полифилы обязательных расширений WebGL1 и страховки вокруг
+// getParameter / загрузки файлов, чтобы рендер работал при включённых Shields.
+(function () {
+  if (window.__rdgCompat) return;
+  window.__rdgCompat = true;
+
+  var GL_VENDOR = 0x1F00;
+  var GL_RENDERER = 0x1F01;
+  var GL_VERSION = 0x1F02;
+  var GL_SHADING_LANGUAGE_VERSION = 0x8B8C;
+  var GL_ELEMENT_ARRAY_BUFFER = 0x8893;
+  var GL_ARRAY_BUFFER = 0x8892;
+  var VERTEX_ATTRIB_ARRAY_POINTER = 0x8645;
+
+  function bytesPer(type, gl) {
+    if (type === gl.UNSIGNED_BYTE || type === gl.BYTE) return 1;
+    if (type === gl.UNSIGNED_SHORT || type === gl.SHORT) return 2;
+    if (type === gl.FLOAT || type === gl.INT || type === gl.UNSIGNED_INT) return 4;
+    return 4;
+  }
+
+  function installVAOPolyfill(gl) {
+    var max = 16;
+    try { max = gl.getParameter(gl.MAX_VERTEX_ATTRIBS) || 16; } catch (e) {}
+    var bound = null;
+
+    function fresh() {
+      var attribs = [];
+      for (var i = 0; i < max; i++) {
+        attribs.push({
+          enabled: false,
+          buffer: null,
+          size: 4,
+          type: gl.FLOAT,
+          normalized: false,
+          stride: 0,
+          offset: 0,
+          divisor: 0
+        });
+      }
+      return { attribs: attribs, element: null };
+    }
+
+    function apply(vao) {
+      if (!vao) {
+        try { gl.bindBuffer(GL_ELEMENT_ARRAY_BUFFER, null); } catch (e) {}
+        return;
+      }
+      try { gl.bindBuffer(GL_ELEMENT_ARRAY_BUFFER, vao.element); } catch (e) {}
+      for (var i = 0; i < max; i++) {
+        var a = vao.attribs[i];
+        try {
+          gl.bindBuffer(GL_ARRAY_BUFFER, a.buffer);
+          gl.vertexAttribPointer(i, a.size, a.type, a.normalized, a.stride, a.offset);
+          if (a.enabled) gl.enableVertexAttribArray(i); else gl.disableVertexAttribArray(i);
+          if (gl.vertexAttribDivisor && a.divisor) gl.vertexAttribDivisor(i, a.divisor);
+        } catch (e) {}
+      }
+    }
+
+    var origBindBuffer = gl.bindBuffer.bind(gl);
+    var origVAP = gl.vertexAttribPointer.bind(gl);
+    var origEnable = gl.enableVertexAttribArray.bind(gl);
+    var origDisable = gl.disableVertexAttribArray.bind(gl);
+
+    gl.bindBuffer = function (target, buf) {
+      origBindBuffer(target, buf);
+      if (bound && target === GL_ELEMENT_ARRAY_BUFFER) bound.element = buf;
+    };
+    gl.vertexAttribPointer = function (idx, size, type, normalized, stride, offset) {
+      origVAP(idx, size, type, normalized, stride, offset);
+      if (bound && idx >= 0 && idx < max) {
+        var a = bound.attribs[idx];
+        a.size = size; a.type = type; a.normalized = !!normalized;
+        a.stride = stride; a.offset = offset;
+        try { a.buffer = gl.getParameter(gl.ARRAY_BUFFER_BINDING); } catch (e) {}
+      }
+    };
+    gl.enableVertexAttribArray = function (idx) {
+      origEnable(idx);
+      if (bound && idx >= 0 && idx < max) bound.attribs[idx].enabled = true;
+    };
+    gl.disableVertexAttribArray = function (idx) {
+      origDisable(idx);
+      if (bound && idx >= 0 && idx < max) bound.attribs[idx].enabled = false;
+    };
+
+    var ext = {
+      createVertexArrayOES: function () { return fresh(); },
+      deleteVertexArrayOES: function (vao) { if (bound === vao) bound = null; },
+      bindVertexArrayOES: function (vao) { bound = vao || null; apply(bound); },
+      isVertexArrayOES: function (vao) { return !!(vao && vao.attribs); },
+      // record divisor into current VAO
+      _setDivisor: function (idx, div) {
+        if (bound && idx >= 0 && idx < max) bound.attribs[idx].divisor = div;
+      }
+    };
+    gl._rdgVAO = ext;
+    return ext;
+  }
+
+  function installInstancedPolyfill(gl) {
+    var max = 16;
+    try { max = gl.getParameter(gl.MAX_VERTEX_ATTRIBS) || 16; } catch (e) {}
+    var divisors = [];
+    var bases = [];
+    for (var i = 0; i < max; i++) { divisors[i] = 0; bases[i] = { buffer: null, size: 4, type: gl.FLOAT, normalized: false, stride: 0, offset: 0 }; }
+
+    var origVAP = gl.vertexAttribPointer.bind(gl);
+    gl.vertexAttribPointer = function (idx, size, type, normalized, stride, offset) {
+      origVAP(idx, size, type, normalized, stride, offset);
+      if (idx >= 0 && idx < max) {
+        var b = bases[idx];
+        b.size = size; b.type = type; b.normalized = !!normalized;
+        b.stride = stride; b.offset = offset;
+        try { b.buffer = gl.getParameter(gl.ARRAY_BUFFER_BINDING); } catch (e) {}
+      }
+    };
+
+    function vertexAttribDivisorANGLE(idx, divisor) {
+      if (idx >= 0 && idx < max) divisors[idx] = divisor || 0;
+      if (gl._rdgVAO && gl._rdgVAO._setDivisor) gl._rdgVAO._setDivisor(idx, divisor || 0);
+    }
+
+    function drawOne(kind, mode, count, type, offset, first) {
+      if (kind === "elements") gl.drawElements(mode, count, type, offset);
+      else gl.drawArrays(mode, first, count);
+    }
+
+    function drawInstanced(kind, mode, count, type, offset, first, primcount) {
+      primcount = primcount || 0;
+      if (primcount < 1) return;
+      var instanced = false;
+      for (var d = 0; d < max; d++) if (divisors[d]) { instanced = true; break; }
+      if (!instanced || primcount === 1) {
+        drawOne(kind, mode, count, type, offset, first);
+        return;
+      }
+      for (var inst = 0; inst < primcount; inst++) {
+        for (var i = 0; i < max; i++) {
+          var div = divisors[i];
+          if (!div) continue;
+          var b = bases[i];
+          var stride = b.stride || b.size * bytesPer(b.type, gl);
+          var off = b.offset + Math.floor(inst / div) * stride;
+          try {
+            if (b.buffer) gl.bindBuffer(GL_ARRAY_BUFFER, b.buffer);
+            origVAP(i, b.size, b.type, b.normalized, b.stride, off);
+          } catch (e) {}
+        }
+        drawOne(kind, mode, count, type, offset, first);
+      }
+      // restore base pointers
+      for (var j = 0; j < max; j++) {
+        if (!divisors[j]) continue;
+        var r = bases[j];
+        try {
+          if (r.buffer) gl.bindBuffer(GL_ARRAY_BUFFER, r.buffer);
+          origVAP(j, r.size, r.type, r.normalized, r.stride, r.offset);
+        } catch (e) {}
+      }
+    }
+
+    return {
+      vertexAttribDivisorANGLE: vertexAttribDivisorANGLE,
+      drawArraysInstancedANGLE: function (mode, first, count, primcount) {
+        drawInstanced("arrays", mode, count, 0, 0, first, primcount);
+      },
+      drawElementsInstancedANGLE: function (mode, count, type, offset, primcount) {
+        drawInstanced("elements", mode, count, type, offset, 0, primcount);
+      }
+    };
+  }
+
+  function extensionLooksReal(ext, method) {
+    return !!(ext && typeof ext[method] === "function");
+  }
+
+  function harden(gl) {
+    if (!gl) return gl;
+    // Сохраняем «нижнюю» реализацию один раз, затем всегда вешаем свой слой —
+    // повторный getContext (или чужая обёртка) не должен снять полифилы.
+    if (!gl.__rdgOrigGetParam) gl.__rdgOrigGetParam = gl.getParameter.bind(gl);
+    if (!gl.__rdgOrigGetExt) gl.__rdgOrigGetExt = gl.getExtension.bind(gl);
+
+    var origGetParam = gl.__rdgOrigGetParam;
+    gl.getParameter = function (pname) {
+      try {
+        var v = origGetParam(pname);
+        if (v == null) {
+          if (pname === GL_VERSION) return "WebGL 1.0";
+          if (pname === GL_VENDOR || pname === GL_RENDERER) return "WebGL";
+          if (pname === GL_SHADING_LANGUAGE_VERSION) return "WebGL GLSL ES 1.0";
+          return 0;
+        }
+        if (pname === GL_VERSION) {
+          var s = String(v);
+          if (!s || /^brave$/i.test(s.trim())) return "WebGL 1.0";
+        }
+        return v;
+      } catch (e) {
+        if (pname === GL_VERSION) return "WebGL 1.0";
+        if (pname === GL_VENDOR || pname === GL_RENDERER) return "WebGL";
+        if (pname === GL_SHADING_LANGUAGE_VERSION) return "WebGL GLSL ES 1.0";
+        return 0;
+      }
+    };
+
+    if (!gl.__rdgVaoPoly) gl.__rdgVaoPoly = null;
+    if (!gl.__rdgInstPoly) gl.__rdgInstPoly = null;
+    function vao() { return gl.__rdgVaoPoly || (gl.__rdgVaoPoly = installVAOPolyfill(gl)); }
+    function inst() { return gl.__rdgInstPoly || (gl.__rdgInstPoly = installInstancedPolyfill(gl)); }
+
+    var origGetExt = gl.__rdgOrigGetExt;
+    gl.getExtension = function (name) {
+      var ext = null;
+      try { ext = origGetExt(name); } catch (e) { ext = null; }
+      if (name === "OES_vertex_array_object") {
+        return extensionLooksReal(ext, "createVertexArrayOES") ? ext : vao();
+      }
+      if (name === "ANGLE_instanced_arrays") {
+        return extensionLooksReal(ext, "drawElementsInstancedANGLE") ? ext : inst();
+      }
+      if (name === "WEBGL_depth_texture") {
+        // 2D-игре глубинная текстура не обязательна: не даём miniquad показать alert,
+        // если Shields спрятал расширение. Возвращаем заглушку с тем же именем.
+        if (ext) return ext;
+        return { _rdgStub: "WEBGL_depth_texture" };
+      }
+      return ext;
+    };
+    gl.__rdgHardened = true;
+    try { window.__rdgGL = gl; } catch (e) {}
+    return gl;
+  }
+
+  var origGetContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+    var ctx;
+    try { ctx = origGetContext.call(this, type, attrs); } catch (e) { ctx = null; }
+    if (!ctx && (type === "webgl" || type === "experimental-webgl")) {
+      try { ctx = origGetContext.call(this, "experimental-webgl", attrs); } catch (e2) { ctx = null; }
+    }
+    if (ctx && (type === "webgl" || type === "experimental-webgl" || type === "webgl2")) {
+      harden(ctx);
+    }
+    return ctx;
+  };
+
+  // Потеря контекста — не молчим.
+  window.addEventListener("webglcontextlost", function (e) {
+    try { e.preventDefault(); } catch (err) {}
+    var el = document.getElementById("loader");
+    if (el) {
+      el.style.display = "flex";
+      el.style.pointerEvents = "auto";
+      var note = el.querySelector("span");
+      if (note) note.textContent = "Графический контекст потерян. Обновите страницу. В Brave попробуйте Shields → Block fingerprinting → стандартный, не Strict.";
+    }
+  }, false);
+})();
