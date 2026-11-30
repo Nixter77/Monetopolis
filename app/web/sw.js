@@ -1,15 +1,16 @@
-/* Оболочка PWA «Монетополиса». Имя кэша совпадает с index.html.
+/* Оболочка PWA «Монетополиса». Имя кэша штампует build.sh / prepare_site.sh.
    HTML и скрипты оболочки — сеть, кэш только как офлайн-запас.
    wasm и /assets — не отдавать устаревшее тело, если сеть ответила новым файлом:
    условный запрос по ETag / Last-Modified, при 304 — кэш, офлайн — кэш.
    ?nosw=1 в адресе документа или в Referer — этот обработчик не вызывает respondWith. */
-var CACHE = "monetopolis-shell-v1";
+var CACHE = "monetopolis-shell-v3-__RDG_CACHE_STAMP__";
 var SHELL = [
   "./",
   "./index.html",
   "./rdg_compat.js",
   "./mq_js_bundle.js",
   "./rdg_storage.js",
+  "./rdg_boot.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
@@ -59,7 +60,8 @@ function isHtml(event, url) {
 }
 
 function isLongLived(url) {
-  return /\.wasm$/i.test(url.pathname) || url.pathname.indexOf("/assets/") !== -1;
+  // Только wasm: атласы /assets не копим в Cache Storage (иначе кэш растёт без обрезки).
+  return /\.wasm$/i.test(url.pathname);
 }
 
 function isShellScript(url) {

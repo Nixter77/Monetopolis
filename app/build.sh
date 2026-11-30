@@ -25,6 +25,11 @@ optimize_wasm() {
     echo "wasm-opt: нет в PATH, оптимизация пропущена" >&2
     return 0
   fi
+  echo "wasm-opt: $(wasm-opt --version) (документированная версия: binaryen 120, см. docs/WASM_BUILD.md)"
+  case "$(wasm-opt --version)" in
+    *\ 120*) ;;
+    *) echo "NOTE: версия wasm-opt не 120 — не коммитьте site/*.wasm, если исходники игры не менялись" >&2 ;;
+  esac
   local orig tmp start_size best_size
   orig=$(mktemp "${TMPDIR:-/tmp}/rdg-wasm-in.XXXXXX")
   tmp=$(mktemp "${TMPDIR:-/tmp}/rdg-wasm-out.XXXXXX")
@@ -63,27 +68,42 @@ optimize_wasm() {
 
 # Только игровой бин. balance_sim / balance_d1 в этот wasm не линкуются.
 cargo build --release --target wasm32-unknown-unknown --bin rich-dad-game
-rm -rf dist && mkdir -p dist/assets/sfx dist/assets/sprites/placeholders dist/assets/sprites/backgrounds dist/assets/sprites/buildings dist/assets/sprites/characters dist/assets/sprites/ui
+rm -rf dist && mkdir -p dist/assets/sfx dist/assets/sprites/placeholders dist/assets/atlases
 cp target/wasm32-unknown-unknown/release/rich-dad-game.wasm dist/
 optimize_wasm dist/rich-dad-game.wasm
-cp web/index.html web/rdg_storage.js web/rdg_compat.js web/rdg_boot.js dist/
+cp web/index.html web/rdg_storage.js web/rdg_compat.js web/rdg_boot.js web/sw.js web/manifest.webmanifest dist/
 if [ ! -f web/mq_js_bundle.js ]; then
   curl -fsSL "https://not-fl3.github.io/miniquad-samples/mq_js_bundle.js" -o web/mq_js_bundle.js
 fi
 cp web/mq_js_bundle.js dist/
 # Звуки: только WAV (OGG не декодируется в Safari < 18.4, GDD §6.2)
 cp ../assets/sfx/*.wav dist/assets/sfx/
-# Спрайты и фоны вынесены из wasm в статику (держим wasm <= 1,2 МБ)
+# Только плейсхолдеры: полный каталог PNG (~11 МБ) в деплой не кладём — есть атласы + градиентный фолбэк.
 cp ../assets/sprites/placeholders/*.png dist/assets/sprites/placeholders/
-cp ../assets/sprites/backgrounds/*.png dist/assets/sprites/backgrounds/
-cp ../assets/sprites/buildings/*.png dist/assets/sprites/buildings/
-cp ../assets/sprites/characters/*.png dist/assets/sprites/characters/
-cp ../assets/sprites/ui/*.png dist/assets/sprites/ui/
-# Атласы. Исходные PNG выше не удалять: без манифеста загрузчик берёт их.
+# Атласы: WebP (клиент) + JSON. PNG-32 остаётся в assets/atlases репозитория как исходник, в site/ не копируем.
 if [ -d ../assets/atlases ]; then
-  mkdir -p dist/assets/atlases
-  cp -R ../assets/atlases/. dist/assets/atlases/
+  for f in ../assets/atlases/*.json ../assets/atlases/*.webp; do
+    [ -f "$f" ] || continue
+    cp "$f" dist/assets/atlases/
+  done
 fi
+# Штамп имени кэша SW по содержимому wasm (старые кэши снесёт activate).
+if command -v python3 >/dev/null 2>&1; then
+  python3 - "$PWD/dist" <<'PY'
+import hashlib, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+wasm = (root / "rich-dad-game.wasm").read_bytes()
+stamp = hashlib.sha256(wasm).hexdigest()[:12]
+for name in ("sw.js", "index.html"):
+    path = root / name
+    if path.is_file():
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("__RDG_CACHE_STAMP__", stamp), encoding="utf-8")
+print("sw cache stamp:", stamp)
+PY
+fi
+
 
 echo "dist/ ready:"
 ls -lh dist/ dist/assets/sfx/ dist/assets/sprites/placeholders/

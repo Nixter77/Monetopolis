@@ -62,22 +62,47 @@ if [ "$sfx_fail" -ne 0 ]; then
   exit 1
 fi
 
-png_n=0
-while IFS= read -r rel; do
-  [ -n "$rel" ] || continue
-  png_n=$((png_n + 1))
-  if [ ! -f "$ROOT/app/dist/assets/sprites/$rel" ]; then
-    echo "FAIL: нет dist/assets/sprites/$rel" >&2
-    exit 1
-  fi
-done <<EOF
-$(grep -oE '[A-Za-z0-9_./-]+\.png' "$ROOT/app/src/ui/sprites.rs" | sort -u)
-EOF
-if [ "$png_n" -lt 1 ]; then
-  echo "FAIL: sprites.rs не ссылается на png" >&2
+# Атласы в деплое: JSON + WebP. Loose PNG каталога больше не обязательны.
+atlas_n=0
+atlas_fail=0
+if [ ! -d "$ROOT/app/dist/assets/atlases" ]; then
+  echo "FAIL: нет dist/assets/atlases" >&2
   exit 1
 fi
-echo "sfx: ${sfx_n}, png: ${png_n}"
+for json in "$ROOT/assets/atlases"/*.json; do
+  [ -f "$json" ] || continue
+  base=$(basename "$json")
+  [ "$base" = "index.json" ] && continue
+  atlas_n=$((atlas_n + 1))
+  if [ ! -f "$ROOT/app/dist/assets/atlases/$base" ]; then
+    echo "FAIL: нет dist/assets/atlases/$base" >&2
+    atlas_fail=1
+  fi
+  webp=${base%.json}.webp
+  if [ ! -f "$ROOT/app/dist/assets/atlases/$webp" ]; then
+    echo "FAIL: нет dist/assets/atlases/$webp" >&2
+    atlas_fail=1
+  fi
+done
+if [ "$atlas_n" -lt 1 ]; then
+  echo "FAIL: в assets/atlases нет манифестов" >&2
+  exit 1
+fi
+if [ "$atlas_fail" -ne 0 ]; then
+  exit 1
+fi
+# Плейсхолдеры — аварийный фолбэк персонажей, их копируем всегда.
+ph_fail=0
+for rel in placeholders/char_hero_front.png placeholders/char_hero_back.png; do
+  if [ ! -f "$ROOT/app/dist/assets/sprites/$rel" ]; then
+    echo "FAIL: нет dist/assets/sprites/$rel" >&2
+    ph_fail=1
+  fi
+done
+if [ "$ph_fail" -ne 0 ]; then
+  exit 1
+fi
+echo "sfx: ${sfx_n}, atlases: ${atlas_n}, placeholders: ok"
 
 if grep -RInE 'Cashflow|Rich Dad|Fast Track' "$ROOT/app/src/ui" "$ROOT/data"; then
   echo "FAIL: запрещённая строка в ui/ или data/" >&2

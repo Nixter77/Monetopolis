@@ -68,6 +68,14 @@
     }
     #load-mini-fill { display: block; height: 100%; width: 0%; background: #F2C14E; border-radius: 999px; }
     #load-mini-note { font-size: 14px; font-variant-numeric: tabular-nums; color: #F4F1DE; }
+    #gl-lost {
+      position: fixed; inset: 0; display: none; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px;
+      background: #121826; color: #F4F1DE; font-family: system-ui, -apple-system, sans-serif;
+      z-index: 20; text-align: center; padding: 24px;
+    }
+    #gl-lost b { color: #F2C14E; font-size: 22px; }
+    #gl-lost span { max-width: 420px; line-height: 1.45; }
     @media (prefers-reduced-motion: reduce) {
       #loader-fill.unknown { animation: none; transform: none; width: 42%; }
     }
@@ -84,10 +92,13 @@
     <span id="load-mini-note">Ресурсы: 0%</span>
     <div id="load-mini-track" aria-hidden="true"><div id="load-mini-fill"></div></div>
   </div>
+  <div id="gl-lost" role="alert">
+    <b>Контекст графики потерян</b>
+    <span>Обновляю страницу… Если картинка не вернётся, обновите вкладку сами.</span>
+  </div>
   <canvas id="glcanvas" tabindex="1"></canvas>
   <script>
     (function () {
-      var CACHE = "monetopolis-shell-v1";
       var STALL_MS = 25000;
       /* После первого кадра спрайты и звуки качаются по одному. Короткая тишина
          между XHR — это декод, не конец загрузки. Если запросов так и нет, не держим оверлей. */
@@ -233,19 +244,6 @@
         try { return headers && headers.get ? headers.get(name) : null; } catch (e) { return null; }
       }
 
-      function storeBody(url, bytes, headers, fallbackType) {
-        if (nosw || !window.caches || !bytes) return;
-        var h = new Headers();
-        ["Content-Type", "ETag", "Last-Modified"].forEach(function (name) {
-          var value = headerPick(headers, name);
-          if (value) h.set(name, value);
-        });
-        if (!h.has("Content-Type") && fallbackType) h.set("Content-Type", fallbackType);
-        h.set("Content-Length", String(bytes.byteLength || bytes.length || 0));
-        caches.open(CACHE).then(function (cache) {
-          return cache.put(absUrl(url), new Response(bytes, { status: 200, headers: h }));
-        }).catch(function () {});
-      }
 
       function readClone(res, onChunk, onDone) {
         var clone;
@@ -298,7 +296,6 @@
                   wasmDone = true;
                   lastByteAt = Date.now();
                   render();
-                  if (chunks && n > 0) storeBody(url, concat(chunks, n), res.headers, "application/wasm");
                 });
               } catch (e) {}
               return res;
@@ -320,7 +317,6 @@
               }, function (chunks, n) {
                 settle();
                 touchAsset(url, n, total, true);
-                if (chunks && n > 0 && res.ok) storeBody(url, concat(chunks, n), res.headers, "");
               });
               if (!tracked) {
                 settle();
@@ -331,6 +327,37 @@
           }
           return pending;
         };
+      }
+
+
+      function isWebpUrl(u) {
+        return /\.webp(\?|$)/i.test(String(u || ""));
+      }
+
+      function webpBytesToPngBuffer(bytes) {
+        var blob = new Blob([bytes], { type: "image/webp" });
+        if (!self.createImageBitmap || typeof document === "undefined") {
+          return Promise.reject(new Error("no bitmap"));
+        }
+        return createImageBitmap(blob).then(function (bmp) {
+          var canvas = document.createElement("canvas");
+          canvas.width = bmp.width;
+          canvas.height = bmp.height;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("no 2d");
+          ctx.drawImage(bmp, 0, 0);
+          if (bmp.close) bmp.close();
+          return new Promise(function (resolve, reject) {
+            if (typeof canvas.toBlob !== "function") {
+              reject(new Error("no toBlob"));
+              return;
+            }
+            canvas.toBlob(function (png) {
+              if (!png) { reject(new Error("toBlob empty")); return; }
+              png.arrayBuffer().then(resolve, reject);
+            }, "image/png");
+          });
+        });
       }
 
       if (window.XMLHttpRequest) {
@@ -349,6 +376,60 @@
             return origOpen.apply(xhr, arguments);
           };
           xhr.send = function () {
+            if (isWebpUrl(url) && !xhr.__rdgWebp) {
+              xhr.__rdgWebp = true;
+              var raw = new OrigXHR();
+              raw.open("GET", url, true);
+              raw.responseType = "arraybuffer";
+              raw.onprogress = function (ev) {
+                if (asset) touchAsset(url, ev.loaded || 0, ev.lengthComputable ? ev.total : 0, false);
+              };
+              raw.onload = function () {
+                var src = raw.response;
+                function finish(buf, status) {
+                  try {
+                    Object.defineProperty(xhr, "response", { configurable: true, get: function () { return buf; } });
+                    Object.defineProperty(xhr, "status", { configurable: true, get: function () { return status; } });
+                    Object.defineProperty(xhr, "readyState", { configurable: true, get: function () { return 4; } });
+                  } catch (e) {}
+                  if (typeof xhr.onreadystatechange === "function") {
+                    try { xhr.onreadystatechange(); } catch (e2) {}
+                  }
+                  try { xhr.dispatchEvent(new Event("load")); } catch (e3) {}
+                  try { xhr.dispatchEvent(new Event("loadend")); } catch (e4) {}
+                }
+                if (raw.status !== 200 || !src) {
+                  finish(src, raw.status || 0);
+                  return;
+                }
+                webpBytesToPngBuffer(src).then(function (png) {
+                  finish(png, 200);
+                }).catch(function () {
+                  finish(src, 200);
+                });
+              };
+              raw.onerror = function () {
+                try { xhr.dispatchEvent(new Event("error")); } catch (e) {}
+                try { xhr.dispatchEvent(new Event("loadend")); } catch (e2) {}
+              };
+              if (asset && !tracked) {
+                tracked = true;
+                inFlight++;
+                touchAsset(url, 0, 0, false);
+                xhr.addEventListener("loadend", function () {
+                  if (closed) return;
+                  closed = true;
+                  inFlight = Math.max(0, inFlight - 1);
+                  var len = 0;
+                  try {
+                    if (xhr.response && typeof xhr.response.byteLength === "number") len = xhr.response.byteLength;
+                  } catch (e) {}
+                  touchAsset(url, len, 0, true);
+                });
+              }
+              raw.send();
+              return;
+            }
             if (asset && !tracked) {
               tracked = true;
               inFlight++;
@@ -374,16 +455,6 @@
                   if (cl) total = Number(cl) || 0;
                 } catch (e) {}
                 touchAsset(url, len, total, true);
-                if (buf && xhr.status === 200) {
-                  var h = new Headers();
-                  ["Content-Type", "ETag", "Last-Modified"].forEach(function (name) {
-                    try {
-                      var value = xhr.getResponseHeader(name);
-                      if (value) h.set(name, value);
-                    } catch (e) {}
-                  });
-                  storeBody(url, buf, h, "");
-                }
               });
             }
             try {
