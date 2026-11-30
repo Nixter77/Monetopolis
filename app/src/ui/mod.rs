@@ -345,3 +345,38 @@ pub fn hover(&self, x: f32, y: f32, w: f32, h: f32) -> bool {
         hov && self.clicked
     }
 }
+
+/// Кегли, которыми рисует UI. Прогревать все до первого кадра и снова при смене scale/DPR.
+pub const FONT_WARM_SIZES: &[u16] = &[
+    10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 30, 32, 34, 40, 42, 72, 74,
+];
+
+/// Глифы, которые реально встречаются в UI и данных: кириллица, латиница, цифры, знаки (T1…T8, 8×, «»).
+pub const FONT_WARM_SAMPLE: &str = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,+-−×$%/:·•—…«»()!#;<=>?[]_{}~§–∞";
+
+pub fn warmup_font(font: &Font, v: View, sizes: &[u16]) {
+    for &sz in sizes {
+        let fs = ((sz as f32) * v.s).round().max(1.0) as u16;
+        let _ = measure_text(FONT_WARM_SAMPLE, Some(font), fs, 1.0);
+    }
+}
+
+/// Ключ прогрева: логический scale и framebuffer DPR. При смене — греть заново до любой отрисовки.
+pub fn font_warm_key(v: View) -> u64 {
+    let dpi = screen_dpi_scale();
+    let s_bits = v.s.to_bits() as u64;
+    let d_bits = dpi.to_bits() as u64;
+    s_bits ^ d_bits.rotate_left(32)
+}
+
+#[cfg(test)]
+mod font_warm_tests {
+    use super::*;
+
+    #[test]
+    fn font_warm_sample_covers_latin_digits_and_ui_symbols() {
+        for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789T8×!#;<=>?[]_{}~§–∞«»".chars() {
+            assert!(FONT_WARM_SAMPLE.contains(c), "в прогреве нет глифа {c:?}");
+        }
+    }
+}
