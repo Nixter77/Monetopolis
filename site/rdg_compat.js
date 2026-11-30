@@ -34,13 +34,15 @@
     if (/Safari/.test(ua) && !/Chrome|Chromium|Android|Edg/.test(ua)) return true;
     return false;
   }
-  // Без DOM: dpi_scale() читает devicePixelRatio из resize(), который уже
-  // трогает clientWidth. Чтение layout здесь даёт reflow на каждый кадр.
+  // Без DOM в геттере: dpi_scale() читает devicePixelRatio из resize().
+  // Статический прогон запрещает чтение layout между webkitDprCeiling и
+  // концом геттера. Множитель backingFit обновляется снаружи.
   function webkitDprCeiling() {
     var q = window.__rdgQuality;
     if (q === 1 || q === 1.5 || q === 2) return q;
     return 1;
   }
+  var backingFit = 1;
   window.__rdgDprCap = null;
   if (isAppleWebKit()) {
     var proto = Object.getPrototypeOf(window);
@@ -57,11 +59,40 @@
           if (!(n > 0)) n = 1;
           var cap = webkitDprCeiling();
           var s = n > cap ? cap : n;
+          if (backingFit > 0 && backingFit < 1) s = s * backingFit;
           window.__rdgDprCap = s;
           return s;
         }
       });
     } catch (e) {}
+  }
+
+  // Потолок DPR ничего не делает, если devicePixelRatio уже 1, а само
+  // окно больше игрового поля 1280×720. Так устроен 4K-режим «пиксель в
+  // пиксель»: буфер равен CSS-размеру. Держим площадь буфера в бюджете
+  // 1280×720, умноженном на потолок качества. Узкое окно меньше этого
+  // бюджета не уменьшаем.
+  function refreshBackingFit() {
+    if (!isAppleWebKit()) { backingFit = 1; return; }
+    var cap = webkitDprCeiling();
+    var canvas = document.getElementById("glcanvas");
+    var w = 0;
+    var h = 0;
+    try {
+      w = canvas ? canvas.clientWidth : 0;
+      h = canvas ? canvas.clientHeight : 0;
+    } catch (e) {}
+    if (!(w > 1) || !(h > 1) || !(cap > 0)) { backingFit = 1; return; }
+    var maxArea = 1280 * 720 * cap * cap;
+    var area = w * h;
+    if (!(area > maxArea)) { backingFit = 1; return; }
+    var fit = Math.sqrt(maxArea / area);
+    backingFit = fit > 0 && fit < 1 ? fit : 1;
+  }
+  if (isAppleWebKit()) {
+    refreshBackingFit();
+    window.addEventListener("resize", refreshBackingFit);
+    window.addEventListener("load", refreshBackingFit);
   }
 
 
@@ -325,6 +356,20 @@
 
   var origGetContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+    // Одна обёртка getContext: второй var с тем же именем в этой функции
+    // затирает первый. Safari без атрибутов включает 4× MSAA, а бандл
+    // не сводит мультисэмпл.
+    if (isAppleWebKit() && (type === "webgl" || type === "experimental-webgl")) {
+      var next = {};
+      if (attrs) {
+        for (var key in attrs) {
+          if (Object.prototype.hasOwnProperty.call(attrs, key)) next[key] = attrs[key];
+        }
+      }
+      next.antialias = false;
+      next.alpha = false;
+      attrs = next;
+    }
     var ctx;
     try { ctx = origGetContext.call(this, type, attrs); } catch (e) { ctx = null; }
     if (!ctx && (type === "webgl" || type === "experimental-webgl")) {
