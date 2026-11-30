@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T20:08:28.144Z",
-  "gitRev": "c4607151ec806ce98e5899c51d7e84bb8af2ce70",
+  "generatedAt": "2026-11-30T20:40:03.637Z",
+  "gitRev": "c56ad2069a49cd1608c40b8ff509331499a7e3f0",
   "playwright": "1.65.1",
   "chromium": "159.0.8154.6",
   "webkit": "27.2",
@@ -9,8 +9,8 @@
   "localUrl": "http://127.0.0.1:8779/?nosw=1",
   "prodUrl": "https://monetopolis.vercel.app/?nosw=1",
   "wasmContentType": "application/wasm",
-  "appCompatSha256": "1bdc4952e910201edf1a41308798bf8a86627b91490021aaeb0709f511907260",
-  "siteCompatSha256": "1bdc4952e910201edf1a41308798bf8a86627b91490021aaeb0709f511907260",
+  "appCompatSha256": "9024bb2ecd03f6e1ec4255f7c77d9130463d5f5c596e077c521964e42082f835",
+  "siteCompatSha256": "9024bb2ecd03f6e1ec4255f7c77d9130463d5f5c596e077c521964e42082f835",
   "siteCompatHasQualityFlag": true,
   "perfHarness": "tools/web_perf/run.mjs отсутствует, не вызывался и не копировался",
   "notRun": [
@@ -59,17 +59,17 @@
         "mentionsCeiling": true,
         "getterPreview": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n     ",
         "reads": {
-          "unset": 1,
+          "unset": 2,
           "q2": 2,
           "q15": 1.5,
           "q1": 1,
-          "q3": 1,
-          "qStr": 1,
-          "undef": 1,
-          "deleted": 1
+          "q3": 2,
+          "qStr": 2,
+          "undef": 2,
+          "deleted": 2
         }
       },
-      "elapsedMs": 881,
+      "elapsedMs": 191,
       "notes": "пустая страница, исходник app/web/rdg_compat.js, не site/ и не production"
     },
     {
@@ -106,7 +106,7 @@
           "deleted": 2
         }
       },
-      "elapsedMs": 58,
+      "elapsedMs": 54,
       "notes": "пустая страница: флаг __rdgQuality не должен менять DPR Chromium"
     },
     {
@@ -152,12 +152,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 151,
+        "n": 168,
         "window_ms": 3000,
-        "avg_ms": 20,
+        "avg_ms": 18,
         "p50_ms": 16.7,
-        "p95_ms": 33.4,
-        "fps_from_avg": 50.1
+        "p95_ms": 33.3,
+        "fps_from_avg": 55.7
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -169,12 +169,10 @@
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
         "No glBlitFramebuffer function in gl.js",
-        "WebGL: INVALID_VALUE: texImage2D: width or height out of range",
-        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range",
-        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range",
-        "[.WebGL-0x151c003c2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x151c003c2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x151c003c2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+        "[.WebGL-0x36b4003c3e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x36b4003c3e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x36b4003c3e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x36b4003c3e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
       ],
       "dialogs": [],
       "httpErrors": [],
@@ -184,7 +182,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5846
+      "elapsedMs": 4152
     },
     {
       "hideExt": false,
@@ -224,20 +222,38 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (perfScale > 0 ",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 186,
+        "n": 187,
         "window_ms": 3000,
-        "avg_ms": 16.1,
+        "avg_ms": 16,
         "p50_ms": 16,
         "p95_ms": 17,
-        "fps_from_avg": 62
+        "fps_from_avg": 62.3
       },
       "networkIdle": true,
       "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed"
       ],
@@ -259,7 +275,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4844
+      "elapsedMs": 4733
     },
     {
       "hideExt": false,
@@ -268,7 +284,7 @@
       "touch": false,
       "sampleFps": true,
       "id": "local-webkit-1280-dpr2",
-      "title": "WebKit, локальный site/, 1280×720, DPR 2, флаг качества нет (потолок 1)",
+      "title": "WebKit, локальный site/, 1280×720, DPR 2, адаптивный потолок (бюджет ~5 Мп → 2×)",
       "browser": "webkit",
       "target": "local",
       "viewport": {
@@ -277,8 +293,8 @@
       },
       "dpr": 2,
       "expect": {
-        "w": 1280,
-        "h": 720,
+        "w": 2560,
+        "h": 1440,
         "vao": false,
         "inst": false
       },
@@ -288,31 +304,48 @@
       "pass": true,
       "fails": [],
       "probe": {
-        "canvasW": 1280,
-        "canvasH": 720,
-        "drawingBufferWidth": 1280,
-        "drawingBufferHeight": 720,
-        "dpr": 1,
-        "dprCap": 1,
+        "canvasW": 2560,
+        "canvasH": 1440,
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "dpr": 2,
+        "dprCap": 2,
         "highDpi": 1,
         "vao": false,
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (perfScale > 0 ",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 136,
+        "n": 95,
         "window_ms": 3000,
-        "avg_ms": 22.1,
-        "p50_ms": 22,
-        "p95_ms": 26,
-        "fps_from_avg": 45.3
+        "avg_ms": 31.8,
+        "p50_ms": 31,
+        "p95_ms": 35,
+        "fps_from_avg": 31.5
       },
       "networkIdle": true,
       "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed"
       ],
@@ -334,7 +367,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4773
+      "elapsedMs": 4819
     },
     {
       "hideExt": false,
@@ -379,12 +412,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 39,
+        "n": 40,
         "window_ms": 3000,
-        "avg_ms": 79.1,
+        "avg_ms": 76.7,
         "p50_ms": 83.3,
         "p95_ms": 83.4,
-        "fps_from_avg": 12.6
+        "fps_from_avg": 13
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -405,7 +438,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5323
+      "elapsedMs": 4255
     },
     {
       "hideExt": true,
@@ -450,12 +483,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 166,
+        "n": 172,
         "window_ms": 3000,
-        "avg_ms": 18.2,
+        "avg_ms": 17.5,
         "p50_ms": 16.7,
         "p95_ms": 33.3,
-        "fps_from_avg": 55
+        "fps_from_avg": 57
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -466,12 +499,7 @@
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
-        "No glBlitFramebuffer function in gl.js",
-        "WebGL: INVALID_VALUE: texImage2D: width or height out of range",
-        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range",
-        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range",
-        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range",
-        "WebGL: INVALID_VALUE: texSubImage2D: width or height out of range"
+        "No glBlitFramebuffer function in gl.js"
       ],
       "dialogs": [],
       "httpErrors": [],
@@ -481,7 +509,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5408
+      "elapsedMs": 4180
     },
     {
       "hideExt": true,
@@ -521,20 +549,38 @@
         "inst": true,
         "version": "WebGL 1.0",
         "hideInstalled": true,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (perfScale > 0 ",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 181,
+        "n": 187,
         "window_ms": 3000,
-        "avg_ms": 16.5,
+        "avg_ms": 16.1,
         "p50_ms": 16,
         "p95_ms": 17,
-        "fps_from_avg": 60.5
+        "fps_from_avg": 62.3
       },
       "networkIdle": true,
       "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed"
       ],
@@ -601,12 +647,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 148,
+        "n": 160,
         "window_ms": 3000,
-        "avg_ms": 20.4,
+        "avg_ms": 18.9,
         "p50_ms": 16.7,
         "p95_ms": 33.4,
-        "fps_from_avg": 49.1
+        "fps_from_avg": 53
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -627,7 +673,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4157
+      "elapsedMs": 4166
     },
     {
       "hideExt": false,
@@ -636,7 +682,7 @@
       "touch": true,
       "sampleFps": true,
       "id": "local-webkit-narrow-dpr2",
-      "title": "WebKit, узкий viewport 390×844, DPR 2, потолок 1 (нет устройства)",
+      "title": "WebKit, узкий viewport 390×844, DPR 2, адаптивный потолок (в бюджете → 2×)",
       "browser": "webkit",
       "target": "local",
       "viewport": {
@@ -645,8 +691,8 @@
       },
       "dpr": 2,
       "expect": {
-        "w": 390,
-        "h": 844,
+        "w": 780,
+        "h": 1688,
         "vao": false,
         "inst": false
       },
@@ -656,31 +702,49 @@
       "pass": true,
       "fails": [],
       "probe": {
-        "canvasW": 390,
-        "canvasH": 844,
-        "drawingBufferWidth": 390,
-        "drawingBufferHeight": 844,
-        "dpr": 1,
-        "dprCap": 1,
+        "canvasW": 780,
+        "canvasH": 1688,
+        "drawingBufferWidth": 780,
+        "drawingBufferHeight": 1688,
+        "dpr": 2,
+        "dprCap": 2,
         "highDpi": 1,
         "vao": false,
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (perfScale > 0 ",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 182,
+        "n": 187,
         "window_ms": 3000,
-        "avg_ms": 16.5,
+        "avg_ms": 16.1,
         "p50_ms": 16,
         "p95_ms": 17,
-        "fps_from_avg": 60.8
+        "fps_from_avg": 62.2
       },
       "networkIdle": true,
       "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed"
       ],
@@ -702,7 +766,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4286
+      "elapsedMs": 4651
     },
     {
       "hideExt": false,
@@ -711,7 +775,7 @@
       "touch": false,
       "sampleFps": true,
       "id": "local-webkit-routed-dpr2",
-      "title": "WebKit, site/ + подмена app/web/rdg_compat.js, DPR 2, флаг нет",
+      "title": "WebKit, site/ + подмена app/web/rdg_compat.js, DPR 2, флаг нет (адаптивный 2×)",
       "browser": "webkit",
       "target": "local",
       "viewport": {
@@ -720,8 +784,8 @@
       },
       "dpr": 2,
       "expect": {
-        "w": 1280,
-        "h": 720,
+        "w": 2560,
+        "h": 1440,
         "vao": false,
         "inst": false
       },
@@ -731,32 +795,50 @@
       "pass": true,
       "fails": [],
       "probe": {
-        "canvasW": 1280,
-        "canvasH": 720,
-        "drawingBufferWidth": 1280,
-        "drawingBufferHeight": 720,
-        "dpr": 1,
-        "dprCap": 1,
+        "canvasW": 2560,
+        "canvasH": 1440,
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "dpr": 2,
+        "dprCap": 2,
         "highDpi": 1,
         "vao": false,
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (perfScale > 0 ",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc.",
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 126,
+        "n": 101,
         "window_ms": 3000,
-        "avg_ms": 23.9,
-        "p50_ms": 23,
-        "p95_ms": 28,
-        "fps_from_avg": 41.8
+        "avg_ms": 29.6,
+        "p50_ms": 29,
+        "p95_ms": 33,
+        "fps_from_avg": 33.8
       },
       "networkIdle": true,
       "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed"
       ],
@@ -778,7 +860,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4703
+      "elapsedMs": 4669
     },
     {
       "hideExt": false,
@@ -819,21 +901,39 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (perfScale > 0 ",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc.",
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 184,
+        "n": 116,
         "window_ms": 3000,
-        "avg_ms": 16.2,
-        "p50_ms": 16,
-        "p95_ms": 18,
-        "fps_from_avg": 61.6
+        "avg_ms": 26,
+        "p50_ms": 25,
+        "p95_ms": 35,
+        "fps_from_avg": 38.5
       },
       "networkIdle": true,
       "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed"
       ],
@@ -855,7 +955,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4316
+      "elapsedMs": 4661
     },
     {
       "hideExt": false,
@@ -896,21 +996,39 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (backingFit > 0",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (perfScale > 0 ",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc.",
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 141,
+        "n": 100,
         "window_ms": 3000,
-        "avg_ms": 21.3,
-        "p50_ms": 21,
-        "p95_ms": 24,
-        "fps_from_avg": 47
+        "avg_ms": 30,
+        "p50_ms": 30,
+        "p95_ms": 34,
+        "fps_from_avg": 33.3
       },
       "networkIdle": true,
       "audioErrors": [
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
+        "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed"
       ],
@@ -932,7 +1050,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 7056
+      "elapsedMs": 4725
     },
     {
       "hideExt": false,
@@ -979,12 +1097,12 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 43,
+        "n": 36,
         "window_ms": 3000,
-        "avg_ms": 71.3,
-        "p50_ms": 66.7,
-        "p95_ms": 83.4,
-        "fps_from_avg": 14
+        "avg_ms": 84.7,
+        "p50_ms": 83.3,
+        "p95_ms": 100.1,
+        "fps_from_avg": 11.8
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -1005,7 +1123,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5713
+      "elapsedMs": 4661
     },
     {
       "hideExt": false,
@@ -1050,12 +1168,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 166,
+        "n": 165,
         "window_ms": 3000,
-        "avg_ms": 18.2,
+        "avg_ms": 18.3,
         "p50_ms": 16.7,
         "p95_ms": 33.3,
-        "fps_from_avg": 55
+        "fps_from_avg": 54.7
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -1076,7 +1194,7 @@
         "rdg_storage.js",
         "rich-dad-game.wasm"
       ],
-      "elapsedMs": 27224
+      "elapsedMs": 53176
     },
     {
       "hideExt": false,
@@ -1121,12 +1239,12 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 184,
+        "n": 186,
         "window_ms": 3000,
-        "avg_ms": 16.3,
+        "avg_ms": 16.1,
         "p50_ms": 16,
         "p95_ms": 17,
-        "fps_from_avg": 61.4
+        "fps_from_avg": 62
       },
       "networkIdle": true,
       "audioErrors": [
@@ -1150,7 +1268,7 @@
         "rdg_storage.js",
         "rich-dad-game.wasm"
       ],
-      "elapsedMs": 5573
+      "elapsedMs": 5163
     }
   ]
 }

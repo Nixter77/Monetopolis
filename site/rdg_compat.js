@@ -17,15 +17,16 @@
   window.__rdgCompat = true;
 
   // Safari / WebKit on Retina: miniquad high_dpi uses devicePixelRatio, so a
-  // 1280×720 CSS canvas becomes 2560×1440 (or larger). That 4× fill, plus
-  // 96 unique building textures, is what made the game laggy in Safari.
+  // 1280×720 CSS canvas becomes 2560×1440 (or larger). That 4× fill made the
+  // game lag in Safari when combined with 4× MSAA and many loose textures.
   // Cap only Apple WebKit. Chrome / Chromium / Brave / Android / Edg / CriOS
-  // keep native DPR. Default ceiling stays 1 — do not go back to a 2× backing
-  // store unless quality is opted in.
+  // keep native DPR.
   //
-  // Поток 4 может выставить window.__rdgQuality ровно в 1, 1.5 или 2.
-  // Тогда потолок Apple WebKit поднимается до этого числа, но не выше
-  // нативного devicePixelRatio. Нет флага или любое другое значение — потолок 1.
+  // По умолчанию рендерим на нативном DPR (до 2×), пока площадь буфера не
+  // выше PIXEL_BUDGET (~5 Мп). Тогда Retina-ноутбук получает чёткую картинку
+  // 2×, а огромное окно чуть снижает масштаб, а не падает в 1 CSS-пиксель.
+  // window.__rdgQuality ровно 1, 1.5 или 2 — жёсткий потолок. Если кадр
+  // стабильно тяжёлый, perfScale опускает масштаб (1.5, затем 1).
   function isAppleWebKit() {
     var ua = navigator.userAgent || "";
     var vendor = navigator.vendor || "";
@@ -34,21 +35,23 @@
     if (/Safari/.test(ua) && !/Chrome|Chromium|Android|Edg/.test(ua)) return true;
     return false;
   }
+  var PIXEL_BUDGET = 5000000;
+  var perfScale = 1;
+  var backingTarget = 0;
   // Без DOM в геттере: dpi_scale() читает devicePixelRatio из resize().
-  // Статический прогон запрещает чтение layout между webkitDprCeiling и
-  // концом геттера. Множитель backingFit обновляется снаружи.
+  // backingTarget и perfScale обновляются снаружи.
   function webkitDprCeiling() {
     var q = window.__rdgQuality;
     if (q === 1 || q === 1.5 || q === 2) return q;
-    return 1;
+    return 2;
   }
-  var backingFit = 1;
   window.__rdgDprCap = null;
+  var rawGet = function () { return 1; };
   if (isAppleWebKit()) {
     var proto = Object.getPrototypeOf(window);
     var desc = Object.getOwnPropertyDescriptor(proto, "devicePixelRatio")
             || Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
-    var rawGet = desc && desc.get ? desc.get : function () { return 1; };
+    rawGet = desc && desc.get ? desc.get : function () { return 1; };
     try {
       Object.defineProperty(window, "devicePixelRatio", {
         configurable: true,
@@ -59,7 +62,9 @@
           if (!(n > 0)) n = 1;
           var cap = webkitDprCeiling();
           var s = n > cap ? cap : n;
-          if (backingFit > 0 && backingFit < 1) s = s * backingFit;
+          if (perfScale > 0 && perfScale < 1) s = s * perfScale;
+          if (backingTarget > 0 && backingTarget < s) s = backingTarget;
+          if (s < 0.5) s = 0.5;
           window.__rdgDprCap = s;
           return s;
         }
@@ -67,14 +72,14 @@
     } catch (e) {}
   }
 
-  // Потолок DPR ничего не делает, если devicePixelRatio уже 1, а само
-  // окно больше игрового поля 1280×720. Так устроен 4K-режим «пиксель в
-  // пиксель»: буфер равен CSS-размеру. Держим площадь буфера в бюджете
-  // 1280×720, умноженном на потолок качества. Узкое окно меньше этого
-  // бюджета не уменьшаем.
   function refreshBackingFit() {
-    if (!isAppleWebKit()) { backingFit = 1; return; }
+    if (!isAppleWebKit()) { backingTarget = 0; return; }
     var cap = webkitDprCeiling();
+    var n = 1;
+    try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }
+    if (!(n > 0)) n = 1;
+    var want = n > cap ? cap : n;
+    if (perfScale > 0 && perfScale < 1) want = want * perfScale;
     var canvas = document.getElementById("glcanvas");
     var w = 0;
     var h = 0;
@@ -82,17 +87,66 @@
       w = canvas ? canvas.clientWidth : 0;
       h = canvas ? canvas.clientHeight : 0;
     } catch (e) {}
-    if (!(w > 1) || !(h > 1) || !(cap > 0)) { backingFit = 1; return; }
-    var maxArea = 1280 * 720 * cap * cap;
-    var area = w * h;
-    if (!(area > maxArea)) { backingFit = 1; return; }
-    var fit = Math.sqrt(maxArea / area);
-    backingFit = fit > 0 && fit < 1 ? fit : 1;
+    if (w > 1 && h > 1 && want > 0) {
+      var area = w * h * want * want;
+      if (area > PIXEL_BUDGET) {
+        var fit = Math.sqrt(PIXEL_BUDGET / (w * h));
+        if (fit > 0 && fit < want) want = fit;
+      }
+    }
+    if (want < 0.5) want = 0.5;
+    var prev = backingTarget;
+    backingTarget = want;
+    if (prev && Math.abs(prev - want) > 0.03) {
+      try { window.dispatchEvent(new Event("resize")); } catch (e) {}
+    }
+  }
+  function startFrameWatch() {
+    var last = 0;
+    var ema = 16.6;
+    var bad = 0;
+    var good = 0;
+    var t0 = 0;
+    function tick(t) {
+      if (!t0) t0 = t;
+      // Первые 4 с — загрузка атласов/шрифта, не повод снижать качество.
+      if (t - t0 < 4000) {
+        last = t;
+        requestAnimationFrame(tick);
+        return;
+      }
+      if (last > 0) {
+        var dt = t - last;
+        if (dt > 0 && dt < 1000) ema = ema * 0.9 + dt * 0.1;
+        if (ema > 32) {
+          bad++;
+          good = 0;
+          if (bad > 120 && perfScale > 0.51) {
+            perfScale = perfScale > 0.8 ? 0.75 : 0.5;
+            bad = 0;
+            refreshBackingFit();
+          }
+        } else if (ema < 20) {
+          good++;
+          bad = 0;
+          if (good > 240 && perfScale < 0.99) {
+            perfScale = perfScale < 0.7 ? 0.75 : 1;
+            good = 0;
+            refreshBackingFit();
+          }
+        }
+      }
+      last = t;
+      try { window.__rdgFrameEma = ema; } catch (e) {}
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   }
   if (isAppleWebKit()) {
     refreshBackingFit();
     window.addEventListener("resize", refreshBackingFit);
     window.addEventListener("load", refreshBackingFit);
+    startFrameWatch();
   }
 
 
@@ -366,7 +420,10 @@
           if (Object.prototype.hasOwnProperty.call(attrs, key)) next[key] = attrs[key];
         }
       }
-      next.antialias = false;
+      // 4× MSAA на Retina 2× — дорого. На ~1× буфере сглаживание дёшево и нужно,
+      // иначе края шрифта и спрайтов пилят. alpha:false оставляем.
+      var cap = window.__rdgDprCap || webkitDprCeiling();
+      next.antialias = !(cap > 1.35);
       next.alpha = false;
       attrs = next;
     }

@@ -54,6 +54,20 @@
       0% { transform: translateX(-120%); }
       100% { transform: translateX(280%); }
     }
+    #load-mini {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+      display: none; flex-direction: column; align-items: center; gap: 8px;
+      min-width: min(420px, 78vw); padding: 10px 16px 12px;
+      background: rgba(18, 24, 38, 0.92); color: #F4F1DE;
+      font-family: system-ui, -apple-system, sans-serif;
+      border-radius: 14px; z-index: 11; pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+    #load-mini-track {
+      width: 100%; height: 8px; border-radius: 999px; background: #2B2D42; overflow: hidden;
+    }
+    #load-mini-fill { display: block; height: 100%; width: 0%; background: #F2C14E; border-radius: 999px; }
+    #load-mini-note { font-size: 14px; font-variant-numeric: tabular-nums; color: #F4F1DE; }
     @media (prefers-reduced-motion: reduce) {
       #loader-fill.unknown { animation: none; transform: none; width: 42%; }
     }
@@ -65,6 +79,10 @@
     <b>МОНЕТОПОЛИС</b>
     <div id="loader-track" aria-hidden="true"><div id="loader-fill"></div></div>
     <span id="loader-note">Модуль игры: 0&nbsp;КБ</span>
+  </div>
+  <div id="load-mini" role="status" aria-live="polite">
+    <span id="load-mini-note">Ресурсы: 0%</span>
+    <div id="load-mini-track" aria-hidden="true"><div id="load-mini-fill"></div></div>
   </div>
   <canvas id="glcanvas" tabindex="1"></canvas>
   <script>
@@ -170,8 +188,25 @@
           loaded += assets[key].loaded || 0;
         }
         if (count > 0) {
-          fill.className = "unknown";
-          note.textContent = "Ресурсы: " + fmtBytes(loaded) + " · " + count + " " + filesWord(count);
+          var assetTotal = 0;
+          var assetDone = 0;
+          var haveTotal = true;
+          for (var k2 in assets) {
+            if (!Object.prototype.hasOwnProperty.call(assets, k2)) continue;
+            var rec = assets[k2];
+            if (rec.total > 0) assetTotal += rec.total;
+            else haveTotal = false;
+            assetDone += rec.done && rec.total > 0 ? rec.total : (rec.loaded || 0);
+          }
+          if (haveTotal && assetTotal > 0) {
+            var ap = Math.max(0, Math.min(100, Math.floor(assetDone * 100 / assetTotal)));
+            fill.className = "";
+            fill.style.width = ap + "%";
+            note.textContent = "Ресурсы: " + fmtBytes(assetDone) + " из " + fmtBytes(assetTotal) + " · " + ap + "%";
+          } else {
+            fill.className = "unknown";
+            note.textContent = "Ресурсы: " + fmtBytes(loaded) + " · " + count + " " + filesWord(count);
+          }
           return;
         }
         fill.className = "";
@@ -476,16 +511,35 @@
 
       function maybeHide() {
         if (stopped || !painted) return;
+        // Не прячем оверлей, пока wasm и boot-атласы не готовы — иначе виден чёрный clear.
+        if (!window.__rdgGameReady) return;
         if (inFlight > 0) return;
-        var now = Date.now();
-        if (!sawAsset) {
-          if (now - paintAt < ASSET_GRACE_MS) return;
-          hide();
-          return;
-        }
-        if (now - lastAssetEvent < ASSET_IDLE_MS) return;
         hide();
       }
+
+      window.__rdgMarkGameReady = function () {
+        window.__rdgGameReady = true;
+        // boot-атласы уже в памяти: прячем полноэкранный оверлей сразу.
+        hide();
+      };
+
+      var mini = document.getElementById("load-mini");
+      var miniFill = document.getElementById("load-mini-fill");
+      var miniNote = document.getElementById("load-mini-note");
+      var phaseName = { 0: "Загрузка", 1: "Фоны сцены", 2: "Ресурсы" };
+      window.__rdgAssetProgress = function (done, total, phase) {
+        done = done || 0;
+        total = total || 0;
+        if (!window.__rdgGameReady || !total || done >= total) {
+          if (mini) mini.style.display = "none";
+          return;
+        }
+        var pct = Math.max(0, Math.min(100, Math.round(done * 100 / total)));
+        if (mini) mini.style.display = "flex";
+        if (miniFill) miniFill.style.width = pct + "%";
+        var label = phaseName[phase] || "Ресурсы";
+        if (miniNote) miniNote.textContent = label + " · " + pct + "%";
+      };
 
       var timer = 0;
       if (typeof WebAssembly === "undefined") {
@@ -512,6 +566,15 @@
       }
 
       if (nosw) dropSw();
+      window.__rdgBootProgress = function (ev) {
+        if (!ev) return;
+        if (ev.phase === "wasm-download" || ev.phase === "wasm-ready") {
+          if (ev.loaded > 0) wasmLoaded = ev.loaded;
+          if (ev.total > 0) wasmTotal = ev.total;
+          if (ev.phase === "wasm-ready") wasmDone = true;
+          render();
+        }
+      };
       render();
     })();
   </script>
@@ -521,7 +584,6 @@
   <script src="rdg_storage.js"></script>
   <script src="rdg_boot.js"></script>
   <script>
-    window.__rdgBootProgress = function () {};
     load("rich-dad-game.wasm");
   </script>
 </body>
