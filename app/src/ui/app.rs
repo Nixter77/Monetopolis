@@ -511,11 +511,15 @@ impl App {
     }
 
     /// Тик до отрисовки только если этот кадр не реакция на жест: сейв и лишние вспышки не задерживают нажатие.
+    /// Кадр клика тоже копит acc. Раньше `run_ticks=false` выходил до `get_frame_time`, и этот dt пропадал.
     fn step_clock(&mut self, run_ticks: bool) {
         if !self.time_runs() {
             self.fast_skip = false;
             for f in &mut self.fl { f.update(); }
             return;
+        }
+        if !self.fast_skip {
+            self.acc += get_frame_time().min(0.25);
         }
         if !run_ticks {
             for f in &mut self.fl { f.update(); }
@@ -535,7 +539,6 @@ impl App {
             }
         } else {
             let step = self.d.bal.speeds_sec_per_tick[self.speed] as f32;
-            self.acc += get_frame_time().min(0.25);
             let mut guard = 0;
             while self.acc >= step && guard < 4 && self.time_runs() {
                 self.acc -= step;
