@@ -86,7 +86,8 @@
     link.as = "fetch";
     link.href = url;
     link.type = "application/wasm";
-    // credentials omit — совпадает с fetch() ниже и с crossorigin=anonymous в HTML.
+    // Chromium: preload crossorigin=anonymous фактически идёт с credentials same-origin.
+    // fetch должен совпадать, иначе wasm качается дважды.
     link.crossOrigin = "anonymous";
     link.setAttribute("fetchpriority", "high");
     document.head.appendChild(link);
@@ -189,7 +190,7 @@
   }
 
   function wasmFetch(url) {
-    var opts = { mode: "cors", credentials: "omit", cache: "default", priority: "high" };
+    var opts = { mode: "cors", credentials: "same-origin", cache: "default", priority: "high" };
     // origFetch, не window.fetch: прогресс считает trackDownload один раз.
     return origFetch(url, opts);
   }

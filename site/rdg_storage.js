@@ -4,6 +4,7 @@
 (function () {
   var pending = null;
   var mem = {};
+  var stash = {};
   var lsOk = true;
   try {
     var probe = "__rdg_ls_probe__";
@@ -12,11 +13,20 @@
   } catch (e) { lsOk = false; console.warn("rdg_storage: localStorage недоступен, используем память сессии", e); }
 
   function storageSet(k, v) {
+    delete stash[k];
     if (lsOk) {
       try { localStorage.setItem(k, v); return true; } catch (e) { lsOk = false; console.warn("rdg_storage_set", e); }
     }
     mem[k] = v;
     return true;
+  }
+  function flushStash() {
+    var k;
+    for (k in stash) {
+      if (!Object.prototype.hasOwnProperty.call(stash, k)) continue;
+      storageSet(k, stash[k]);
+    }
+    stash = {};
   }
   function storageGet(k) {
     if (lsOk) {
@@ -50,6 +60,10 @@
     };
     importObject.env.rdg_storage_remove = function (kp, kl) {
       storageRemove(UTF8ToString(kp, kl));
+    };
+    // Не пишет сразу: кадр flush_storage откладывает запись. pagehide/visibility забирают stash.
+    importObject.env.rdg_storage_stash = function (kp, kl, vp, vl) {
+      stash[UTF8ToString(kp, kl)] = UTF8ToString(vp, vl);
     };
     importObject.env.rdg_ui_ready = function () {
       var el = document.getElementById("loader");
@@ -107,4 +121,9 @@
     };
   }
   miniquad_add_plugin({ register_plugin: register_plugin, version: 1, name: "rdg_storage" });
+  window.addEventListener("pagehide", flushStash);
+  window.addEventListener("freeze", flushStash);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") flushStash();
+  });
 })();

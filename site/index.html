@@ -380,16 +380,41 @@
           }
         } catch (e) {}
       }
+      function playSilent(ctx) {
+        try {
+          if (!ctx || typeof ctx.createBuffer !== "function" || typeof ctx.createBufferSource !== "function") return;
+          var buf = ctx.createBuffer(1, 1, ctx.sampleRate || 44100);
+          var src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          if (typeof src.start === "function") src.start(0);
+        } catch (e) {}
+      }
+      function allRunning() {
+        if (!audioContexts.length) return false;
+        for (var i = 0; i < audioContexts.length; i++) {
+          if (!audioContexts[i] || audioContexts[i].state !== "running") return false;
+        }
+        return true;
+      }
       function resumeAll() {
-        audioResumed = true;
-        for (var i = 0; i < audioContexts.length; i++) resumeCtx(audioContexts[i]);
+        for (var i = 0; i < audioContexts.length; i++) {
+          resumeCtx(audioContexts[i]);
+          playSilent(audioContexts[i]);
+        }
+        if (allRunning()) audioResumed = true;
       }
       window.__rdgResumeAudio = resumeAll;
-      document.addEventListener("pointerdown", function onPointer() {
-        if (audioResumed) return;
-        document.removeEventListener("pointerdown", onPointer, true);
+      function onUnlock() {
         resumeAll();
-      }, true);
+        if (!audioResumed) return;
+        ["pointerdown", "touchend", "keydown", "click"].forEach(function (ev) {
+          document.removeEventListener(ev, onUnlock, true);
+        });
+      }
+      ["pointerdown", "touchend", "keydown", "click"].forEach(function (ev) {
+        document.addEventListener(ev, onUnlock, true);
+      });
       function patchAudio(name) {
         var Native = window[name];
         if (typeof Native !== "function" || typeof Reflect === "undefined") return;
