@@ -434,19 +434,53 @@
     }
     if (ctx && (type === "webgl" || type === "experimental-webgl" || type === "webgl2")) {
       harden(ctx);
+      watchContext(this, ctx);
     }
     return ctx;
   };
 
-  // Потеря контекста — не молчим.
-  window.addEventListener("webglcontextlost", function (e) {
-    try { e.preventDefault(); } catch (err) {}
-    var el = document.getElementById("loader");
-    if (el) {
-      el.style.display = "flex";
-      el.style.pointerEvents = "auto";
-      var note = el.querySelector("span");
-      if (note) note.textContent = "Графический контекст потерян. Обновите страницу. В Brave попробуйте Shields → Block fingerprinting → стандартный, не Strict.";
+  function showLostOverlay(text) {
+    var el = document.getElementById("gl-lost");
+    if (!el) {
+      el = document.getElementById("loader");
     }
-  }, false);
+    if (!el) return;
+    el.style.display = "flex";
+    el.style.pointerEvents = "auto";
+    var note = el.querySelector("span");
+    if (note && text) note.textContent = text;
+  }
+
+  function watchContext(canvas, ctx) {
+    if (!canvas || canvas.__rdgCtxWatch) return;
+    canvas.__rdgCtxWatch = true;
+    canvas.addEventListener("webglcontextlost", function (e) {
+      try { e.preventDefault(); } catch (err) {}
+      showLostOverlay("Контекст графики потерян. Обновляю страницу…");
+    }, false);
+    canvas.addEventListener("webglcontextrestored", function () {
+      var key = "__rdgGlReload";
+      try {
+        if (sessionStorage.getItem(key) === "1") {
+          showLostOverlay("Контекст не восстановился. Обновите вкладку. В Brave Shields оставьте стандартный, не Strict.");
+          return;
+        }
+        sessionStorage.setItem(key, "1");
+      } catch (err) {}
+      try { location.reload(); } catch (err2) {}
+    }, false);
+    void ctx;
+  }
+
+  // Событие webglcontextlost всплывает с canvas, не с window — ловим и на document в capture.
+  document.addEventListener("webglcontextlost", function (e) {
+    try { e.preventDefault(); } catch (err) {}
+    showLostOverlay("Контекст графики потерян. Обновляю страницу…");
+  }, true);
+
+  try {
+    if (sessionStorage.getItem("__rdgGlReload") === "1") {
+      sessionStorage.removeItem("__rdgGlReload");
+    }
+  } catch (err) {}
 })();
