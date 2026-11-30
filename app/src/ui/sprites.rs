@@ -48,7 +48,7 @@ pub struct Sprites {
     pub badge_flagship: Option<Texture2D>,
     pub trap_car: Option<Texture2D>,
     pub trap_vacation: Option<Texture2D>,
-    /// Имя файла без пути (`bld_t1_lemonade`) или id актива (`t1_shoe_shine`) → текстура.
+    /// Имя файла без пути (`bld_t1_lemonade`) или id актива (`t1_shoe_shine`) даёт текстуру.
     bld_named: HashMap<String, Texture2D>,
     /// Держим GPU-атласы, пока живы кадры (ключи 1×1 на них ссылаются).
     atlases: Vec<Texture2D>,
@@ -504,7 +504,7 @@ impl Sprites {
 
     fn insert_building(&mut self, name: &str, tex: Texture2D) {
         self.bld_named.insert(name.to_string(), tex.clone());
-        // `bld_t1_lemonade` → `t1_lemonade`. Силуэт `bld_t2` не алиасим в `t2`.
+        // `bld_t1_lemonade` кладётся ещё как `t1_lemonade`. Силуэт `bld_t2` не алиасим в `t2`.
         if name.matches('_').count() >= 2 {
             if let Some(id) = name.strip_prefix("bld_") {
                 self.bld_named.insert(id.to_string(), tex);
