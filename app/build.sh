@@ -11,13 +11,62 @@ filesize() {
   wc -c < "$1" | tr -d ' [:space:]'
 }
 
+wasm_magic_ok() {
+  # \0asm == 0 97 115 109. Сравнение по байтам, без склейки чисел.
+  set -- $(od -An -t u1 -N 4 "$1")
+  [ "${1:-}" = 0 ] && [ "${2:-}" = 97 ] && [ "${3:-}" = 115 ] && [ "${4:-}" = 109 ]
+}
+
+# wasm-opt -Oz. Флаги шире базовых оставляем только если файл стал меньше и magic жив.
+# --all-features не используем: оптимизатор может дописать simd/reference-types.
+optimize_wasm() {
+  local src="$1"
+  if ! command -v wasm-opt >/dev/null 2>&1; then
+    echo "wasm-opt: нет в PATH, оптимизация пропущена" >&2
+    return 0
+  fi
+  local orig tmp start_size best_size
+  orig=$(mktemp "${TMPDIR:-/tmp}/rdg-wasm-in.XXXXXX")
+  tmp=$(mktemp "${TMPDIR:-/tmp}/rdg-wasm-out.XXXXXX")
+  cp "$src" "$orig"
+  start_size=$(filesize "$src")
+  # bash 3.2: локальные переменные родителя видны вызываемой функции.
+  best_size=$start_size
+  try_wasm_opt() {
+    local flags="$1" sz
+    # shellcheck disable=SC2086
+    if wasm-opt $flags "$orig" -o "$tmp" && wasm_magic_ok "$tmp"; then
+      sz=$(filesize "$tmp")
+      if [ "$sz" -lt "$best_size" ]; then
+        cp "$tmp" "$src"
+        best_size=$sz
+        echo "wasm-opt: оставлен меньший модуль, ${sz} байт (${flags})"
+      else
+        echo "wasm-opt: ${sz} байт не меньше ${best_size}, набор не оставлен (${flags})"
+      fi
+    else
+      echo "wasm-opt: набор не применился (${flags})" >&2
+    fi
+  }
+  # rustc 1.82+ / 1.99 кладёт memory.copy и trunc_sat. Без этих enable wasm-opt 133
+  # отклоняет модуль, и прежний `|| echo пропущено` молча оставлял неоптимизированный wasm.
+  local base_flags="-Oz --strip-debug --strip-producers --enable-bulk-memory --enable-nontrapping-float-to-int"
+  try_wasm_opt "$base_flags"
+  try_wasm_opt "$base_flags --strip-target-features"
+  try_wasm_opt "-Oz --converge --strip-debug --strip-producers --strip-target-features --enable-bulk-memory --enable-nontrapping-float-to-int"
+  if [ "$(filesize "$src")" -eq "$start_size" ]; then
+    # На будущее: если rustc начнёт эмитить ещё sign-ext/multivalue, минимального набора мало.
+    try_wasm_opt "-Oz --strip-debug --strip-producers --strip-target-features --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-multivalue --enable-reference-types"
+  fi
+  rm -f "$orig" "$tmp"
+}
+
+# Только игровой бин. balance_sim / balance_d1 в этот wasm не линкуются.
 cargo build --release --target wasm32-unknown-unknown --bin rich-dad-game
 rm -rf dist && mkdir -p dist/assets/sfx dist/assets/sprites/placeholders dist/assets/sprites/backgrounds dist/assets/sprites/buildings dist/assets/sprites/characters dist/assets/sprites/ui
 cp target/wasm32-unknown-unknown/release/rich-dad-game.wasm dist/
-if command -v wasm-opt >/dev/null 2>&1; then
-  wasm-opt -Oz --strip-debug --strip-producers dist/rich-dad-game.wasm -o dist/rich-dad-game.wasm || echo "wasm-opt: пропущено"
-fi
-cp web/index.html web/rdg_storage.js web/rdg_compat.js dist/
+optimize_wasm dist/rich-dad-game.wasm
+cp web/index.html web/rdg_storage.js web/rdg_compat.js web/rdg_boot.js dist/
 if [ ! -f web/mq_js_bundle.js ]; then
   curl -fsSL "https://not-fl3.github.io/miniquad-samples/mq_js_bundle.js" -o web/mq_js_bundle.js
 fi
@@ -33,9 +82,34 @@ cp ../assets/sprites/ui/*.png dist/assets/sprites/ui/
 
 echo "dist/ ready:"
 ls -lh dist/ dist/assets/sfx/ dist/assets/sprites/placeholders/
+if ! wasm_magic_ok dist/rich-dad-game.wasm; then
+  echo "FAIL: dist/rich-dad-game.wasm не начинается с magic \x00asm" >&2
+  exit 1
+fi
 wasm_bytes=$(filesize dist/rich-dad-game.wasm)
 gzip_bytes=$(gzip -9 -c dist/rich-dad-game.wasm | wc -c | tr -d ' [:space:]')
-echo "wasm: ${wasm_bytes} байт, gzip -9: ${gzip_bytes} байт"
+echo "wasm raw: ${wasm_bytes}"
+echo "wasm gzip-9: ${gzip_bytes}"
+if command -v brotli >/dev/null 2>&1; then
+  brotli_bytes=$(brotli -q 11 -c dist/rich-dad-game.wasm | wc -c | tr -d ' [:space:]')
+  echo "wasm brotli q11: ${brotli_bytes}"
+  if [ "$brotli_bytes" -gt 280000 ]; then
+    echo "NOTE: brotli q11 ${brotli_bytes} > цель 280000" >&2
+  fi
+else
+  echo "wasm brotli q11: пропущено (нет команды brotli)"
+fi
+if grep -a -q balance_sim dist/rich-dad-game.wasm || grep -a -q balance_d1 dist/rich-dad-game.wasm; then
+  echo "WARNING: в wasm есть строка balance_sim/balance_d1 — проверьте, что линкуется только --bin rich-dad-game" >&2
+fi
+# Жёсткий потолок verify_release.sh не ослабляем. Цели 1_000_000/360_000/280_000 — заметка, не fail:
+# физический пол macroquad выше, см. app/web/WASM_SIZE.md.
 if [ "$wasm_bytes" -gt 1258291 ]; then
   echo "WARNING: wasm превышает 1,2 МБ (${wasm_bytes} > 1258291)" >&2
+fi
+if [ "$wasm_bytes" -gt 1000000 ]; then
+  echo "NOTE: wasm raw ${wasm_bytes} > цель 1000000" >&2
+fi
+if [ "$gzip_bytes" -gt 360000 ]; then
+  echo "NOTE: gzip-9 ${gzip_bytes} > цель 360000" >&2
 fi
