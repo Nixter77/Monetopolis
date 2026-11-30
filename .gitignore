@@ -22,3 +22,4 @@ __pycache__/
 
 # Vercel local link (contains project ids; do not commit)
 .vercel/
+.vercel
