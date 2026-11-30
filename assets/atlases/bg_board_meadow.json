@@ -1,0 +1,43 @@
+{
+  "frames": {
+    "backgrounds/bg_board_meadow.png": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 1280,
+        "h": 720
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 720
+      },
+      "sourceSize": {
+        "w": 1280,
+        "h": 720
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  },
+  "meta": {
+    "app": "monetopolis-asset-pipeline",
+    "version": "1.0",
+    "image": "bg_board_meadow.png",
+    "image_webp": "bg_board_meadow.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1282,
+      "h": 722
+    },
+    "scale": "1",
+    "filter": "linear",
+    "padding": 2,
+    "extrude": 1
+  }
+}
