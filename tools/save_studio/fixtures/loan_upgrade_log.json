@@ -2,7 +2,7 @@
   "profession": "teacher",
   "seed": 6,
   "rival_count": 0,
-  "target_t": 64,
+  "target_t": 63,
   "log": [
     {
       "t": 2,
@@ -41,7 +41,7 @@
       "t": 7,
       "action": {
         "Buy": {
-          "listing": 5,
+          "listing": 3,
           "loan_frac": 1.0
         }
       }
@@ -63,19 +63,19 @@
       }
     },
     {
-      "t": 10,
+      "t": 11,
       "action": {
-        "Upgrade": {
-          "asset_id": 2
+        "Buy": {
+          "listing": 0,
+          "loan_frac": 1.0
         }
       }
     },
     {
       "t": 12,
       "action": {
-        "Buy": {
-          "listing": 0,
-          "loan_frac": 1.0
+        "Upgrade": {
+          "asset_id": 3
         }
       }
     },
@@ -91,7 +91,7 @@
       "t": 14,
       "action": {
         "Upgrade": {
-          "asset_id": 3
+          "asset_id": 2
         }
       }
     },
@@ -104,10 +104,11 @@
       }
     },
     {
-      "t": 16,
+      "t": 17,
       "action": {
-        "Upgrade": {
-          "asset_id": 3
+        "Buy": {
+          "listing": 0,
+          "loan_frac": 1.0
         }
       }
     },
@@ -115,7 +116,15 @@
       "t": 18,
       "action": {
         "Upgrade": {
-          "asset_id": 2
+          "asset_id": 4
+        }
+      }
+    },
+    {
+      "t": 19,
+      "action": {
+        "Upgrade": {
+          "asset_id": 4
         }
       }
     },
@@ -132,7 +141,7 @@
       "t": 21,
       "action": {
         "Upgrade": {
-          "asset_id": 4
+          "asset_id": 5
         }
       }
     },
@@ -140,7 +149,7 @@
       "t": 22,
       "action": {
         "Upgrade": {
-          "asset_id": 4
+          "asset_id": 5
         }
       }
     },
@@ -156,24 +165,24 @@
       "t": 24,
       "action": {
         "Upgrade": {
-          "asset_id": 4
+          "asset_id": 5
         }
       }
     },
     {
-      "t": 26,
+      "t": 25,
       "action": {
-        "Buy": {
-          "listing": 0,
-          "loan_frac": 1.0
+        "Upgrade": {
+          "asset_id": 3
         }
       }
     },
     {
       "t": 27,
       "action": {
-        "Upgrade": {
-          "asset_id": 5
+        "Buy": {
+          "listing": 1,
+          "loan_frac": 1.0
         }
       }
     },
@@ -181,45 +190,12 @@
       "t": 28,
       "action": {
         "Upgrade": {
-          "asset_id": 5
+          "asset_id": 6
         }
       }
     },
     {
       "t": 29,
-      "action": {
-        "Upgrade": {
-          "asset_id": 5
-        }
-      }
-    },
-    {
-      "t": 30,
-      "action": {
-        "Buy": {
-          "listing": 5,
-          "loan_frac": 1.0
-        }
-      }
-    },
-    {
-      "t": 31,
-      "action": {
-        "Upgrade": {
-          "asset_id": 6
-        }
-      }
-    },
-    {
-      "t": 32,
-      "action": {
-        "Upgrade": {
-          "asset_id": 6
-        }
-      }
-    },
-    {
-      "t": 33,
       "action": {
         "Buy": {
           "listing": 0,
@@ -228,7 +204,7 @@
       }
     },
     {
-      "t": 34,
+      "t": 30,
       "action": {
         "Upgrade": {
           "asset_id": 7
@@ -236,10 +212,43 @@
       }
     },
     {
-      "t": 35,
+      "t": 31,
       "action": {
         "Upgrade": {
           "asset_id": 7
+        }
+      }
+    },
+    {
+      "t": 32,
+      "action": {
+        "Buy": {
+          "listing": 4,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 33,
+      "action": {
+        "Upgrade": {
+          "asset_id": 8
+        }
+      }
+    },
+    {
+      "t": 34,
+      "action": {
+        "Upgrade": {
+          "asset_id": 8
+        }
+      }
+    },
+    {
+      "t": 35,
+      "action": {
+        "Upgrade": {
+          "asset_id": 6
         }
       }
     },
@@ -264,24 +273,24 @@
       "t": 37,
       "action": {
         "Upgrade": {
-          "asset_id": 8
+          "asset_id": 9
         }
       }
     },
     {
       "t": 38,
       "action": {
-        "Upgrade": {
-          "asset_id": 8
+        "Buy": {
+          "listing": 2,
+          "loan_frac": 1.0
         }
       }
     },
     {
       "t": 39,
       "action": {
-        "Buy": {
-          "listing": 1,
-          "loan_frac": 1.0
+        "Upgrade": {
+          "asset_id": 10
         }
       }
     },
@@ -296,9 +305,8 @@
     {
       "t": 41,
       "action": {
-        "Buy": {
-          "listing": 0,
-          "loan_frac": 1.0
+        "Upgrade": {
+          "asset_id": 10
         }
       }
     },
@@ -306,7 +314,7 @@
       "t": 42,
       "action": {
         "Upgrade": {
-          "asset_id": 10
+          "asset_id": 9
         }
       }
     },
@@ -314,7 +322,7 @@
       "t": 43,
       "action": {
         "Upgrade": {
-          "asset_id": 9
+          "asset_id": 8
         }
       }
     },
@@ -330,7 +338,7 @@
       "t": 45,
       "action": {
         "Upgrade": {
-          "asset_id": 8
+          "asset_id": 7
         }
       }
     },
@@ -338,7 +346,7 @@
       "t": 46,
       "action": {
         "Upgrade": {
-          "asset_id": 9
+          "asset_id": 6
         }
       }
     },
@@ -346,7 +354,7 @@
       "t": 47,
       "action": {
         "Upgrade": {
-          "asset_id": 5
+          "asset_id": 9
         }
       }
     },
@@ -354,7 +362,7 @@
       "t": 48,
       "action": {
         "Upgrade": {
-          "asset_id": 10
+          "asset_id": 8
         }
       }
     },
@@ -362,7 +370,7 @@
       "t": 49,
       "action": {
         "Upgrade": {
-          "asset_id": 6
+          "asset_id": 10
         }
       }
     },
@@ -370,7 +378,7 @@
       "t": 50,
       "action": {
         "Upgrade": {
-          "asset_id": 8
+          "asset_id": 7
         }
       }
     },
@@ -378,7 +386,7 @@
       "t": 51,
       "action": {
         "Upgrade": {
-          "asset_id": 7
+          "asset_id": 2
         }
       }
     },
@@ -386,7 +394,7 @@
       "t": 52,
       "action": {
         "Upgrade": {
-          "asset_id": 9
+          "asset_id": 5
         }
       }
     },
@@ -402,7 +410,7 @@
       "t": 54,
       "action": {
         "Upgrade": {
-          "asset_id": 10
+          "asset_id": 4
         }
       }
     },
@@ -410,28 +418,20 @@
       "t": 55,
       "action": {
         "Upgrade": {
-          "asset_id": 7
-        }
-      }
-    },
-    {
-      "t": 56,
-      "action": {
-        "Upgrade": {
           "asset_id": 1
         }
       }
     },
     {
-      "t": 63,
+      "t": 62,
       "action": {
         "Sell": {
-          "asset_id": 10
+          "asset_id": 4
         }
       }
     },
     {
-      "t": 63,
+      "t": 62,
       "action": {
         "Buy": {
           "listing": 6,

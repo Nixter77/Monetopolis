@@ -8,7 +8,7 @@
       "t": 10,
       "action": {
         "Buy": {
-          "listing": 0,
+          "listing": 2,
           "loan_frac": 1.0
         }
       }
@@ -23,25 +23,25 @@
       }
     },
     {
+      "t": 15,
+      "action": {
+        "Buy": {
+          "listing": 4,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
       "t": 18,
       "action": {
         "Buy": {
-          "listing": 1,
+          "listing": 2,
           "loan_frac": 1.0
         }
       }
     },
     {
-      "t": 19,
-      "action": {
-        "Buy": {
-          "listing": 3,
-          "loan_frac": 1.0
-        }
-      }
-    },
-    {
-      "t": 21,
+      "t": 20,
       "action": {
         "Buy": {
           "listing": 0,

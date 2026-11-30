@@ -8,7 +8,7 @@
       "t": 8,
       "action": {
         "Buy": {
-          "listing": 0,
+          "listing": 1,
           "loan_frac": 1.0
         }
       }

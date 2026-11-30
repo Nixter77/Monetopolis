@@ -2,7 +2,7 @@
   "profession": "teacher",
   "seed": 2,
   "rival_count": 0,
-  "target_t": 258,
+  "target_t": 262,
   "log": [
     {
       "t": 0,
@@ -14,7 +14,16 @@
       }
     },
     {
-      "t": 6,
+      "t": 4,
+      "action": {
+        "Buy": {
+          "listing": 4,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 7,
       "action": {
         "Buy": {
           "listing": 1,
@@ -23,7 +32,7 @@
       }
     },
     {
-      "t": 8,
+      "t": 9,
       "action": {
         "Buy": {
           "listing": 0,
@@ -32,19 +41,10 @@
       }
     },
     {
-      "t": 10,
-      "action": {
-        "Buy": {
-          "listing": 3,
-          "loan_frac": 1.0
-        }
-      }
-    },
-    {
       "t": 14,
       "action": {
         "Buy": {
-          "listing": 4,
+          "listing": 5,
           "loan_frac": 1.0
         }
       }
@@ -62,16 +62,16 @@
       "t": 18,
       "action": {
         "Buy": {
-          "listing": 4,
+          "listing": 0,
           "loan_frac": 1.0
         }
       }
     },
     {
-      "t": 20,
+      "t": 21,
       "action": {
         "Buy": {
-          "listing": 0,
+          "listing": 2,
           "loan_frac": 1.0
         }
       }
@@ -80,16 +80,16 @@
       "t": 23,
       "action": {
         "Buy": {
-          "listing": 4,
+          "listing": 0,
           "loan_frac": 1.0
         }
       }
     },
     {
-      "t": 24,
+      "t": 25,
       "action": {
         "Buy": {
-          "listing": 4,
+          "listing": 0,
           "loan_frac": 1.0
         }
       }
@@ -98,7 +98,7 @@
       "t": 45,
       "action": {
         "Sell": {
-          "asset_id": 8
+          "asset_id": 7
         }
       }
     },
@@ -123,7 +123,7 @@
       "t": 60,
       "action": {
         "Sell": {
-          "asset_id": 10
+          "asset_id": 9
         }
       }
     },
@@ -137,15 +137,15 @@
       }
     },
     {
-      "t": 72,
+      "t": 73,
       "action": {
         "Sell": {
-          "asset_id": 3
+          "asset_id": 4
         }
       }
     },
     {
-      "t": 72,
+      "t": 73,
       "action": {
         "Buy": {
           "listing": 6,
@@ -154,15 +154,15 @@
       }
     },
     {
-      "t": 84,
+      "t": 86,
       "action": {
         "Sell": {
-          "asset_id": 4
+          "asset_id": 6
         }
       }
     },
     {
-      "t": 84,
+      "t": 86,
       "action": {
         "Buy": {
           "listing": 10,
@@ -171,15 +171,15 @@
       }
     },
     {
-      "t": 95,
+      "t": 100,
       "action": {
         "Sell": {
-          "asset_id": 6
+          "asset_id": 1
         }
       }
     },
     {
-      "t": 95,
+      "t": 100,
       "action": {
         "Buy": {
           "listing": 6,
@@ -196,84 +196,15 @@
       }
     },
     {
-      "t": 106,
+      "t": 112,
       "action": {
         "Sell": {
-          "asset_id": 1
+          "asset_id": 3
         }
       }
     },
     {
-      "t": 106,
-      "action": {
-        "Buy": {
-          "listing": 6,
-          "loan_frac": 1.0
-        }
-      }
-    },
-    {
-      "t": 116,
-      "action": {
-        "Sell": {
-          "asset_id": 7
-        }
-      }
-    },
-    {
-      "t": 116,
-      "action": {
-        "Buy": {
-          "listing": 6,
-          "loan_frac": 1.0
-        }
-      }
-    },
-    {
-      "t": 124,
-      "action": {
-        "Sell": {
-          "asset_id": 5
-        }
-      }
-    },
-    {
-      "t": 124,
-      "action": {
-        "Buy": {
-          "listing": 6,
-          "loan_frac": 1.0
-        }
-      }
-    },
-    {
-      "t": 130,
-      "action": {
-        "Buy": {
-          "listing": 3,
-          "loan_frac": 1.0
-        }
-      }
-    },
-    {
-      "t": 131,
-      "action": {
-        "Buy": {
-          "listing": 0,
-          "loan_frac": 1.0
-        }
-      }
-    },
-    {
-      "t": 139,
-      "action": {
-        "Sell": {
-          "asset_id": 20
-        }
-      }
-    },
-    {
-      "t": 139,
+      "t": 112,
       "action": {
         "Buy": {
           "listing": 11,
@@ -282,15 +213,15 @@
       }
     },
     {
-      "t": 147,
+      "t": 121,
       "action": {
         "Sell": {
-          "asset_id": 9
+          "asset_id": 10
         }
       }
     },
     {
-      "t": 147,
+      "t": 121,
       "action": {
         "Buy": {
           "listing": 6,
@@ -299,15 +230,50 @@
       }
     },
     {
-      "t": 155,
+      "t": 132,
       "action": {
-        "Sell": {
-          "asset_id": 2
+        "Buy": {
+          "listing": 6,
+          "loan_frac": 1.0
         }
       }
     },
     {
-      "t": 155,
+      "t": 133,
+      "action": {
+        "Buy": {
+          "listing": 4,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 143,
+      "action": {
+        "Sell": {
+          "asset_id": 5
+        }
+      }
+    },
+    {
+      "t": 143,
+      "action": {
+        "Buy": {
+          "listing": 6,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 151,
+      "action": {
+        "Sell": {
+          "asset_id": 8
+        }
+      }
+    },
+    {
+      "t": 151,
       "action": {
         "Buy": {
           "listing": 6,
@@ -327,7 +293,24 @@
       "t": 160,
       "action": {
         "Buy": {
-          "listing": 11,
+          "listing": 6,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 168,
+      "action": {
+        "Sell": {
+          "asset_id": 2
+        }
+      }
+    },
+    {
+      "t": 168,
+      "action": {
+        "Buy": {
+          "listing": 6,
           "loan_frac": 1.0
         }
       }
@@ -357,15 +340,15 @@
       }
     },
     {
-      "t": 252,
+      "t": 258,
       "action": {
         "Sell": {
-          "asset_id": 14
+          "asset_id": 17
         }
       }
     },
     {
-      "t": 252,
+      "t": 258,
       "action": {
         "Buy": {
           "listing": 12,

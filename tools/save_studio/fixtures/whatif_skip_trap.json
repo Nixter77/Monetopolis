@@ -1,13 +1,14 @@
 {
   "action": "skip-trap",
-  "at_tick": 34,
-  "base_cash": 10857.567799525008,
-  "alt_cash": 13720.672401527943,
-  "base_nw": 81783.42931049899,
-  "alt_nw": 84646.53391250192,
+  "at_tick": 46,
+  "base_cash": 7687.300970374356,
+  "alt_cash": 10582.894589610463,
+  "base_nw": 84086.20493293049,
+  "alt_nw": 86981.79855216658,
   "base_escaped": null,
   "alt_escaped": null,
-  "base_fnv": 10101023807410816500,
-  "alt_fnv": 628941278860705524,
-  "same": false
+  "base_fnv": 8033302403687142778,
+  "alt_fnv": 17424154478610048507,
+  "same": false,
+  "alt_error": null
 }

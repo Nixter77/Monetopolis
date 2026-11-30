@@ -212,3 +212,5 @@ git push -u origin feat/save-studio
 - Минуты как в `balance_sim`: сумма 1/темп и ×1,3; после выхода — `tempo_ticks_per_min_after_escape`.
 
 Позже в тот же день ветка слита с `integration/web-v2` (`9c7f771`, каталог 96 видов, золото `REPLAY_FNV = 0x48cf_b803_ea94_7170` как на `main`). Исходная постановка выше не переписывалась. Если фикстуры студии зависят от состава каталога — их пересобрали bake/обновили ожидаемые FNV и это отмечено ниже.
+После merge `integration/web-v2` (`9c7f771`) в эту ветку фикстуры студии пересобраны командой `save_studio bake` (и обновлён образец `reports/early_t1`): логи, снятые на каталоге 32 видов, не проигрывались на ядре с 96 видами. Ожидаемые `fnv_after_migrate` в манифесте и `whatif_skip_trap.json` обновлены. Тест игры `replay_all_actions_fnv_stable` / константа `REPLAY_FNV = 0x48cf_b803_ea94_7170` не менялись. `GDD.md` и `tools/economy_sim.py` не трогались.
+

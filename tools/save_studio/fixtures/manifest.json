@@ -18,7 +18,7 @@
       "origin": "сгенерировано студией на ядре этой ветки, учитель",
       "seed": 11,
       "tick": 12,
-      "fnv_after_migrate": "0x91a62994cee144d1",
+      "fnv_after_migrate": "0x3ece8662adc68263",
       "note": "первые месяцы, только T1, сид 11, тик 12, активов 1"
     },
     {
@@ -27,9 +27,9 @@
       "envelope_v": 1,
       "origin": "сгенерировано студией на ядре этой ветки, учитель",
       "seed": 2,
-      "tick": 258,
-      "fnv_after_migrate": "0xd288c6867803dabb",
-      "note": "сразу после выхода, сид 2, тик 258"
+      "tick": 262,
+      "fnv_after_migrate": "0x98705a2fbc88f025",
+      "note": "сразу после выхода, сид 2, тик 262"
     },
     {
       "id": "loan_upgrade",
@@ -37,9 +37,9 @@
       "envelope_v": 1,
       "origin": "сгенерировано студией на ядре этой ветки, учитель",
       "seed": 6,
-      "tick": 64,
-      "fnv_after_migrate": "0xaa4971d4173748db",
-      "note": "кредит и Ур.≥2, сид 6, тик 64"
+      "tick": 63,
+      "fnv_after_migrate": "0x1691966ffc72795d",
+      "note": "кредит и Ур.≥2, сид 6, тик 63"
     },
     {
       "id": "pending_modal",
@@ -48,7 +48,7 @@
       "origin": "сгенерировано студией на ядре этой ветки, учитель",
       "seed": 1,
       "tick": 24,
-      "fnv_after_migrate": "0xc385d80b29f1556e",
+      "fnv_after_migrate": "0x69126f9635784b58",
       "note": "модалка L1 ещё не закрыта, сид 1"
     },
     {
@@ -58,7 +58,7 @@
       "origin": "сгенерировано студией на ядре этой ветки, учитель",
       "seed": 9,
       "tick": 24,
-      "fnv_after_migrate": "0x975f813e13db14ee",
+      "fnv_after_migrate": "0x4874156cceefd788",
       "note": "четыре соперника, сид 9, 24 тика"
     },
     {
@@ -68,7 +68,7 @@
       "origin": "сгенерировано студией на ядре этой ветки, учитель",
       "seed": 4,
       "tick": 2,
-      "fnv_after_migrate": "0xcce864de38a5529b",
+      "fnv_after_migrate": "0xd31055d090df5425",
       "note": "куплена машина, сид 4, тик 2"
     },
     {
@@ -78,7 +78,7 @@
       "origin": "сгенерировано студией на ядре этой ветки, учитель",
       "seed": 8,
       "tick": 80,
-      "fnv_after_migrate": "0x8c2e0ba2a47c45f4",
+      "fnv_after_migrate": "0x6f7c05f95110557a",
       "note": "тик 80, действия: buy, sell, upgrade, refi, trap, event"
     }
   ]

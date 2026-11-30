@@ -17,7 +17,7 @@
       "t": 15,
       "action": {
         "Buy": {
-          "listing": 1,
+          "listing": 0,
           "loan_frac": 1.0
         }
       }
@@ -26,16 +26,7 @@
       "t": 18,
       "action": {
         "Buy": {
-          "listing": 0,
-          "loan_frac": 1.0
-        }
-      }
-    },
-    {
-      "t": 22,
-      "action": {
-        "Buy": {
-          "listing": 0,
+          "listing": 5,
           "loan_frac": 1.0
         }
       }
