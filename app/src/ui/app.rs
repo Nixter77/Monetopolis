@@ -42,6 +42,7 @@ pub struct App {
     pub d: GameData,
     pub s: Option<State>,
     pub screen: Screen,
+    prev_screen: Screen,
     pub settings: Settings,
     speed: usize,
     paused: bool,
@@ -214,7 +215,7 @@ impl App {
         let mut fx = Fx::default();
         fx.shake_enabled = settings.shake;
         let mut a = App {
-            d, s, screen: Screen::Title, settings, speed: 0, paused: false, fast_skip: false, acc: 0.0,
+            d, s, screen: Screen::Title, prev_screen: Screen::Title, settings, speed: 0, paused: false, fast_skip: false, acc: 0.0,
             audio, fx, fl: [Flash::new(0.0), Flash::new(0.0), Flash::new(0.0), Flash::new(0.0)],
             board_page: 0, market_tier: 1, market_sel: None, watched: None, snatch: None, market_traps: false, market_sort: 0,
             market_scroll: 0.0, market_key_cached: None, market_idxs: Vec::new(),
@@ -953,7 +954,6 @@ impl App {
         self.dispatch_pointer(g);
         if self.prev_screen != self.screen {
             self.prev_screen = self.screen;
-            self.screen_at = get_time();
             self.fx.begin_transition();
             if matches!(self.screen, Screen::Main | Screen::Market) {
                 self.queue_visible_tiers();
