@@ -1,15 +1,20 @@
-/* Оболочка PWA «Монетополиса». Имя кэша совпадает с index.html.
+/* Оболочка PWA «Монетополиса».
    HTML и скрипты оболочки — сеть, кэш только как офлайн-запас.
-   wasm и /assets — не отдавать устаревшее тело, если сеть ответила новым файлом:
-   условный запрос по ETag / Last-Modified, при 304 — кэш, офлайн — кэш.
-   ?nosw=1 в адресе документа или в Referer — этот обработчик не вызывает respondWith. */
-var CACHE = "monetopolis-shell-v1";
+   wasm и /assets пишет только этот воркер (страница cache.put не вызывает).
+   Условный запрос по ETag / Last-Modified: 304 — кэш, офлайн — кэш.
+   ?nosw=1 в адресе документа или в Referer — fetch не вызывает respondWith.
+   Имя monetopolis-shell-v2 — штамп. prepare_site (патч координатора) меняет его
+   в site/sw.js на monetopolis-shell-<sha>. activate удаляет кэши с другим именем. */
+var CACHE = "monetopolis-shell-v2";
+var ASSET_LIMIT = 24;
+var ASSET_INDEX = "./rdg-asset-lru";
 var SHELL = [
   "./",
   "./index.html",
   "./rdg_compat.js",
   "./mq_js_bundle.js",
   "./rdg_storage.js",
+  "./rdg_boot.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
@@ -85,6 +90,36 @@ async function networkFirst(request) {
   }
 }
 
+async function rememberAsset(cache, url) {
+  var list = [];
+  try {
+    var saved = await cache.match(ASSET_INDEX);
+    if (saved) list = JSON.parse(await saved.text());
+  } catch (e) { list = []; }
+  if (!Array.isArray(list)) list = [];
+  list = list.filter(function (item) { return item !== url; });
+  list.push(url);
+  while (list.length > ASSET_LIMIT) {
+    var drop = list.shift();
+    try { await cache.delete(drop); } catch (e) {}
+  }
+  try {
+    await cache.put(ASSET_INDEX, new Response(JSON.stringify(list), {
+      headers: { "Content-Type": "application/json" }
+    }));
+  } catch (e) {}
+}
+
+async function keepOneWasm(cache, url) {
+  var keys = await cache.keys();
+  var i;
+  for (i = 0; i < keys.length; i++) {
+    if (/\.wasm(\?|$)/i.test(keys[i].url) && keys[i].url !== url) {
+      try { await cache.delete(keys[i]); } catch (e) {}
+    }
+  }
+}
+
 async function revalidate(request) {
   var cache = await caches.open(CACHE);
   var cached = await cache.match(request);
@@ -99,7 +134,12 @@ async function revalidate(request) {
     var net = await fetch(request, { headers: headers, cache: "no-cache" });
     if (net.status === 304 && cached) return cached;
     if (net.ok && net.status === 200) {
-      try { await cache.put(request, net.clone()); } catch (e) {}
+      try {
+        await cache.put(request, net.clone());
+        var path = new URL(request.url).pathname;
+        if (path.indexOf("/assets/") !== -1) await rememberAsset(cache, request.url);
+        else if (/\.wasm$/i.test(path)) await keepOneWasm(cache, request.url);
+      } catch (e) {}
       return net;
     }
     if (cached) return cached;
