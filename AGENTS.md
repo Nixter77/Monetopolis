@@ -24,7 +24,8 @@ Dev save at a given month: `cargo run --release --example make_save -- <seed> <t
 - `app/web/rdg_compat.js` — must load *before* `mq_js_bundle.js`. Polyfills WebGL1 VAO/instancing so the market still renders under Brave Shields fingerprinting (1.93+). Do not rely on `getSupportedExtensions()` being complete.
 - `GDD.md` — design source of truth. `docs/DESIGN_V2.md` — approved character-UI plan.
 - `tools/economy_sim.py` — Resercher's reference sim; do not overwrite.
-- `TASK_FOR_OTHER_MODEL.md` — brief for another model (save/replay studio in `tools/save_studio/`, branch `feat/save-studio`). Do not start that work on `feat/more-purchases` and do not touch this catalog while doing it.
+- `TASK_FOR_OTHER_MODEL.md` — brief for another model (save/replay studio in `tools/save_studio/`, branch `feat/save-studio`). Do not start that work here and do not touch `tools/save_studio/`.
+- `TASK_GROK_BUILD_WEB.md` — large distributed brief (Grok Build / parallel agents) to speed up and polish the **web** game: graphics, load, input latency, PWA. Branches `perf/*`, `gfx/*`, `web/*`, `qa/*`, integration `integration/web-v2`. Preview only; do not merge to `main` or deploy Vercel production without nixter. Do not overlap save-studio.
 
 ## Conventions
 
@@ -40,7 +41,7 @@ Dev save at a given month: `cargo run --release --example make_save -- <seed> <t
 - Public repo: https://github.com/Nixter77/Monetopolis (created 2026-11-30 at nixter's request). On-disk source of truth: `/Users/nikolay/gemini_projekts/mometopolis`.
 - Commit green work and use a **normal push** only. No force-push, no history rewrite.
 - `main` is the only long-lived branch. For new work, open a feature branch and **ask nixter before merging into `main`**.
-- Vercel (Hobby): project should stay linked to https://github.com/Nixter77/Monetopolis. Production is the prebuilt static tree in `site/` (`vercel.json` at the repo root). After game changes run `bash tools/prepare_site.sh` and commit `site/`. Do not enable paid Vercel features.
+- Vercel (Hobby): production is the prebuilt static tree in `site/` (`vercel.json` at the repo root), currently CLI-only (git integration is **not** linked — do not enable or change it). After game changes run `bash tools/prepare_site.sh` and commit `site/`. Do not enable paid Vercel features.
 
 ## Do / don't
 
