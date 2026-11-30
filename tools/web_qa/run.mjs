@@ -50,7 +50,7 @@ function nearNum(a, b) {
 }
 
 function capFor(native, quality) {
-  const cap = quality === 1 || quality === 1.5 || quality === 2 ? quality : 1;
+  const cap = quality === 1 || quality === 1.5 || quality === 2 ? quality : Math.min(2, native || 2);
   return native > cap ? cap : native;
 }
 
@@ -189,12 +189,12 @@ function gameScenarios() {
     }),
     base({
       id: "local-webkit-1280-dpr2",
-      title: "WebKit, локальный site/, 1280×720, DPR 2, флаг качества нет (потолок 1)",
+      title: "WebKit, локальный site/, 1280×720, DPR 2, адаптивный потолок (бюджет ~5 Мп → 2×)",
       browser: "webkit",
       target: "local",
       viewport: desk,
       dpr: 2,
-      expect: { w: 1280, h: 720, vao: false, inst: false },
+      expect: { w: 2560, h: 1440, vao: false, inst: false },
     }),
     base({
       id: "local-chromium-1280-dpr2",
@@ -237,23 +237,23 @@ function gameScenarios() {
     }),
     base({
       id: "local-webkit-narrow-dpr2",
-      title: "WebKit, узкий viewport 390×844, DPR 2, потолок 1 (нет устройства)",
+      title: "WebKit, узкий viewport 390×844, DPR 2, адаптивный потолок (в бюджете → 2×)",
       browser: "webkit",
       target: "local",
       viewport: narrow,
       dpr: 2,
       touch: true,
-      expect: { w: 390, h: 844, vao: false, inst: false },
+      expect: { w: 780, h: 1688, vao: false, inst: false },
     }),
     base({
       id: "local-webkit-routed-dpr2",
-      title: "WebKit, site/ + подмена app/web/rdg_compat.js, DPR 2, флаг нет",
+      title: "WebKit, site/ + подмена app/web/rdg_compat.js, DPR 2, флаг нет (адаптивный 2×)",
       browser: "webkit",
       target: "local",
       viewport: desk,
       dpr: 2,
       routeCompat: true,
-      expect: { w: 1280, h: 720, vao: false, inst: false },
+      expect: { w: 2560, h: 1440, vao: false, inst: false },
     }),
     base({
       id: "local-webkit-routed-q15",
