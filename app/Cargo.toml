@@ -35,6 +35,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [profile.release]
+# "z" остаётся: rustc opt-level=3 + wasm-opt -Oz дал 1_536_997 байт против 1_066_803 у "z" (30.11.2026).
 opt-level = "z"
 lto = true
 codegen-units = 1

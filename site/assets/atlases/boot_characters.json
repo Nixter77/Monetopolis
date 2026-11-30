@@ -1,0 +1,475 @@
+{
+  "frames": {
+    "characters/char_hero_back.png": {
+      "frame": {
+        "x": 1186,
+        "y": 261,
+        "w": 113,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 113,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 113,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "characters/char_hero_bankrupt.png": {
+      "frame": {
+        "x": 1098,
+        "y": 1,
+        "w": 197,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 197,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 197,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "characters/char_hero_happy.png": {
+      "frame": {
+        "x": 892,
+        "y": 1,
+        "w": 202,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 202,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 202,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "characters/char_hero_rich.png": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 244,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 244,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 244,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "characters/char_hero_worried.png": {
+      "frame": {
+        "x": 1858,
+        "y": 1,
+        "w": 171,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 171,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 171,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "characters/char_npc_monty.png": {
+      "frame": {
+        "x": 249,
+        "y": 1,
+        "w": 218,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 218,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 218,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "characters/char_npc_realtor.png": {
+      "frame": {
+        "x": 336,
+        "y": 261,
+        "w": 152,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "characters/char_rival_business.png": {
+      "frame": {
+        "x": 492,
+        "y": 261,
+        "w": 147,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 147,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 147,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "characters/char_rival_coder.png": {
+      "frame": {
+        "x": 1490,
+        "y": 1,
+        "w": 184,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 184,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 184,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "characters/char_rival_farmer.png": {
+      "frame": {
+        "x": 682,
+        "y": 1,
+        "w": 206,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 206,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 206,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "characters/char_rival_teacher.png": {
+      "frame": {
+        "x": 1299,
+        "y": 1,
+        "w": 187,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 187,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 187,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "characters/char_rival_tycoon.png": {
+      "frame": {
+        "x": 1678,
+        "y": 1,
+        "w": 176,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "placeholders/char_archetype_business.png": {
+      "frame": {
+        "x": 937,
+        "y": 261,
+        "w": 125,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 125,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "placeholders/char_archetype_coder.png": {
+      "frame": {
+        "x": 169,
+        "y": 261,
+        "w": 163,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 163,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 163,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "placeholders/char_archetype_farmer.png": {
+      "frame": {
+        "x": 471,
+        "y": 1,
+        "w": 207,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 207,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 207,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "placeholders/char_archetype_teacher.png": {
+      "frame": {
+        "x": 643,
+        "y": 261,
+        "w": 146,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 146,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 146,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "placeholders/char_archetype_tycoon.png": {
+      "frame": {
+        "x": 1,
+        "y": 261,
+        "w": 164,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 164,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 164,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "placeholders/char_hero_back.png": {
+      "frame": {
+        "x": 1066,
+        "y": 261,
+        "w": 116,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 116,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "placeholders/char_hero_front.png": {
+      "frame": {
+        "x": 793,
+        "y": 261,
+        "w": 140,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 140,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 140,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    }
+  },
+  "meta": {
+    "app": "monetopolis-asset-pipeline",
+    "version": "1.0",
+    "image": "boot_characters.png",
+    "image_webp": "boot_characters.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2030,
+      "h": 518
+    },
+    "scale": "1",
+    "filter": "linear",
+    "padding": 2,
+    "extrude": 1
+  }
+}

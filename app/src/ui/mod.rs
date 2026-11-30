@@ -2,6 +2,7 @@
 //! под окно с сохранением 16:9 (letterbox). GDD §4: база 640×360 ×2 = 1280×720.
 pub mod app;
 pub mod audio;
+pub mod batch;
 pub mod fx;
 pub mod sprites;
 pub mod storage;
@@ -62,7 +63,7 @@ pub struct View { pub s: f32, pub ox: f32, pub oy: f32 }
 impl View {
     pub fn current() -> View {
         let (sw, sh) = (screen_width(), screen_height());
-        let s = (sw / W).min(sh / H);
+        let s = (sw / W).min(sh / H).max(0.0001);
         View { s, ox: (sw - W * s) * 0.5, oy: (sh - H * s) * 0.5 }
     }
     pub fn mouse(&self) -> Vec2 { let (x, y) = mouse_position(); vec2((x - self.ox) / self.s, (y - self.oy) / self.s) }

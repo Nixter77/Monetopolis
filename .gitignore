@@ -23,3 +23,6 @@ __pycache__/
 # Vercel local link (contains project ids; do not commit)
 .vercel/
 .vercel
+
+# Node (tools/web_qa Playwright). Зависимости не коммитить.
+node_modules/

@@ -1,0 +1,203 @@
+{
+  "atlases": [
+    {
+      "name": "buildings_t1",
+      "filter": "nearest",
+      "tier": 1,
+      "size": [
+        1818,
+        518
+      ],
+      "png": 145755,
+      "webp": 143560,
+      "frames": 24,
+      "sprites": 12
+    },
+    {
+      "name": "buildings_t2",
+      "filter": "nearest",
+      "tier": 2,
+      "size": [
+        1818,
+        518
+      ],
+      "png": 191982,
+      "webp": 161684,
+      "frames": 25,
+      "sprites": 13
+    },
+    {
+      "name": "buildings_t3",
+      "filter": "nearest",
+      "tier": 3,
+      "size": [
+        1818,
+        518
+      ],
+      "png": 203297,
+      "webp": 176370,
+      "frames": 25,
+      "sprites": 13
+    },
+    {
+      "name": "buildings_t4",
+      "filter": "nearest",
+      "tier": 4,
+      "size": [
+        1818,
+        518
+      ],
+      "png": 232636,
+      "webp": 191000,
+      "frames": 25,
+      "sprites": 13
+    },
+    {
+      "name": "buildings_t5",
+      "filter": "nearest",
+      "tier": 5,
+      "size": [
+        1818,
+        518
+      ],
+      "png": 205343,
+      "webp": 190872,
+      "frames": 25,
+      "sprites": 13
+    },
+    {
+      "name": "buildings_t6",
+      "filter": "nearest",
+      "tier": 6,
+      "size": [
+        1818,
+        518
+      ],
+      "png": 195212,
+      "webp": 179328,
+      "frames": 25,
+      "sprites": 13
+    },
+    {
+      "name": "buildings_t7",
+      "filter": "nearest",
+      "tier": 7,
+      "size": [
+        1818,
+        518
+      ],
+      "png": 216095,
+      "webp": 189958,
+      "frames": 25,
+      "sprites": 13
+    },
+    {
+      "name": "buildings_t8",
+      "filter": "nearest",
+      "tier": 8,
+      "size": [
+        1818,
+        518
+      ],
+      "png": 211393,
+      "webp": 205638,
+      "frames": 25,
+      "sprites": 13
+    },
+    {
+      "name": "boot_ui",
+      "filter": "linear",
+      "tier": null,
+      "size": [
+        1638,
+        258
+      ],
+      "png": 82689,
+      "webp": 82396,
+      "frames": 13,
+      "sprites": 13
+    },
+    {
+      "name": "boot_characters",
+      "filter": "linear",
+      "tier": null,
+      "size": [
+        2030,
+        518
+      ],
+      "png": 279973,
+      "webp": 274504,
+      "frames": 19,
+      "sprites": 19
+    },
+    {
+      "name": "bg_board_city",
+      "filter": "linear",
+      "tier": null,
+      "size": [
+        1282,
+        722
+      ],
+      "png": 354003,
+      "webp": 182442,
+      "frames": 1,
+      "sprites": 1
+    },
+    {
+      "name": "bg_board_meadow",
+      "filter": "linear",
+      "tier": null,
+      "size": [
+        1282,
+        722
+      ],
+      "png": 342231,
+      "webp": 153624,
+      "frames": 1,
+      "sprites": 1
+    },
+    {
+      "name": "bg_board_street",
+      "filter": "linear",
+      "tier": null,
+      "size": [
+        1282,
+        722
+      ],
+      "png": 484518,
+      "webp": 208346,
+      "frames": 1,
+      "sprites": 1
+    },
+    {
+      "name": "bg_market",
+      "filter": "linear",
+      "tier": null,
+      "size": [
+        1282,
+        722
+      ],
+      "png": 241549,
+      "webp": 75678,
+      "frames": 1,
+      "sprites": 1
+    },
+    {
+      "name": "bg_title",
+      "filter": "linear",
+      "tier": null,
+      "size": [
+        1282,
+        722
+      ],
+      "png": 287724,
+      "webp": 145646,
+      "frames": 1,
+      "sprites": 1
+    }
+  ],
+  "padding": 2,
+  "extrude": 1,
+  "max": 2048,
+  "webp_quality": 82
+}

@@ -5,6 +5,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT/app"
 ./build.sh
+cp web/manifest.webmanifest web/sw.js dist/
+mkdir -p dist/icons
+cp -a web/icons/. dist/icons/
 rm -rf "$ROOT/site"
 mkdir -p "$ROOT/site"
 # POSIX: копируем содержимое dist/ в site/

@@ -1,4 +1,7 @@
 # quad-snd (звук macroquad) объявляет JS-импорты без #[link(wasm_import_module)];
 # новые rustc по умолчанию запрещают неопределённые символы в wasm → разрешаем явно.
+# Не добавлять -C target-feature. bulk-memory и nontrapping-fptoint уже в объектнике
+# (memory.copy / i32.trunc_sat). simd и reference-types сюда не включать: ломают старый Safari
+# и не нужны, чтобы wasm-opt прочитал модуль (см. build.sh).
 [target.wasm32-unknown-unknown]
 rustflags = ["-C", "link-arg=--allow-undefined"]

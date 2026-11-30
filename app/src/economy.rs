@@ -211,6 +211,8 @@ impl State {
     pub fn ticks_to_refresh(&self, d: &GameData) -> u32 { let r = d.bal.rules.market_refresh_ticks.max(1); r - self.t % r }
 
     /// Объявления — детерминированная функция (seed, эпоха, тир, слот), GDD §9.4.
+    /// Самый дешёвый вид тира всегда в витрине (стабильный ранний темп); остальные слоты —
+    /// перестановка Фишера–Йетса на `h64` (без `rand`), чтобы за несколько эпох появлялись все виды.
     pub fn refresh_market(&mut self, d: &GameData) {
         let r = &d.bal.rules;
         let epoch = self.market_epoch(d);
@@ -218,10 +220,23 @@ impl State {
         for tier in 1..=self.max_tier {
             let kinds: Vec<usize> = d.assets.iter().enumerate().filter(|(_, a)| a.tier == tier).map(|(i, _)| i).collect();
             if kinds.is_empty() { continue; }
+            let cheapest = kinds[0];
+            let mut rest = kinds[1..].to_vec();
+            // Фишер–Йетс, соль (seed, epoch, tier, i)
+            for i in (1..rest.len()).rev() {
+                let j = (rng::h64(self.seed, epoch, 8_000 + u64::from(tier), i as u64) % (i as u64 + 1)) as usize;
+                rest.swap(i, j);
+            }
+            let mut order = Vec::with_capacity(r.listings_per_tier);
+            order.push(cheapest);
+            order.extend(rest.into_iter().take(r.listings_per_tier.saturating_sub(1)));
             for slot in 0..r.listings_per_tier {
                 let id = 200 + tier as u64 * 100 + slot as u64;
-                // первые 4 слота — все виды по разу, остальные случайно
-                let k = if slot < kinds.len() { kinds[slot] } else { kinds[(rng::h64(self.seed, epoch, id, 0) % kinds.len() as u64) as usize] };
+                let k = if slot < order.len() {
+                    order[slot]
+                } else {
+                    kinds[(rng::h64(self.seed, epoch, id, 0) % kinds.len() as u64) as usize]
+                };
                 let def = &d.assets[k];
                 let ask = def.price * uniform(self.seed, epoch, id, rng::K_LISTING_PRICE, r.listing_price_min, r.listing_price_max);
                 let q = uniform(self.seed, epoch, id, rng::K_LISTING_QUALITY, r.quality_min, r.quality_max);

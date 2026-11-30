@@ -1,0 +1,893 @@
+{
+  "schemaVersion": 1,
+  "id": "main-4ae5d85",
+  "git": "4ae5d858fc45ab566b84842761aed07b91e68dd6",
+  "runs": [
+    {
+      "schemaVersion": 1,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T17:35:18.943Z",
+      "profile": {
+        "browser": "chromium",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 1,
+        "network": "online",
+        "shieldsSim": "off",
+        "networkApplied": true
+      },
+      "playableMs": 8028.3,
+      "canvasMs": 3097.1,
+      "transfer": {
+        "criticalCompressed": 11988622,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (навигация, js, wasm, ассеты: титул ждёт весь каталог). transferSize включает заголовки ответа.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 1784,
+            "encodedBodySize": 1484,
+            "decodedBodySize": 3149,
+            "compressed": 1784,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 3,
+            "transferSize": 17537,
+            "encodedBodySize": 16637,
+            "decodedBodySize": 56190,
+            "compressed": 17537,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 441833,
+            "encodedBodySize": 441533,
+            "decodedBodySize": 1212606,
+            "compressed": 441833,
+            "transferSizeZero": 0
+          },
+          "asset": {
+            "count": 144,
+            "transferSize": 11527468,
+            "encodedBodySize": 11484268,
+            "decodedBodySize": 11504298,
+            "compressed": 11527468,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "wasm": {
+        "raw": 1212606,
+        "gzip": 441533,
+        "brotli": null,
+        "encodedBodySize": 441533,
+        "decodedBodySize": 1212606,
+        "transferSize": 441833,
+        "contentEncoding": "gzip"
+      },
+      "titleFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 16.7,
+        "p95": 17.7,
+        "max": 19,
+        "fps": 59.88,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 227,
+        "avg": 22,
+        "p50": 18,
+        "p95": 46.4,
+        "max": 58.7,
+        "fps": 55.56,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "inputToVisual": {
+        "n": 15,
+        "p50": 33.9,
+        "p95": 42.4,
+        "max": 46.2,
+        "method": "readPixels-raf"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1212606, gzip 441533 байт; PNG без gzip (не уменьшаются)",
+        "chromium: headless + ANGLE Metal (не SwiftShader)",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "webgl: ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "input-to-visual: readPixels области шапки в конце rAF (после кадра игры), порог смены 22% пикселей",
+        "wasm content-encoding: gzip"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T17:36:26.999Z",
+      "profile": {
+        "browser": "webkit",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 1,
+        "network": "online",
+        "shieldsSim": "off",
+        "networkApplied": true
+      },
+      "playableMs": 8541,
+      "canvasMs": 2977,
+      "transfer": {
+        "criticalCompressed": 11988622,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (навигация, js, wasm, ассеты: титул ждёт весь каталог). transferSize включает заголовки ответа.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 1784,
+            "encodedBodySize": 1484,
+            "decodedBodySize": 3149,
+            "compressed": 1784,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 3,
+            "transferSize": 17537,
+            "encodedBodySize": 16637,
+            "decodedBodySize": 56190,
+            "compressed": 17537,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 441833,
+            "encodedBodySize": 441533,
+            "decodedBodySize": 1212606,
+            "compressed": 441833,
+            "transferSizeZero": 0
+          },
+          "asset": {
+            "count": 144,
+            "transferSize": 11527468,
+            "encodedBodySize": 11484268,
+            "decodedBodySize": 11504298,
+            "compressed": 11527468,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "wasm": {
+        "raw": 1212606,
+        "gzip": 441533,
+        "brotli": null,
+        "encodedBodySize": 441533,
+        "decodedBodySize": 1212606,
+        "transferSize": 441833,
+        "contentEncoding": "gzip"
+      },
+      "titleFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 21.1,
+        "max": 26,
+        "fps": 58.82,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 218,
+        "avg": 22.8,
+        "p50": 23,
+        "p95": 36,
+        "max": 41,
+        "fps": 43.48,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "inputToVisual": {
+        "n": 15,
+        "p50": 36,
+        "p95": 49.7,
+        "max": 56,
+        "method": "readPixels-raf"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1212606, gzip 441533 байт; PNG без gzip (не уменьшаются)",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "webgl: Apple GPU",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "input-to-visual: readPixels области шапки в конце rAF (после кадра игры), порог смены 22% пикселей",
+        "wasm content-encoding: gzip"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "url": "https://monetopolis.vercel.app/?nosw=1",
+      "capturedAt": "2026-11-30T17:37:37.551Z",
+      "profile": {
+        "browser": "chromium",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 1,
+        "network": "online",
+        "shieldsSim": "off",
+        "networkApplied": true
+      },
+      "playableMs": 33138.1,
+      "canvasMs": 1567.7,
+      "transfer": {
+        "criticalCompressed": 12009035,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (навигация, js, wasm, ассеты: титул ждёт весь каталог). transferSize включает заголовки ответа.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 1867,
+            "encodedBodySize": 1567,
+            "decodedBodySize": 3149,
+            "compressed": 1867,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 3,
+            "transferSize": 18405,
+            "encodedBodySize": 17505,
+            "decodedBodySize": 56190,
+            "compressed": 18405,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 441265,
+            "encodedBodySize": 440965,
+            "decodedBodySize": 1212606,
+            "compressed": 441265,
+            "transferSizeZero": 0
+          },
+          "asset": {
+            "count": 144,
+            "transferSize": 11547498,
+            "encodedBodySize": 11504298,
+            "decodedBodySize": 11504298,
+            "compressed": 11547498,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "wasm": {
+        "raw": 1212606,
+        "gzip": null,
+        "brotli": 440965,
+        "encodedBodySize": 440965,
+        "decodedBodySize": 1212606,
+        "transferSize": 441265,
+        "contentEncoding": "br"
+      },
+      "titleFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 16.7,
+        "p95": 17.8,
+        "max": 19,
+        "fps": 59.88,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 226,
+        "avg": 22,
+        "p50": 18.4,
+        "p95": 45.7,
+        "max": 51.7,
+        "fps": 54.35,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "inputToVisual": {
+        "n": 15,
+        "p50": 37.4,
+        "p95": 44.9,
+        "max": 45.9,
+        "method": "readPixels-raf"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": []
+      },
+      "notes": [
+        "chromium: headless + ANGLE Metal (не SwiftShader)",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "webgl: ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "input-to-visual: readPixels области шапки в конце rAF (после кадра игры), порог смены 22% пикселей",
+        "wasm content-encoding: br"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "url": "https://monetopolis.vercel.app/?nosw=1",
+      "capturedAt": "2026-11-30T17:38:45.004Z",
+      "profile": {
+        "browser": "webkit",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 1,
+        "network": "online",
+        "shieldsSim": "off",
+        "networkApplied": true
+      },
+      "playableMs": 19306,
+      "canvasMs": 718,
+      "transfer": {
+        "criticalCompressed": 12019493,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (навигация, js, wasm, ассеты: титул ждёт весь каталог). transferSize включает заголовки ответа.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 1885,
+            "encodedBodySize": 1585,
+            "decodedBodySize": 3149,
+            "compressed": 1885,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 3,
+            "transferSize": 18459,
+            "encodedBodySize": 17559,
+            "decodedBodySize": 56190,
+            "compressed": 18459,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 441679,
+            "encodedBodySize": 441379,
+            "decodedBodySize": 1212606,
+            "compressed": 441679,
+            "transferSizeZero": 0
+          },
+          "asset": {
+            "count": 144,
+            "transferSize": 11557470,
+            "encodedBodySize": 11514270,
+            "decodedBodySize": 11504298,
+            "compressed": 11557470,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "wasm": {
+        "raw": 1212606,
+        "gzip": null,
+        "brotli": 441379,
+        "encodedBodySize": 441379,
+        "decodedBodySize": 1212606,
+        "transferSize": 441679,
+        "contentEncoding": "br"
+      },
+      "titleFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 21,
+        "max": 26,
+        "fps": 58.82,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 200,
+        "avg": 24.8,
+        "p50": 27,
+        "p95": 35,
+        "max": 39,
+        "fps": 37.04,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "inputToVisual": {
+        "n": 15,
+        "p50": 35,
+        "p95": 48.6,
+        "max": 57,
+        "method": "readPixels-raf"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": []
+      },
+      "notes": [
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "webgl: Apple GPU",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "input-to-visual: readPixels области шапки в конце rAF (после кадра игры), порог смены 22% пикселей",
+        "wasm content-encoding: br"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T17:40:10.807Z",
+      "profile": {
+        "browser": "chromium",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 2,
+        "network": "online",
+        "shieldsSim": "off",
+        "networkApplied": true
+      },
+      "playableMs": 7838.7,
+      "canvasMs": 1828.9,
+      "transfer": {
+        "criticalCompressed": 11988622,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (навигация, js, wasm, ассеты: титул ждёт весь каталог). transferSize включает заголовки ответа.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 1784,
+            "encodedBodySize": 1484,
+            "decodedBodySize": 3149,
+            "compressed": 1784,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 3,
+            "transferSize": 17537,
+            "encodedBodySize": 16637,
+            "decodedBodySize": 56190,
+            "compressed": 17537,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 441833,
+            "encodedBodySize": 441533,
+            "decodedBodySize": 1212606,
+            "compressed": 441833,
+            "transferSizeZero": 0
+          },
+          "asset": {
+            "count": 144,
+            "transferSize": 11527468,
+            "encodedBodySize": 11484268,
+            "decodedBodySize": 11504298,
+            "compressed": 11527468,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "wasm": {
+        "raw": 1212606,
+        "gzip": 441533,
+        "brotli": null,
+        "encodedBodySize": 441533,
+        "decodedBodySize": 1212606,
+        "transferSize": 441833,
+        "contentEncoding": "gzip"
+      },
+      "titleFrame": {
+        "n": 150,
+        "avg": 33,
+        "p50": 34.2,
+        "p95": 43.4,
+        "max": 46.2,
+        "fps": 29.24,
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 67,
+        "avg": 72.7,
+        "p50": 75.3,
+        "p95": 83.7,
+        "max": 87.3,
+        "fps": 13.28,
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "inputToVisual": {
+        "n": 15,
+        "p50": 87.2,
+        "p95": 108.9,
+        "max": 111.2,
+        "method": "readPixels-raf"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1212606, gzip 441533 байт; PNG без gzip (не уменьшаются)",
+        "chromium: headless + ANGLE Metal (не SwiftShader)",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "webgl: ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "input-to-visual: readPixels области шапки в конце rAF (после кадра игры), порог смены 22% пикселей",
+        "wasm content-encoding: gzip"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T17:41:04.217Z",
+      "profile": {
+        "browser": "chromium",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 1,
+        "network": "30mbps",
+        "shieldsSim": "off",
+        "networkApplied": true
+      },
+      "playableMs": 14881.6,
+      "canvasMs": 1431,
+      "transfer": {
+        "criticalCompressed": 11988622,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (навигация, js, wasm, ассеты: титул ждёт весь каталог). transferSize включает заголовки ответа.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 1784,
+            "encodedBodySize": 1484,
+            "decodedBodySize": 3149,
+            "compressed": 1784,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 3,
+            "transferSize": 17537,
+            "encodedBodySize": 16637,
+            "decodedBodySize": 56190,
+            "compressed": 17537,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 441833,
+            "encodedBodySize": 441533,
+            "decodedBodySize": 1212606,
+            "compressed": 441833,
+            "transferSizeZero": 0
+          },
+          "asset": {
+            "count": 144,
+            "transferSize": 11527468,
+            "encodedBodySize": 11484268,
+            "decodedBodySize": 11504298,
+            "compressed": 11527468,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "wasm": {
+        "raw": 1212606,
+        "gzip": 441533,
+        "brotli": null,
+        "encodedBodySize": 441533,
+        "decodedBodySize": 1212606,
+        "transferSize": 441833,
+        "contentEncoding": "gzip"
+      },
+      "titleFrame": {
+        "n": 300,
+        "avg": 16.7,
+        "p50": 16.8,
+        "p95": 18.4,
+        "max": 19.6,
+        "fps": 59.7,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 177,
+        "avg": 28.2,
+        "p50": 31.1,
+        "p95": 38,
+        "max": 40.6,
+        "fps": 32.15,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "inputToVisual": {
+        "n": 15,
+        "p50": 35,
+        "p95": 51.5,
+        "max": 52.8,
+        "method": "readPixels-raf"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1212606, gzip 441533 байт; PNG без gzip (не уменьшаются)",
+        "chromium: headless + ANGLE Metal (не SwiftShader)",
+        "network: Chromium CDP Network.emulateNetworkConditions, downloadThroughput=30e6/8 байт/с (30 Мбит/с), upload такой же, latency 40 мс",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "webgl: ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "input-to-visual: readPixels области шапки в конце rAF (после кадра игры), порог смены 22% пикселей",
+        "wasm content-encoding: gzip"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T17:41:53.493Z",
+      "profile": {
+        "browser": "chromium",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 1,
+        "network": "online",
+        "shieldsSim": "missing-extensions",
+        "networkApplied": true
+      },
+      "playableMs": 4530.9,
+      "canvasMs": 1005.3,
+      "transfer": {
+        "criticalCompressed": 11988622,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (навигация, js, wasm, ассеты: титул ждёт весь каталог). transferSize включает заголовки ответа.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 1784,
+            "encodedBodySize": 1484,
+            "decodedBodySize": 3149,
+            "compressed": 1784,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 3,
+            "transferSize": 17537,
+            "encodedBodySize": 16637,
+            "decodedBodySize": 56190,
+            "compressed": 17537,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 441833,
+            "encodedBodySize": 441533,
+            "decodedBodySize": 1212606,
+            "compressed": 441833,
+            "transferSizeZero": 0
+          },
+          "asset": {
+            "count": 144,
+            "transferSize": 11527468,
+            "encodedBodySize": 11484268,
+            "decodedBodySize": 11504298,
+            "compressed": 11527468,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "wasm": {
+        "raw": 1212606,
+        "gzip": 441533,
+        "brotli": null,
+        "encodedBodySize": 441533,
+        "decodedBodySize": 1212606,
+        "transferSize": 441833,
+        "contentEncoding": "gzip"
+      },
+      "titleFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 16.7,
+        "p95": 18.3,
+        "max": 19.8,
+        "fps": 59.88,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": true,
+        "__rdgInstPoly": true
+      },
+      "marketFrame": {
+        "n": 197,
+        "avg": 25.3,
+        "p50": 25.4,
+        "p95": 34.1,
+        "max": 44.8,
+        "fps": 39.37,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": true,
+        "__rdgInstPoly": true
+      },
+      "inputToVisual": {
+        "n": 15,
+        "p50": 31.7,
+        "p95": 41.1,
+        "max": 43.1,
+        "method": "readPixels-raf"
+      },
+      "drawCalls": {
+        "titlePerFrame": 20,
+        "marketPerFrame": 208
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1212606, gzip 441533 байт; PNG без gzip (не уменьшаются)",
+        "chromium: headless + ANGLE Metal (не SwiftShader)",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "webgl: ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "input-to-visual: readPixels области шапки в конце rAF (после кадра игры), порог смены 22% пикселей",
+        "wasm content-encoding: gzip"
+      ]
+    }
+  ]
+}
