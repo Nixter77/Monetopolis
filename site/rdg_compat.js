@@ -16,6 +16,46 @@
   if (window.__rdgCompat) return;
   window.__rdgCompat = true;
 
+  // Safari / WebKit on Retina: miniquad high_dpi uses devicePixelRatio, so a
+  // 1280×720 CSS canvas becomes 2560×1440 (or ~3024×1964 on a 14" MBA). That
+  // 4× fill, plus 96 unique building textures, is what made the game laggy in
+  // Safari after the catalog art landed. Cap only Apple WebKit; Chrome/Brave
+  // keep native DPR. Also clamp the backing store to 1920×1080 so a maximized
+  // Safari window cannot explode the framebuffer.
+  function isAppleWebKit() {
+    var ua = navigator.userAgent || "";
+    var vendor = navigator.vendor || "";
+    if (/CriOS|FxiOS|EdgiOS|OPiOS|Chrome|Chromium|Android/.test(ua) && !/Apple/.test(vendor)) return false;
+    if (/Apple/.test(vendor)) return true;
+    if (/Safari/.test(ua) && !/Chrome|Chromium|Android|Edg/.test(ua)) return true;
+    return false;
+  }
+  window.__rdgDprCap = null;
+  if (isAppleWebKit()) {
+    var proto = Object.getPrototypeOf(window);
+    var desc = Object.getOwnPropertyDescriptor(proto, "devicePixelRatio")
+            || Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
+    var rawGet = desc && desc.get ? desc.get : function () { return 1; };
+    var MAX_DPR = 1;
+    // Геттер должен быть дешёвым: dpi_scale() читает devicePixelRatio,
+    // а обращение к clientWidth внутри геттера даёт reflow. Потолок площади
+    // задаём отдельно, без DOM в горячем пути.
+    try {
+      Object.defineProperty(window, "devicePixelRatio", {
+        configurable: true,
+        enumerable: true,
+        get: function () {
+          var n = 1;
+          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }
+          var s = n > MAX_DPR ? MAX_DPR : n;
+          window.__rdgDprCap = s;
+          return s;
+        }
+      });
+    } catch (e) {}
+  }
+
+
   var GL_VENDOR = 0x1F00;
   var GL_RENDERER = 0x1F01;
   var GL_VERSION = 0x1F02;
@@ -196,26 +236,27 @@
     if (!gl.__rdgOrigGetExt) gl.__rdgOrigGetExt = gl.getExtension.bind(gl);
 
     var origGetParam = gl.__rdgOrigGetParam;
+    // Не оборачиваем каждый getParameter в try/catch: в Safari это горячий путь.
+    // Страховка только для VERSION/VENDOR/RENDERER/SHADING_LANGUAGE_VERSION,
+    // которые Shields может обнулить. Остальные pname идут в нативную функцию.
     gl.getParameter = function (pname) {
-      try {
-        var v = origGetParam(pname);
-        if (v == null) {
-          if (pname === GL_VERSION) return "WebGL 1.0";
-          if (pname === GL_VENDOR || pname === GL_RENDERER) return "WebGL";
-          if (pname === GL_SHADING_LANGUAGE_VERSION) return "WebGL GLSL ES 1.0";
-          return 0;
-        }
-        if (pname === GL_VERSION) {
-          var s = String(v);
-          if (!s || /^brave$/i.test(s.trim())) return "WebGL 1.0";
-        }
-        return v;
-      } catch (e) {
+      if (pname !== GL_VERSION && pname !== GL_VENDOR && pname !== GL_RENDERER
+          && pname !== GL_SHADING_LANGUAGE_VERSION) {
+        return origGetParam(pname);
+      }
+      var v;
+      try { v = origGetParam(pname); } catch (e) { v = null; }
+      if (v == null) {
         if (pname === GL_VERSION) return "WebGL 1.0";
         if (pname === GL_VENDOR || pname === GL_RENDERER) return "WebGL";
         if (pname === GL_SHADING_LANGUAGE_VERSION) return "WebGL GLSL ES 1.0";
         return 0;
       }
+      if (pname === GL_VERSION) {
+        var s = String(v);
+        if (!s || /^brave$/i.test(s.trim())) return "WebGL 1.0";
+      }
+      return v;
     };
 
     if (!gl.__rdgVaoPoly) gl.__rdgVaoPoly = null;
@@ -224,14 +265,41 @@
     function inst() { return gl.__rdgInstPoly || (gl.__rdgInstPoly = installInstancedPolyfill(gl)); }
 
     var origGetExt = gl.__rdgOrigGetExt;
+    // Полифилы ставим ТОЛЬКО если нативного расширения нет. Иначе Safari/Chrome
+    // ходили бы в JS-эмуляцию instancing (draw на каждый instance) — это очень дорого.
+    // WebGL2: VAO и instancing — core, getExtension может вернуть null; тогда
+    // отдаём обёртку над нативными методами контекста, не полифил.
+    function nativeVao(ext) {
+      if (extensionLooksReal(ext, "createVertexArrayOES")) return ext;
+      if (typeof gl.createVertexArray === "function") {
+        return {
+          createVertexArrayOES: function () { return gl.createVertexArray(); },
+          deleteVertexArrayOES: function (v) { gl.deleteVertexArray(v); },
+          bindVertexArrayOES: function (v) { gl.bindVertexArray(v); },
+          isVertexArrayOES: function (v) { return gl.isVertexArray(v); }
+        };
+      }
+      return null;
+    }
+    function nativeInst(ext) {
+      if (extensionLooksReal(ext, "drawElementsInstancedANGLE")) return ext;
+      if (typeof gl.drawElementsInstanced === "function") {
+        return {
+          vertexAttribDivisorANGLE: function (i, d) { gl.vertexAttribDivisor(i, d); },
+          drawArraysInstancedANGLE: function (mode, first, count, prim) { gl.drawArraysInstanced(mode, first, count, prim); },
+          drawElementsInstancedANGLE: function (mode, count, type, offset, prim) { gl.drawElementsInstanced(mode, count, type, offset, prim); }
+        };
+      }
+      return null;
+    }
     gl.getExtension = function (name) {
       var ext = null;
       try { ext = origGetExt(name); } catch (e) { ext = null; }
       if (name === "OES_vertex_array_object") {
-        return extensionLooksReal(ext, "createVertexArrayOES") ? ext : vao();
+        return nativeVao(ext) || vao();
       }
       if (name === "ANGLE_instanced_arrays") {
-        return extensionLooksReal(ext, "drawElementsInstancedANGLE") ? ext : inst();
+        return nativeInst(ext) || inst();
       }
       if (name === "WEBGL_depth_texture") {
         // 2D-игре глубинная текстура не обязательна: не даём miniquad показать alert,
