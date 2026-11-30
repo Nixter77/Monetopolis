@@ -1,0 +1,10 @@
+# Not needed to serve the prebuilt game. Prevents uploading local Rust build caches.
+app/target/
+app/dist/
+target/
+dist/
+.git/
+tools/fnv_probe/target/
+**/*.save.json
+**/*.settings.json
+.DS_Store
