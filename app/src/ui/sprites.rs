@@ -283,6 +283,29 @@ fn filter_of(_name: &str) -> FilterMode {
     FilterMode::Linear
 }
 
+/// Ширина и высота LE u32, затем RGBA8. Так браузер отдаёт декодированный AVIF.
+/// PNG сюда не попадает: длина пикселей не совпадёт с заголовком.
+fn image_from_rgba_blob(bytes: &[u8]) -> Option<Image> {
+    if bytes.len() < 8 {
+        return None;
+    }
+    let w = u32::from_le_bytes(bytes[0..4].try_into().ok()?);
+    let h = u32::from_le_bytes(bytes[4..8].try_into().ok()?);
+    if w == 0 || h == 0 || w > u32::from(u16::MAX) || h > u32::from(u16::MAX) {
+        return None;
+    }
+    let px = &bytes[8..];
+    let need = (w as usize).checked_mul(h as usize)?.checked_mul(4)?;
+    if px.len() != need {
+        return None;
+    }
+    Some(Image {
+        bytes: px.to_vec(),
+        width: w as u16,
+        height: h as u16,
+    })
+}
+
 /// PNG через `Image` (Result). Не `Texture2D::from_file_with_format`: тот паникует на битом файле.
 fn texture_from_png_bytes(bytes: &[u8], filter: FilterMode) -> Option<Texture2D> {
     let img = Image::from_file_with_format(bytes, Some(ImageFormat::Png)).ok()?;
@@ -308,7 +331,19 @@ async fn load_atlas_payload(stem: String) -> Option<(Vec<u8>, AtlasFile)> {
     }
     let text = text?;
     let doc: AtlasFile = serde_json::from_str(&text).ok()?;
-    let image_path = if dir.is_empty() { doc.meta.image.clone() } else { format!("{dir}/{}", doc.meta.image) };
+    // На wasm JSON по-прежнему указывает на PNG, но в site/ этих листов нет.
+    // Браузер по `.avif` сам отдаёт RGBA-блоб. Натив и тесты читают PNG.
+    #[cfg(target_arch = "wasm32")]
+    let image_path = {
+        let name = format!("{stem}.avif");
+        if dir.is_empty() { name } else { format!("{dir}/{name}") }
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let image_path = if dir.is_empty() {
+        doc.meta.image.clone()
+    } else {
+        format!("{dir}/{}", doc.meta.image)
+    };
     let bytes = read_bytes(&image_path).await?;
     Some((bytes, doc))
 }
@@ -884,9 +919,15 @@ impl Sprites {
     }
 
     fn install_atlas_bytes(&mut self, bytes: &[u8], doc: AtlasFile) -> bool {
-        let Some(img) = Image::from_file_with_format(bytes, Some(ImageFormat::Png)).ok() else {
+        let img = image_from_rgba_blob(bytes)
+            .or_else(|| Image::from_file_with_format(bytes, Some(ImageFormat::Png)).ok());
+        let Some(img) = img else {
             return false;
         };
+        self.install_atlas_image(img, doc)
+    }
+
+    fn install_atlas_image(&mut self, img: Image, doc: AtlasFile) -> bool {
         if img.width == 0 || img.height == 0 {
             return false;
         }
@@ -1328,6 +1369,15 @@ impl Gfx {
 #[cfg(test)]
 mod atlas_decode_tests {
     use super::*;
+
+    #[test]
+    fn rgba_blob_is_one_pixel_and_png_magic_is_not() {
+        assert!(image_from_rgba_blob(b"").is_none());
+        assert!(image_from_rgba_blob(b"\x89PNG\r\n\x1a\n").is_none());
+        let img = image_from_rgba_blob(&[1, 0, 0, 0, 1, 0, 0, 0, 9, 8, 7, 6]).unwrap();
+        assert_eq!((img.width, img.height), (1, 1));
+        assert_eq!(img.bytes, vec![9, 8, 7, 6]);
+    }
 
     #[test]
     fn garbage_png_bytes_do_not_panic() {

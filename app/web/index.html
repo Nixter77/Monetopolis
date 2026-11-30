@@ -148,6 +148,41 @@
         return pathOf(u).indexOf("/assets/") !== -1;
       }
 
+      function isAvifAtlas(u) {
+        return /\/assets\/atlases\/[^/]+\.avif$/i.test(pathOf(u));
+      }
+
+      function bitmapOf(blob) {
+        var opts = { colorSpaceConversion: "none", premultiplyAlpha: "none" };
+        return createImageBitmap(blob, opts).catch(function () {
+          return createImageBitmap(blob);
+        });
+      }
+
+      function rgbaFromBitmap(bmp) {
+        var canvas = document.createElement("canvas");
+        canvas.width = bmp.width;
+        canvas.height = bmp.height;
+        var ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (!ctx) throw new Error("2d");
+        ctx.drawImage(bmp, 0, 0);
+        var data = ctx.getImageData(0, 0, bmp.width, bmp.height).data;
+        var body = new Uint8Array(8 + data.length);
+        var view = new DataView(body.buffer);
+        view.setUint32(0, bmp.width, true);
+        view.setUint32(4, bmp.height, true);
+        body.set(data, 8);
+        if (bmp.close) bmp.close();
+        return body;
+      }
+
+      function avifToRgba(res) {
+        if (!res || !res.ok || typeof createImageBitmap !== "function") {
+          return Promise.reject(new Error("avif"));
+        }
+        return res.blob().then(bitmapOf).then(rgbaFromBitmap);
+      }
+
       function requestUrl(input) {
         try {
           if (typeof input === "string") return input;
@@ -250,6 +285,14 @@
         window.fetch = function (input, init) {
           var url = requestUrl(input);
           var pending = origFetch(input, init);
+          if (isAvifAtlas(url)) {
+            return pending.then(avifToRgba).then(function (body) {
+              return new Response(body, {
+                status: 200,
+                headers: { "Content-Type": "application/octet-stream" }
+              });
+            });
+          }
           if (isWasmUrl(url)) {
             return pending.then(function (res) {
               try {
@@ -304,6 +347,34 @@
             return origOpen.apply(xhr, arguments);
           };
           xhr.send = function () {
+            if (isAvifAtlas(url)) {
+              var done = false;
+              function finish(status, bytes) {
+                if (done) return;
+                done = true;
+                var body = null;
+                if (bytes) {
+                  body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+                }
+                try {
+                  Object.defineProperty(xhr, "readyState", { configurable: true, get: function () { return 4; } });
+                  Object.defineProperty(xhr, "status", { configurable: true, get: function () { return status; } });
+                  Object.defineProperty(xhr, "response", { configurable: true, get: function () { return body; } });
+                } catch (e) {}
+                touchAsset(url, bytes ? bytes.byteLength : 0, bytes ? bytes.byteLength : 0, true);
+                try {
+                  if (typeof xhr.onreadystatechange === "function") xhr.onreadystatechange.call(xhr);
+                } catch (e) {}
+              }
+              if (typeof origFetch !== "function" || typeof createImageBitmap !== "function") {
+                finish(404, null);
+                return;
+              }
+              origFetch(absUrl(url)).then(avifToRgba).then(function (bytes) {
+                finish(200, bytes);
+              }).catch(function () { finish(404, null); });
+              return;
+            }
             if (asset && !tracked) {
               tracked = true;
               touchAsset(url, 0, 0, false);

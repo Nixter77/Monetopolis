@@ -28,6 +28,12 @@ mkdir -p "$ROOT/site"
 # POSIX: копируем содержимое dist/ в site/
 cp -a dist/. "$ROOT/site/"
 find "$ROOT/site" -name .DS_Store -delete
+# 15 атласов в деплое только AVIF. PNG и неиспользуемый WebP этих листов не кладём.
+# Мелкие PNG интерфейса и персонажей лежат в assets/sprites и остаются.
+if [ -d "$ROOT/site/assets/atlases" ]; then
+  find "$ROOT/site/assets/atlases" -name '*.png' -delete
+  find "$ROOT/site/assets/atlases" -name '*.webp' -delete
+fi
 if [ -n "$saved_wasm" ]; then
   cp "$saved_wasm" "$ROOT/site/rich-dad-game.wasm"
   rm -f "$saved_wasm"
