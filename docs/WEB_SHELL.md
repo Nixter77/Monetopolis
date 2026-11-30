@@ -1,85 +1,8 @@
-# Оболочка веба «Монетополиса» (поток 8)
+# Оболочка веба «Монетополиса»
 
-Страница: `app/web/index.html`. Рядом лежат `manifest.webmanifest`, `sw.js`, `icons/icon-192.png`, `icons/icon-512.png`. Корневой `vercel.json` и `tools/prepare_site.sh` этот поток **не меняет** — ниже готовые патчи для координатора. `site/` и `dist/` не коммитятся. Git-интеграцию Vercel **не включать** (`link` / `gitRepository` остаются пустыми, `createDeployments` не включать). Платные функции Hobby не нужны.
+Страница: `app/web/index.html`. Рядом `sw.js`, `manifest.webmanifest`, `icons/icon-192.png`, `icons/icon-512.png`. Этот поток не меняет `rdg_boot.js`, `rdg_compat.js`, `rdg_storage.js`, `mq_js_bundle.js`, `build.sh`, `prepare_site.sh`, игру и `site/`. `vercel.json` уже отдаёт wasm и `/assets/` с `must-revalidate`, HTML и `sw.js` с `no-cache`. Его не переписывали.
 
-Порядок скриптов в странице сейчас и дальше:
-
-```html
-<script src="rdg_compat.js"></script>
-<script src="mq_js_bundle.js"></script>
-<script src="rdg_storage.js"></script>
-<script>load("rich-dad-game.wasm");</script>
-```
-
-`load("rich-dad-game.wasm")` не трогать. `rdg_boot.js` в репозитории потока 8 нет.
-
-## Лоадер
-
-Фон `#121826`, заголовок и полоска `#F2C14E`, текст статуса `#F4F1DE`. Белой подложки нет: фон задан и в CSS, и на `<body>`.
-
-Цифры настоящие, их снимает обёртка `fetch` / `XMLHttpRequest` в самой странице (до `rdg_compat.js`). `requestAnimationFrame` не подменяется.
-
-1. Пока качается wasm — «Модуль игры: 420 КБ из 1,16 МБ · 36%», если сервер прислал `Content-Length` и тело не длиннее этого числа. Иначе только фактические байты, без выдуманного процента (так бывает, когда `Content-Length` — сжатый размер, а `fetch` уже отдал распакованное тело).
-2. Тело скачано, холст ещё пустой — «Сборка модуля: …» и полоска 100%. Это компиляция wasm и прогрев, не сеть.
-3. Запросы с путём `/assets/` (сейчас их делает XHR в `rdg_storage.js`, не `fetch`) — «Ресурсы: 6,2 МБ · 48 файлов». Общего размера каталога страница не знает, поэтому процента ресурсов нет: полоска в этой фазе бегущая, числа — сумма уже пришедших байт и число увиденных файлов.
-
-Оверлей скрывается так же, как раньше (`display: none`), когда у `#glcanvas` ненулевые `width`/`height` **и** браузер отдал кадр (один вызов `requestAnimationFrame` после этого, не патч). С текущим `main.rs` первый кадр — заставка «Загрузка ресурсов…», а спрайты и звуки качаются **после** него, по одному файлу. Поэтому оверлей не снимается в ту же миллисекунду: если за 400 мс после кадра запросов `/assets/` не было, он скрывается; если были — ждёт, пока ни один такой запрос не в полёте и 500 мс нет новых событий (пауза между файлами — это декод, не конец). Дольше 500 мс после последнего байта оверлей титул не держит. Поздние запросы (не старт) его заново не показывают.
-
-Если за 25 с с начала страницы не пришло ни одного байта и кадр так и не нарисован — текст «Не удалось загрузить игру. Нужны WebAssembly и WebGL.» Пока байты идут, таймер сбрасывается: медленная сеть не обрывает живую загрузку на двадцатой секунде.
-
-Service worker ставится **после** скрытия оверлея, чтобы не отнимать канал у wasm. При ошибке старта не ставится.
-
-## Жест звука
-
-На титуле уже есть «Нажмите, чтобы начать». Отдельной HTML-кнопки нет.
-
-Первый `pointerdown` по странице (фаза capture, один раз за загрузку документа, не на каждый клик) вызывает `resume()` у всех `AudioContext` / `webkitAudioContext`, созданных **после** этого скрипта. Конструктор подменён до бандла miniquad: контекст, который игра создаст синхронно внутри того же жеста, тоже резюмится сразу. Новый контекст на каждую загрузку страницы снова ждёт жест — так устроен браузер, флаг в `sessionStorage` это не отменяет.
-
-Поток 7 может из своего жеста вызвать `window.__rdgResumeAudio()`. Функция без аргументов, повторный вызов безопасен. Фрагмент, который сам делает `new AudioContext()`, достаточно подключить после инлайнового скрипта оболочки (то есть где угодно после него, в том числе из `rdg_boot.js`). Создавать контекст до этого скрипта не нужно: оболочка его не увидит. `resume()` на старте страницы без жеста не вызывается и wasm сам не запускает.
-
-## Service worker и `?nosw=1`
-
-Регистрация: `navigator.serviceWorker.register("sw.js")` только если в адресе **нет** `?nosw=1`. Имя кэша в странице и в `sw.js` одно: `monetopolis-shell-v1`. Менять его нужно в обоих файлах.
-
-`?nosw=1` выключает перехват **до** регистрации:
-
-- страница не вызывает `register`;
-- если воркер уже контролирует документ, регистрации снимаются; один раз за сессию вкладки делается `reload`, чтобы контроллер отпустил страницу (свежий контекст Playwright контроллера не имеет, перезагрузки нет);
-- обработчик `fetch` в `sw.js` **не** вызывает `respondWith`, если `nosw=1` стоит в URL запроса или в `Referer`. Навигация `/?nosw=1` и подресурсы той же вкладки (referrer policy страницы — `same-origin`) идут в сеть мимо кэша воркера.
-
-Playwright и harness должны открывать игру с `?nosw=1`. Иначе воркер начнёт отвечать на wasm и `/assets/` и замерит кэш, а не сеть.
-
-Офлайн задуман так: первый онлайн-заход кладёт wasm и `/assets/` в Cache Storage из обёртки страницы (ETag и Last-Modified сохраняются), после кадра воркер дополнительно кладёт HTML, три скрипта, манифест и иконки. Повторный заход при живой сети сначала сверяет wasm и ассеты условным запросом; без сети отдаёт уже скачанное. Сам офлайн-повтор и ответ 304 в этом потоке **не проверялись**.
-
-### Кэш
-
-| Запрос | Поведение |
-|---|---|
-| Навигация, `index.html`, `*.js`, манифест, `/icons/*.png` | Сеть (`cache: no-store`). Успешный ответ пишется в кэш только как запас. Офлайн — кэш, для навигации ещё запасной `index.html`. Это не cache-first: при живой сети старый HTML не выбирается. |
-| `*.wasm`, путь `/assets/` | Условный запрос с `If-None-Match` / `If-Modified-Since` из кэша. 304 — отдать кэш. 200 — записать новое тело и отдать его. Сеть недоступна — кэш. Старый wasm не отдаётся, если сервер прислал новый файл. Имена сейчас без хэша, query версии страница не подставляет (`load("rich-dad-game.wasm")` не менялся). Если координатор позже добавит `?v=`, ключ кэша включит query сам. |
-| `sw.js`, не-GET, чужой origin | Воркер не перехватывает. |
-
-`index.html` в кэш попадает, но только чтобы повторно открыть уже скачанную игру без сети. Пока сеть есть, HTML всегда с сервера.
-
-## Патч страницы: `rdg_boot.js` и preload
-
-Не применён. Вставить координатору, когда файл `app/web/rdg_boot.js` уже есть в дереве интеграции. `build.sh` сам копирует только перечисленные файлы; boot надо добавить в ту же копирующую строку, что и остальные скрипты, **или** дописать в патч `prepare_site.sh` ниже.
-
-В `<head>`, после `theme-color`, не вместо манифеста:
-
-```html
-<link rel="preload" href="rdg_compat.js" as="script">
-<link rel="preload" href="mq_js_bundle.js" as="script">
-<link rel="preload" href="rdg_storage.js" as="script">
-<link rel="preload" href="rdg_boot.js" as="script">
-<link rel="preload" href="rich-dad-game.wasm" as="fetch" type="application/wasm" crossorigin="anonymous">
-```
-
-`modulepreload` не ставить: скрипты классические, не ES-модули. Каталог `/assets/` целиком не preloadить — это срывает бюджет первого кадра. Когда поток 2 назовёт критический набор титула, preloadить только его, с `as="image"` / `as="fetch"` по фактическому типу.
-
-Проверка после вставки: в сети wasm должен быть **один** запрос. `fetch("rich-dad-game.wasm")` в бандле — mode `cors`, credentials `same-origin`. Если файл качается дважды, снять `crossorigin` или оставить его, пока запрос не совпадёт с preload; неверный preload хуже его отсутствия.
-
-Теги скриптов, строго в этом порядке. Boot **после** storage и **до** `load`. Не раньше `rdg_compat.js` и не раньше бандла: compat должен выполниться до WebGL, бандл должен успеть объявить `load` и плагины.
+Порядок скриптов не менялся:
 
 ```html
 <script src="rdg_compat.js"></script>
@@ -89,108 +12,85 @@ Playwright и harness должны открывать игру с `?nosw=1`. И�
 <script>load("rich-dad-game.wasm");</script>
 ```
 
-Строку `load("rich-dad-game.wasm")` не переписывать. Удалять её только если в шапке `rdg_boot.js` прямо сказано, что файл сам вызывает `load`: иначе модуль стартует дважды. Пока такой пометки нет — строку оставить.
+## Лоадер
 
-Boot должен вызывать текущий глобальный `fetch`, а не подменять его в обход обёртки прогресса. Обёртка уже стоит выше compat и считает байты того ответа, который уходит в `compileStreaming` (тело для компиляции не читается, считается клон).
+Фон `#121826` на `html`, `body`, `canvas` и на `#loader`. Полоса `#F2C14E` и процент видны в первом HTML: «Модуль игры: 0 КБ · 0%», ширина полосы 0%. Пока нет `Content-Length`, процент остаётся 0, байты — фактические. С длиной: «Модуль игры: 420 КБ из 1,16 МБ · 36%». После тела: «Сборка модуля: … · 100%».
 
-## Патч корневого `vercel.json`
+Полноэкранный лоадер скрывает только `window.__rdgMarkGameReady`. Его вызывает `rdg_ui_ready` в `rdg_storage.js` (игра сказала, что титул готов). Ненулевые `width` / `height` у `#glcanvas` лоадер не прячут: иначе виден чёрный clear до boot-ready.
 
-Не применён. `outputDirectory` остаётся `site`. Блок `git`, `github` или иные ключи интеграции **не добавлять**.
+Догрузка сцены после этого — `#load-mini` внизу экрана (фон `#121826`, полоса и проценты). Это не второй чёрный холст. Игру лоадер больше не накрывает.
 
-Имена wasm и файлов в `/assets/` сейчас без хэша содержимого, поэтому длинный immutable-кэш им вреден: игрок залипнет на старом модуле. Content-Type wasm сохраняется. HTML по-прежнему `no-cache`. Длинный кэш — только когда имя файла иммутабельно; готовая замена правила `/assets/` на этот случай — вторым фрагментом, её не клеить поверх `must-revalidate` (Vercel склеит оба `Cache-Control`).
+Если 25 с нет байтов и `rdg_ui_ready` так и не пришёл — «Не удалось загрузить игру. Нужны WebAssembly и WebGL.»
 
-Заменить файл целиком на:
+Service worker ставится после скрытия лоадера, чтобы не отнимать канал у wasm.
 
-```json
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "echo 'no install (prebuilt static site)'",
-  "buildCommand": "echo 'no build (prebuilt site/)'",
-  "outputDirectory": "site",
-  "headers": [
-    {
-      "source": "/(.*)\\.wasm",
-      "headers": [
-        { "key": "Content-Type", "value": "application/wasm" },
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-      ]
-    },
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-      ]
-    },
-    {
-      "source": "/icons/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-      ]
-    },
-    {
-      "source": "/",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache" }
-      ]
-    },
-    {
-      "source": "/index.html",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache" }
-      ]
-    },
-    {
-      "source": "/sw.js",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache" }
-      ]
-    },
-    {
-      "source": "/manifest.webmanifest",
-      "headers": [
-        { "key": "Content-Type", "value": "application/manifest+json" },
-        { "key": "Cache-Control", "value": "no-cache" }
-      ]
-    }
-  ]
-}
+## Потеря WebGL
+
+`webglcontextlost` и `webglcontextrestored` слушаются на `#glcanvas` (capture), не на `window`. `rdg_compat.js` по-прежнему слушает `window`; этот файл не менялся. На `contextlost` вызывается `preventDefault` (иначе контекст не восстановить) и оверлей `#loader` с фоном `#121826` и текстом «контекст потерян, обновляю…». Текст ставится на следующем тике, чтобы подпись compat его не затёрла.
+
+Если за 1200 мс пришёл `webglcontextrestored`, перезагрузки нет, оверлей снимается (или снова показывается прогресс, если титул ещё не готов). Если не пришёл — одна `location.reload`. Флаг `sessionStorage.rdg_gl_reloaded` не даёт второй перезагрузке. Флаг сбрасывается, когда лоадер скрылся по boot-ready, поэтому потеря уже в игре снова может обновить страницу один раз.
+
+## Service worker и `?nosw=1`
+
+Имя кэша только в `sw.js`: `monetopolis-shell-v2`. Страница в Cache Storage больше не пишет. Раньше одно и то же тело клали `storeBody` в `index.html` и `cache.put` в `revalidate`. Остался путь воркера.
+
+`activate` удаляет любой кэш с другим именем.
+
+`SHELL` при установке: страница, `rdg_compat.js`, `mq_js_bundle.js`, `rdg_storage.js`, `rdg_boot.js`, манифест, обе иконки.
+
+`/assets/*` не копятся все. После записи воркер держит список `./rdg-asset-lru` и оставляет 24 последних URL. Wasm в этот список не входит; в кэше остаётся один wasm-URL.
+
+`?nosw=1` как раньше: страница не вызывает `register`; если воркер уже контролирует вкладку, регистрации снимаются и один раз за сессию делается `reload` (`rdg_nosw_reloaded`). `fetch` в `sw.js` не вызывает `respondWith`, если `nosw=1` в URL запроса или в `Referer`.
+
+| Запрос | Поведение |
+|---|---|
+| Навигация, HTML, `*.js`, манифест, `/icons/*.png` | Сеть. Успех пишется как офлайн-запас. |
+| `*.wasm`, `/assets/` | Условный запрос. 200 пишет воркер (ассеты — с лимитом 24). 304 и офлайн — кэш. |
+| `sw.js`, не-GET, чужой origin, `?nosw=1` | Не перехватывается. |
+
+## Запросы wasm
+
+Preload в HTML оставлен:
+
+```html
+<link rel="preload" href="rich-dad-game.wasm" as="fetch" type="application/wasm" crossorigin="anonymous" fetchpriority="high">
 ```
 
-Когда имена в `/assets/` станут содержать хэш содержимого (например `bg_title.a1b2c3d4.png`), **заменить** правило `"/assets/(.*)"` целиком, а не добавлять второе:
-
-```json
-{
-  "source": "/assets/(.*)",
-  "headers": [
-    { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-  ]
-}
-```
-
-Пока хэша в имени нет — оставлять `must-revalidate`. То же для wasm: `immutable` только если файл переименуют при каждом изменении байтов. `Content-Type: application/wasm` при любой замене правила wasm сохранять.
+Baseline `tools/web_perf/baselines/c2a917d.md`: Chromium считает 1 запрос `.wasm`, headless WebKit — 2 записи Resource Timing одного URL (preload и `fetch` из `rdg_boot.js` с `credentials: "same-origin"`). В `rdg_boot.js` сказано, что на Chromium такой preload идёт как same-origin и склеивается с fetch; другой режим качает wasm дважды. Preload не снимался. Склейку записей WebKit этот поток не делал: загрузчик в `rdg_boot.js` не его файл. Повторно число запросов не измерялось.
 
 ## Патч `tools/prepare_site.sh`
 
-Не применён. `./build.sh` затирает `dist/` и копирует `index.html`, но не манифест, воркер и иконки. Копировать **после** `./build.sh` и **до** `cp -a dist/.` в `site/`. Каталог уже `app/`:
+Файл не коммитился. Вставить после копирования `dist/` в `site/` (после `find … .DS_Store`). Штамп только у `site/sw.js`. Исходник `app/web/sw.js` остаётся `monetopolis-shell-v2`.
 
 ```diff
- ./build.sh
-+cp web/manifest.webmanifest web/sw.js dist/
-+mkdir -p dist/icons
-+cp -a web/icons/. dist/icons/
- rm -rf "$ROOT/site"
+ find "$ROOT/site" -name .DS_Store -delete
++if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
++  cache_rev=$(git -C "$ROOT" rev-parse --short=12 HEAD)
++  if [ -n "$cache_rev" ] && [ -f "$ROOT/site/sw.js" ]; then
++    perl -i -pe "s/monetopolis-shell-v2/monetopolis-shell-${cache_rev}/g" "$ROOT/site/sw.js"
++    echo "prepare_site: кэш SW = monetopolis-shell-${cache_rev}"
++  fi
++fi
+ if [ -n "$saved_wasm" ]; then
 ```
 
-Когда появится `app/web/rdg_boot.js`, в эту же вставку добавить `web/rdg_boot.js` (и в `build.sh` его копию делает владелец wasm-сборки, не этот поток).
+## Как проверить
 
-## Что проверялось локально
+`?nosw=1`: открыть игру с этим query. В консоли `navigator.serviceWorker.controller` пустой, `getRegistrations()` после старта — пустой список. Запросы не помечены `fromServiceWorker`.
 
-Headless Chrome (SwiftShader), временный сервер: `index.html` / `sw.js` / манифест / иконки этого потока и wasm с ассетами из уже собранного `site/` (каталог `site/` не менялся). Сеть модуля была замедлена.
+Потеря контекста (после того как у холста есть WebGL):
 
-- Полоска модуля шла по байтам: «Модуль игры: 31 КБ из 1,16 МБ · 2%», дальше 27%, 52%, 77%, затем «Сборка модуля: 1,16 МБ». 1,16 МБ совпало с `Content-Length` 1 212 606.
-- После ненулевого холста текст сменился на «Ресурсы: … файлов»; счётчик рос (до 144 файлов и около 11 МБ в этом прогоне), затем оверлей получил `display: none`, холст остался ненулевым. `compileStreaming` с клоном ответа для прогресса не сломал старт wasm.
-- `?nosw=1`: после скрытия оверлея `getRegistrations()` пустой, `controller` нет. Повторный заход с уже установленным воркером: ни документ, ни wasm, ни `/assets/` не помечены `fromServiceWorker` (0 из 130 ответов); регистрация снимается. Если контроллер уже был, страница один раз перезагружается.
-- Без `nosw`, после скрытия оверлея: одна регистрация `sw.js`, `controller === true`.
+```js
+var c = document.getElementById("glcanvas");
+var gl = c.getContext("webgl") || c.getContext("webgl2");
+var ext = gl && gl.getExtension("WEBGL_lose_context");
+ext.loseContext();
+```
 
-Не проверялись офлайн-повтор, код 304 после смены файла, реальный Safari, Lighthouse и прод-деплой. Предупреждения бандла про отсутствующие `glRenderbufferStorageMultisample` и соседние функции — старые, это WebGL1, не оболочка.
+Ждать оверлей «контекст потерян, обновляю…» и одну перезагрузку. Повторный `loseContext()` в той же вкладке до boot-ready вторую перезагрузку не делает. `ext.restoreContext()` быстрее 1200 мс перезагрузку отменяет.
+
+Кэш: после второй загрузки без `nosw` в `caches.keys()` одно имя `monetopolis-shell-v2` (или `monetopolis-shell-<sha>`, если координатор применил штамп). Старого `monetopolis-shell-v1` нет. Записей `/assets/` в кэше не больше 24, не считая служебный `rdg-asset-lru`.
+
+## Что не гонялось
+
+Rust не менялся, `cargo test` не запускался. Wasm не пересобирался. `site/` не коммитился. Preview и `--prod` не деплоились. Офлайн, 304, реальный Safari и повторный замер Resource Timing в этом коммите не проверялись.
