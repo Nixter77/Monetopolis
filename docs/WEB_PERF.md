@@ -1,29 +1,17 @@
 # Замер веба Монетополиса
 
-Харнесс потока 1. Считает холодный заход до кликабельной «Новой игры», кадр на титуле и на рынке, отклик клика и draw call. Игровой код и `site/` не трогает: читает уже собранный `site/` и production `https://monetopolis.vercel.app`.
+Harness потока 1, схема JSON 2. Считает холодный заход до играбельного титула, кадр на титуле, на доске и на рынке, отклик клика, трансфер, чёрные кадры и backing. Игровой код, `site/` и `tools/web_qa` не трогает.
 
-Базовый снимок коммита `4ae5d858fc45ab566b84842761aed07b91e68dd6`:
+База программы V3 — localhost `site/` коммита `c2a917da072f66e233688568075882fab7552dae`:
 
-- JSON: `tools/web_perf/baselines/main-4ae5d85.json`
-- таблица: `tools/web_perf/baselines/main-4ae5d85.md`
+- JSON: `tools/web_perf/baselines/c2a917d.json`
+- таблица: `tools/web_perf/baselines/c2a917d.md`
 
-Числа в таблице взяты только из JSON прогонов. Повторный замер — тем же harness, иначе допуск compare несопоставим.
+`baselines/main-4ae5d85.*` — снимок production `main` `4ae5d85` (wasm 1 212 606). Это не база V3 и не цель compare.
 
-## Версии
-
-Снимок снят на macOS:
-
-| инструмент | версия |
-| --- | --- |
-| Node.js | 26.0.0 |
-| npm | 11.12.1 |
-| Playwright | 1.65.1 |
-
-Зафиксировано в `tools/web_perf/package-lock.json`. Браузеры качаются в кэш Playwright (`npx playwright install`), в репозиторий не кладутся.
+Preview этого SHA harness не выкатывает. Если `site/` в дереве нет, мерить нечего: сервер не подменяет сборку.
 
 ## Установка
-
-Общее:
 
 ```bash
 cd tools/web_perf
@@ -31,21 +19,15 @@ npm install
 npx playwright install chromium webkit
 ```
 
-Firefox не обязателен для приёмки. Если нужен флаг `--browser firefox`:
-
-```bash
-npx playwright install firefox
-```
+Версии Node, Playwright и браузеров пишутся в JSON прогона. `node_modules/` и кэш Playwright (`~/Library/Caches/ms-playwright` на macOS) в git не входят. `package-lock.json` коммитится.
 
 ### macOS
 
-Отдельных системных пакетов нет. `npx playwright install chromium webkit` кладёт сборки в `~/Library/Caches/ms-playwright`. На этой машине в том же кэше уже был Firefox 159.0 (сборка Playwright `firefox-1572`); сценарий приёмки его не гонял.
+`npx playwright install chromium webkit` кладёт сборки в кэш. Отдельных системных пакетов нет.
 
-Chromium в harness запускается headless с GPU: `--ignore-gpu-blocklist`, `--enable-gpu`, `--enable-webgl`, `--disable-software-rasterizer`, на darwin ещё `--use-gl=angle --use-angle=metal`. Без этого headless садится на SwiftShader и FPS титула падает примерно до 11 при том же сценарии. Если GPU-флаги не подняли браузер, harness пишет это в `notes` и повторяет запуск без них. В `notes` каждого прогона есть строка `webgl: …` (рендерер).
+Chromium запускается headless с `--ignore-gpu-blocklist`, `--enable-gpu`, `--enable-webgl`, `--disable-software-rasterizer`, на darwin ещё `--use-gl=angle --use-angle=metal`. Если флаги не подняли браузер, harness пишет это в `notes` и повторяет запуск без них. Строка `webgl:` в `notes` и поле `gpu.renderer` — фактический рендерер. `gpu.swiftShader: true` значит software (SwiftShader, llvmpipe и похожее): FPS этого прогона не база GPU.
 
 ### Debian и Ubuntu
-
-Сначала библиотеки (нужен root), потом сами браузеры:
 
 ```bash
 cd tools/web_perf
@@ -54,90 +36,88 @@ sudo npx playwright install-deps chromium webkit
 npx playwright install chromium webkit
 ```
 
-На Linux флаги ANGLE Metal не ставятся. Ставятся `--use-gl=angle` и отключение software rasterizer. В контейнере без GPU рендерер может остаться SwiftShader — это видно по `notes`, такой FPS не сравнивают с прогоном на Metal/GPU.
+На Linux флага ANGLE Metal нет. Ставятся `--use-gl=angle` и отключение software rasterizer. В контейнере без GPU рендерер может остаться SwiftShader — это видно по `gpu`, такой FPS не сравнивают с Metal.
 
-`sudo npx playwright install-deps webkit` на Debian ставит зависимости WebKit (libwoff1, gstreamer, libopus и прочее по списку Playwright). То же для Chromium, если `install-deps chromium` ещё не выполнялся.
-
-## Команды
-
-Один вход:
-
-```bash
-node tools/web_perf/run.mjs --url <URL> --out <dir> \
-  [--browser chromium|webkit|firefox] \
-  [--dpr 1|2] \
-  [--network online|30mbps] \
-  [--shields off|missing-extensions]
-```
-
-URL `http://127.0.0.1:8765/` или `http://localhost:8765/` сам поднимает gzip-сервер и раздаёт `site/` этого worktree. Сервер отказывается стартовать, если `site/rich-dad-game.wasm` не ровно 1 212 606 байт. Пересобирать wasm (`app/build.sh`) для замера не нужно: уйдёт размер и оптимизация production.
-
-К URL всегда дописывается `?nosw=1`. Контекст новый, кэш Chromium выключен через CDP `Network.setCacheDisabled`. Viewport 1280×720.
-
-Примеры:
+## Одна команда
 
 ```bash
 node tools/web_perf/run.mjs \
   --url http://127.0.0.1:8765/ \
-  --out tools/web_perf/out/chromium-dpr1-online-local \
-  --browser chromium --dpr 1 --network online --shields off
-
-node tools/web_perf/run.mjs \
-  --url https://monetopolis.vercel.app \
-  --out tools/web_perf/out/webkit-dpr1-online-prod \
-  --browser webkit --dpr 1 --network online --shields off
+  --out tools/web_perf/out/matrix \
+  --matrix
 ```
 
-Сравнение с базой. Регрессия даёт код 1, кривой вызов или битый JSON — код 2, иначе 0:
+URL `http://127.0.0.1:8765/` или `http://localhost:8765/` сам поднимает gzip-сервер и раздаёт `site/` этого дерева. Сервер отказывается стартовать, если `site/rich-dad-game.wasm` не ровно 1 083 488 байт. Пересобирать wasm для замера базы не нужно. Чужая сборка: `WEB_PERF_ALLOW_REBUILD=1`.
+
+К URL дописывается `?nosw=1`. Контекст новый. У Chromium кэш выключен через CDP `Network.setCacheDisabled`.
+
+Профили матрицы:
+
+| id | браузер | viewport | DPR | проход |
+| --- | --- | --- | --- | --- |
+| chromium-1280x720-dpr1 | Chromium | 1280×720 | 1 | fps |
+| chromium-1280x720-dpr2 | Chromium | 1280×720 | 2 | fps |
+| webkit-1280x720-dpr1 | WebKit | 1280×720 | 1 | fps |
+| webkit-1280x720-dpr2 | WebKit | 1280×720 | 2 | fps |
+| chromium-narrow-390x844-dpr2 | Chromium | 390×844 | 2 | fps |
+| webkit-narrow-390x844-dpr2 | WebKit | 390×844 | 2 | fps |
+| chromium-1920x1080-dpr2 | Chromium | 1920×1080 | 2 | fps |
+| webkit-1920x1080-dpr2 | WebKit | 1920×1080 | 2 | fps |
+| chromium-black-150 | Chromium | 1280×720 | 1 | задержка 150 мс |
+| webkit-black-150 | WebKit | 1280×720 | 1 | задержка 150 мс |
+
+Один профиль: те же флаги без `--matrix`, плюс `--browser`, `--dpr`, `--viewport WxH`, `--pass fps|black`. `--network 30mbps` только Chromium (CDP, 40 мс latency). На WebKit цифра 30 Мбит/с не подставляется.
+
+Код процесса: 0 — матрица без исключений, 1 — хотя бы один профиль упал (остальные всё равно в JSON), 2 — кривые аргументы.
+
+## Что измеряется
+
+`playableMs` — одновременно три условия: `#loader` скрыт, у `#glcanvas` ширина и высота больше нуля, на титуле видна «Новая игра» (синяя кромка `#3A86FF` и светлый центр). `canvasMs` — момент, когда лоадер уже скрыт и холст ненулевой; он может наступить раньше кнопки. Таймаут 120 с.
+
+Кадр: 5 с `requestAnimationFrame` на титуле, затем после «Новая игра» → профессия на доске, затем на рынке. `fps` — 1000 / p50 интервала, не среднее. Обёртка rAF и счётчик `draw*` ставятся в `evaluate` только после playable. До старта wasm `requestAnimationFrame` не патчится. На Apple WebKit `rdg_compat.js` держит второй цикл rAF (наблюдатель кадра). Harness схлопывает колбэки с одним и тем же timestamp vsync в один интервал, иначе p50 смотрит на щель между двумя колбэками, а не на кадр. Проход `black` кадры не снимает: задержка сети не должна стать цифрой FPS. На узком viewport кромка плашки бывает тоньше одного CSS-пикселя: если лоадер уже скрыт 0.8 с, а цвет кромки не пойман, harness кликает центр титула и пишет это в `notes`. Эти 0.8 с входят в `playableMs` только такого прогона.
+
+`cap` читается после титула: `devicePixelRatio`, `__rdgDprCap`, `__rdgQuality`, CSS-размер холста, `drawingBufferWidth/Height`, число пикселей, бюджет 5 000 000, `overBudget`. Потолок DPR в игре есть только у Apple WebKit. Chromium harness не режет. Жёсткий `__rdgQuality` harness не выставляет.
+
+`inputToVisual` — 15 чередований «Рынок» и «Назад»: `pointerdown` → первый кадр, где область шапки изменилась. Клики в логике 1280×720, letterbox как в игре. Перед рынком harness жмёт пробел, чтобы модалка события не забрала клики. Это приём ввода, не правка игры.
+
+Resource Timing к концу сценария лежит в `resources.kinds`: `html`, `js`, `wasm`, `atlasBoot` (`boot_*`, `bg_title`, `index.json`), `atlasScene` (остальные `/atlases/`), `other`. У каждой корзины encoded и decoded. `transfer.criticalCompressed` — сумма compressed записей с `responseEnd` ≤ `playableMs`. Если `transferSize` равен 0, берётся `encodedBodySize`.
+
+`wasmRequests` — число запросов, у которых URL кончается на `.wasm`, включая preload. `wasm.raw` / `wasm.gzip` в прогоне — из Resource Timing. `site.wasmRaw` и `site.wasmGzip9` в документе матрицы — размер файла и gzip-9 сервера.
+
+Чёрные кадры: на проходе `black` каждый запрос ждёт 150 мс. Скриншот viewport примерно каждые 150 мс, пока сценарий доходит до рынка. Кадр чёрный, если ≥ 90% пикселей имеют rgb < 8. Фон `#121826` не считается чёрным. В JSON: `blackFrames.black` и `blackFrames.samples`.
+
+Консоль: `errors`, `pageerrors`, `warnings`, `webgl` (строки про WebGL, `glBind`, `texImage2D`, `GL_INVALID`, context lost). Игнор только favicon и известный headless WebKit `EncodingError` декода WAV (в `notes` как `known-headless-audio`). Предупреждение `GPU stall due to ReadPixels` порождает сам замер отклика, в warnings оно не пишется.
+
+## Сравнение
 
 ```bash
 node tools/web_perf/compare.mjs \
-  --base tools/web_perf/baselines/main-4ae5d85.json \
+  --base tools/web_perf/baselines/c2a917d.json \
   --new path/to/run.json \
   --fail-on-regression
 ```
 
-`--new` может быть одним прогоном, массивом или документом `{ "schemaVersion": 1, "runs": [ ... ] }`. Пара сопоставляется по ключу: локальный хост или host URL, браузер, viewport, dpr, сеть, shields.
+`--new` может быть одним прогоном, массивом или `{ "schemaVersion": 2, "runs": [...] }`. Пара с тем же ключом: локальный хост или host URL, браузер, viewport, dpr, сеть, shields, `profile.pass` (`fps` или `black150`). У прогона v1 без `pass` ключ заканчивается на `fps`.
 
-Юнит-тесты допуска (искусственная пауза +50% к playable падает, сдвиг ровно на границе допуска проходит, ±1 кадр не валит):
+Допуск относительно базы, код 1 при выходе за него:
+
+- FPS p50 не хуже чем на 2, только если `drawingBufferWidth/Height` совпали. Другой backing — строка пропуска, не регрессия.
+- p95 кадра не хуже чем на +2 мс, на том же backing.
+- `playableMs` не хуже чем на +5%.
+- `wasm.raw` и `wasm.gzip` не хуже чем на +2%, только если число есть с обеих сторон.
+- `transfer.criticalCompressed` не хуже чем на +5%.
+- `blackFrames.black` не больше базы, если поле есть с обеих сторон.
+- `wasmRequests` не больше `max(1, база)`.
+- новая строка в `console.errors` или `console.pageerrors` — регрессия.
+
+`n`, `max` и `avg` кадра не сравниваются. Сравнение файла с собой даёт код 0: равные числа не регрессия, даже если запросов wasm в самой базе больше одного (такой факт пишется в Markdown, а не прячется).
+
+Схему JSON 2 после этого снимка не менять без новой `schemaVersion` и правки compare.
+
+Юнит-тесты:
 
 ```bash
 node --test tools/web_perf/*.test.mjs
 ```
 
-## Что измеряется
-
-`playableMs` — момент, когда на титуле видна и кликабельна «Новая игра» (синяя обводка `#3A86FF` и светлый центр кнопки), не размер холста. `canvasMs` — раньше: `#loader` скрыт и у `#glcanvas` атрибуты width/height больше нуля. Таймаут 120 с.
-
-Кадр: 5 с `requestAnimationFrame` после playable на титуле и ещё 5 с на рынке. `fps` в JSON — это 1000 / p50 интервала, не среднее. Обёртка rAF и `drawArrays` / `drawElements` / instanced ставится в `evaluate` только после playable. До старта wasm `requestAnimationFrame` не патчится.
-
-Клики в логике 1280×720. Letterbox как `View` в игре: `s = min(cssW/1280, cssH/720)`, поля по центру. На главной перед рынком harness жмёт пробел: тик скорости 0 — 3 с, без паузы модалка события забирает клики замера. Это только приём ввода в сценарии, не правка игры.
-
-`inputToVisual` — 15 чередований «РЫНОК» и «« Назад»: `pointerdown` → первый кадр, где область шапки изменилась (readPixels в конце rAF). Если буфер пустой, запасной путь — скриншот, и в `notes` написано, что цифра включает задержку опроса.
-
-Критический трансфер — сумма ресурсов с `responseEnd` ≤ `playableMs`. Игра до титула ждёт весь каталог, поэтому в сумму входят HTML, JS, wasm и ассеты. Если `transferSize` равен 0 (нет Timing-Allow-Origin), берётся `encodedBodySize` и в `transfer.note` есть пометка.
-
-`30mbps` — только Chromium, CDP `Network.emulateNetworkConditions`: download и upload `30e6/8` байт/с, latency 40 мс. На WebKit и Firefox в JSON `playableMs: null` и заметка `throttling-unavailable`. Цифра скорости не выдумывается.
-
-`--shields missing-extensions` ставит init-script, который прячет только `OES_vertex_array_object` и `ANGLE_instanced_arrays` (`getExtension` → null, их нет в `getSupportedExtensions`). На обычном прогоне скрипт не ставится. Скрипт вешается до `rdg_compat.js`, чтобы полифилл игры увидел отсутствие расширений.
-
-Headless WebKit иногда пишет `EncodingError` / `Decoding failed` на WAV. Такие строки уходят в `notes` как `known-headless-audio` и не попадают в `console.errors` / `pageerrors`. В снимке `4ae5d85` этих строк не было. Favicon в списке сбоев игнорируется. Предупреждение драйвера `GPU stall due to ReadPixels` порождает сам замер отклика; в `console.warnings` оно не пишется.
-
-## Допуск compare (§3)
-
-Относительно пары с тем же профилем:
-
-- FPS p50 не хуже чем на 2 (ровно −2 проходит, −2.1 нет);
-- p95 кадра не хуже чем на +2 мс (ровно +2 проходит);
-- `playableMs` не хуже чем на +5% (строго больше 5% — регрессия);
-- `wasm.raw` и `wasm.gzip` не хуже чем на +1%, только если число есть с обеих сторон;
-- `transfer.criticalCompressed` не хуже чем на +5%;
-- новая строка в `console.errors` или `console.pageerrors` — регрессия.
-
-Поля `n`, `max` и `avg` кадра не сравниваются: шум ±1 кадр не валит прогон.
-
-Профиль `missing-extensions` и DPR 2 в базовом JSON лежат справочно. Сравнивать их с прогоном `dpr 1 / shields off` нельзя: ключ профиля другой.
-
-## Почему localhost и production расходятся
-
-Один и тот же wasm (1 212 606 байт декодированных). Локальный сервер отдаёт его gzip-9 (в Resource Timing encoded около 441 533 байт). Production отдаёт `content-encoding: br`, encoded wasm около 441 КБ — близко к локальному gzip, не к офлайн-brotli q11. PNG почти не жмутся, поэтому критический трансфер и там и там около 12,0 МБ. Разница `playableMs` — это RTT и канал до Vercel, плюс у Chromium кэш выключен через CDP, у WebKit только новый контекст. Кадр (FPS, backing store) при DPR 1 на localhost и production совпадает по порядку: сеть на рэндерер не влияет. Подробные цифры — в `baselines/main-4ae5d85.md`.
+GitHub Actions и платный CI к harness не подключаются.

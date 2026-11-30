@@ -1,66 +1,135 @@
-//! Счётчик смен текстуры за кадр. Сами draw идут через `Gfx::texture_tint`,
-//! который уже рисует кадр из атласа (не 1×1-прокси), поэтому здания одного
-//! тира попадают в один bind. Этот модуль только считает переключения.
+//! Квады одной текстуры уходят одним `draw_mesh`. Буфер не живёт между вызовами:
+//! rect и текст в других модулях должны остаться поверх уже нарисованного спрайта.
+//! Счётчик считает сдачи и смены текстуры, чтобы кадр можно было сверить без догадок.
 
-#![allow(dead_code)]
+use macroquad::models::{draw_mesh, Mesh, Vertex};
+use macroquad::prelude::*;
+use std::cell::{Cell, RefCell};
 
-use std::cell::Cell;
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FrameStats {
+    pub draws: u32,
+    pub quads: u32,
+    pub switches: u32,
+}
+
+#[derive(Default)]
+struct DrawMeter {
+    draws: u32,
+    quads: u32,
+    switches: u32,
+    last: Option<u64>,
+    open: bool,
+}
+
+impl DrawMeter {
+    fn begin(&mut self) {
+        *self = Self { open: true, ..Self::default() };
+    }
+
+    fn note(&mut self, tex: u64, quads: u32) {
+        if !self.open {
+            self.begin();
+        }
+        self.draws = self.draws.saturating_add(1);
+        self.quads = self.quads.saturating_add(quads);
+        if self.last != Some(tex) {
+            self.switches = self.switches.saturating_add(1);
+            self.last = Some(tex);
+        }
+    }
+
+    fn end(&mut self) -> FrameStats {
+        self.open = false;
+        FrameStats { draws: self.draws, quads: self.quads, switches: self.switches }
+    }
+}
 
 thread_local! {
-    static LAST: Cell<u64> = const { Cell::new(u64::MAX) };
-    static SWITCHES: Cell<u32> = const { Cell::new(0) };
-    static FRAMES: Cell<u64> = const { Cell::new(0) };
-    static LAST_SWITCHES: Cell<u32> = const { Cell::new(0) };
+    static METER: RefCell<DrawMeter> = RefCell::new(DrawMeter::default());
+    static LAST: Cell<FrameStats> = const { Cell::new(FrameStats { draws: 0, quads: 0, switches: 0 }) };
 }
 
-/// Сообщить, какая текстура реально ушла в `draw_texture_ex`.
-pub fn note_texture(id: u64) {
-    LAST.with(|last| {
-        if last.get() != id {
-            last.set(id);
-            SWITCHES.with(|s| s.set(s.get().saturating_add(1)));
+pub fn begin_frame() {
+    METER.with(|m| m.borrow_mut().begin());
+}
+
+pub fn end_frame() -> FrameStats {
+    METER.with(|m| {
+        let stats = m.borrow_mut().end();
+        debug_assert!(stats.switches <= stats.draws.saturating_add(stats.quads));
+        LAST.with(|slot| slot.set(stats));
+        stats
+    })
+}
+
+pub(crate) fn record(tex_key: u64, quads: u32) {
+    METER.with(|m| m.borrow_mut().note(tex_key, quads));
+}
+
+#[derive(Clone, Copy)]
+pub struct Quad {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+    pub src: Option<Rect>,
+    pub color: Color,
+}
+
+fn tex_key(id: miniquad::TextureId) -> u64 {
+    use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
+    let mut hasher = DefaultHasher::new();
+    id.hash(&mut hasher);
+    hasher.finish()
+}
+
+/// Одна сдача GPU. `src` в пикселях атласа; `None` — вся текстура.
+pub fn draw_quads(tex: &Texture2D, quads: &[Quad]) {
+    let mut vertices = Vec::with_capacity(quads.len() * 4);
+    let mut indices = Vec::with_capacity(quads.len() * 6);
+    let tw = tex.width().max(1.0);
+    let th = tex.height().max(1.0);
+    for q in quads {
+        if q.w.abs() < f32::EPSILON || q.h.abs() < f32::EPSILON {
+            continue;
         }
-    });
-}
-
-/// Закрыть кадр. Возвращает число смен текстуры в нём.
-pub fn end_frame() -> u32 {
-    let n = SWITCHES.with(|s| {
-        let n = s.get();
-        s.set(0);
-        n
-    });
-    LAST.with(|last| last.set(u64::MAX));
-    LAST_SWITCHES.with(|s| s.set(n));
-    FRAMES.with(|f| f.set(f.get().saturating_add(1)));
-    n
-}
-
-pub fn frames() -> u64 {
-    FRAMES.with(|f| f.get())
-}
-
-pub fn last_switches() -> u32 {
-    LAST_SWITCHES.with(|s| s.get())
-}
-
-/// Старый API: кто ещё держит `FrameCounter`, получает те же глобальные цифры.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct FrameCounter {
-    frames: u64,
-}
-
-impl FrameCounter {
-    pub fn new() -> Self {
-        Self { frames: frames() }
+        let (sx, sy, sw, sh) = match q.src {
+            Some(r) => (r.x, r.y, r.w, r.h),
+            None => (0.0, 0.0, tw, th),
+        };
+        let u0 = sx / tw;
+        let v0 = sy / th;
+        let u1 = (sx + sw) / tw;
+        let v1 = (sy + sh) / th;
+        let base = vertices.len() as u16;
+        vertices.push(Vertex::new(q.x, q.y, 0.0, u0, v0, q.color));
+        vertices.push(Vertex::new(q.x + q.w, q.y, 0.0, u1, v0, q.color));
+        vertices.push(Vertex::new(q.x + q.w, q.y + q.h, 0.0, u1, v1, q.color));
+        vertices.push(Vertex::new(q.x, q.y + q.h, 0.0, u0, v1, q.color));
+        indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
     }
-
-    pub fn note_frame(&mut self) {
-        end_frame();
-        self.frames = frames();
+    if vertices.is_empty() {
+        return;
     }
+    record(tex_key(tex.raw_miniquad_id()), (vertices.len() / 4) as u32);
+    draw_mesh(&Mesh { vertices, indices, texture: Some(tex.clone()) });
+}
 
-    pub fn frames(&self) -> u64 {
-        self.frames
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn frame_meter_counts_a_switch_only_on_a_new_texture() {
+        begin_frame();
+        record(1, 2);
+        record(1, 1);
+        record(9, 1);
+        let stats = end_frame();
+        assert_eq!(stats.draws, 3);
+        assert_eq!(stats.quads, 4);
+        assert_eq!(stats.switches, 2);
     }
 }

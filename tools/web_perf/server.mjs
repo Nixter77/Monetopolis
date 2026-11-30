@@ -9,7 +9,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
-export const WASM_RAW_BYTES = 1212606;
+/** Сырой wasm `site/rich-dad-game.wasm` на c2a917d. Не размер production main. */
+export const WASM_RAW_BYTES = 1083488;
 export const DEFAULT_PORT = 8765;
 
 const MIME = {
@@ -70,10 +71,10 @@ export function loadSite(siteDir) {
   const wasm = path.join(root, 'rich-dad-game.wasm');
   if (!fs.existsSync(wasm)) throw new Error(`нет ${wasm}`);
   const size = fs.statSync(wasm).size;
-  // По умолчанию сервер принимает только артефакт baseline (1_212_606).
+  // По умолчанию сервер принимает только wasm этого снимка (c2a917d, 1_083_488).
   // WEB_PERF_ALLOW_REBUILD=1 — замер уже пересобранного site/ интеграции.
   if (process.env.WEB_PERF_ALLOW_REBUILD !== '1' && size !== WASM_RAW_BYTES) {
-    throw new Error(`rich-dad-game.wasm = ${size} байт, ожидалось ${WASM_RAW_BYTES}. Не пересобирайте site/ и не запускайте app/build.sh. Для замера новой сборки: WEB_PERF_ALLOW_REBUILD=1.`);
+    throw new Error(`rich-dad-game.wasm = ${size} байт, ожидалось ${WASM_RAW_BYTES} (c2a917d). Не пересобирайте site/ и не запускайте app/build.sh. Для замера новой сборки: WEB_PERF_ALLOW_REBUILD=1.`);
   }
   const files = new Map();
   walk(root, root, files);

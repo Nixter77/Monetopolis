@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T22:42:58.221Z",
-  "gitRev": "c2a917da072f66e233688568075882fab7552dae",
+  "generatedAt": "2026-11-30T23:18:44.056Z",
+  "gitRev": "b782d8f330afcdd5fdbf61553578a47dff128f6c",
   "playwright": "1.65.1",
   "chromium": "159.0.8154.6",
   "webkit": "27.2",
@@ -69,7 +69,7 @@
           "deleted": 2
         }
       },
-      "elapsedMs": 1098,
+      "elapsedMs": 253,
       "notes": "пустая страница, исходник app/web/rdg_compat.js, не site/ и не production"
     },
     {
@@ -106,7 +106,7 @@
           "deleted": 2
         }
       },
-      "elapsedMs": 232,
+      "elapsedMs": 71,
       "notes": "пустая страница: флаг __rdgQuality не должен менять DPR Chromium"
     },
     {
@@ -152,12 +152,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 174,
+        "n": 167,
         "window_ms": 3000,
-        "avg_ms": 17.3,
+        "avg_ms": 18.2,
         "p50_ms": 16.7,
-        "p95_ms": 16.8,
-        "fps_from_avg": 57.7
+        "p95_ms": 33.3,
+        "fps_from_avg": 55.1
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -169,10 +169,10 @@
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
         "No glBlitFramebuffer function in gl.js",
-        "[.WebGL-0x175c003bd800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x175c003bd800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x175c003bd800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x175c003bd800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        "[.WebGL-0x2fec003c7200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x2fec003c7200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x2fec003c7200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x2fec003c7200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
       ],
       "dialogs": [],
       "httpErrors": [],
@@ -182,7 +182,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5007
+      "elapsedMs": 4255
     },
     {
       "hideExt": false,
@@ -232,16 +232,14 @@
         "avg_ms": 16.1,
         "p50_ms": 16,
         "p95_ms": 17,
-        "fps_from_avg": 62.1
+        "fps_from_avg": 62
       },
       "networkIdle": true,
       "audioErrors": [
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
@@ -275,7 +273,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4759
+      "elapsedMs": 4696
     },
     {
       "hideExt": false,
@@ -320,12 +318,12 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 91,
+        "n": 115,
         "window_ms": 3000,
-        "avg_ms": 33.1,
-        "p50_ms": 32,
-        "p95_ms": 43,
-        "fps_from_avg": 30.2
+        "avg_ms": 26,
+        "p50_ms": 26,
+        "p95_ms": 29,
+        "fps_from_avg": 38.4
       },
       "networkIdle": true,
       "audioErrors": [
@@ -368,7 +366,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4704
+      "elapsedMs": 4678
     },
     {
       "hideExt": false,
@@ -413,12 +411,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 39,
+        "n": 38,
         "window_ms": 3000,
-        "avg_ms": 79.1,
+        "avg_ms": 80.7,
         "p50_ms": 83.3,
-        "p95_ms": 83.5,
-        "fps_from_avg": 12.6
+        "p95_ms": 100,
+        "fps_from_avg": 12.4
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -439,7 +437,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5803
+      "elapsedMs": 5581
     },
     {
       "hideExt": true,
@@ -484,12 +482,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 163,
+        "n": 173,
         "window_ms": 3000,
-        "avg_ms": 18.5,
+        "avg_ms": 17.4,
         "p50_ms": 16.7,
-        "p95_ms": 33.4,
-        "fps_from_avg": 54
+        "p95_ms": 16.8,
+        "fps_from_avg": 57.3
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -510,7 +508,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4422
+      "elapsedMs": 4126
     },
     {
       "hideExt": true,
@@ -555,12 +553,12 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 186,
+        "n": 187,
         "window_ms": 3000,
         "avg_ms": 16.1,
         "p50_ms": 16,
         "p95_ms": 17,
-        "fps_from_avg": 62
+        "fps_from_avg": 62.1
       },
       "networkIdle": true,
       "audioErrors": [
@@ -573,7 +571,6 @@
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
@@ -581,6 +578,7 @@
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed"
       ],
@@ -602,7 +600,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4785
+      "elapsedMs": 4734
     },
     {
       "hideExt": false,
@@ -647,12 +645,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 147,
+        "n": 134,
         "window_ms": 3000,
-        "avg_ms": 20.6,
+        "avg_ms": 22.5,
         "p50_ms": 16.7,
         "p95_ms": 33.4,
-        "fps_from_avg": 48.5
+        "fps_from_avg": 44.4
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -673,7 +671,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4643
+      "elapsedMs": 4837
     },
     {
       "hideExt": false,
@@ -718,12 +716,12 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 187,
+        "n": 186,
         "window_ms": 3000,
-        "avg_ms": 16,
+        "avg_ms": 16.1,
         "p50_ms": 16,
         "p95_ms": 17,
-        "fps_from_avg": 62.3
+        "fps_from_avg": 62.1
       },
       "networkIdle": true,
       "audioErrors": [
@@ -766,7 +764,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4699
+      "elapsedMs": 4796
     },
     {
       "hideExt": false,
@@ -812,12 +810,12 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 94,
+        "n": 99,
         "window_ms": 3000,
-        "avg_ms": 31.9,
-        "p50_ms": 31,
-        "p95_ms": 39,
-        "fps_from_avg": 31.4
+        "avg_ms": 30.2,
+        "p50_ms": 29,
+        "p95_ms": 34,
+        "fps_from_avg": 33.1
       },
       "networkIdle": true,
       "audioErrors": [
@@ -860,7 +858,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4720
+      "elapsedMs": 4676
     },
     {
       "hideExt": false,
@@ -907,12 +905,12 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 149,
+        "n": 102,
         "window_ms": 3000,
-        "avg_ms": 20.2,
-        "p50_ms": 20,
-        "p95_ms": 23,
-        "fps_from_avg": 49.6
+        "avg_ms": 29.5,
+        "p50_ms": 29,
+        "p95_ms": 37,
+        "fps_from_avg": 33.9
       },
       "networkIdle": true,
       "audioErrors": [
@@ -925,6 +923,7 @@
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
+        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
@@ -954,7 +953,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4613
+      "elapsedMs": 4698
     },
     {
       "hideExt": false,
@@ -1001,12 +1000,12 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 98,
+        "n": 96,
         "window_ms": 3000,
-        "avg_ms": 30.6,
-        "p50_ms": 31,
-        "p95_ms": 35,
-        "fps_from_avg": 32.7
+        "avg_ms": 31.3,
+        "p50_ms": 29,
+        "p95_ms": 42,
+        "fps_from_avg": 32
       },
       "networkIdle": true,
       "audioErrors": [
@@ -1049,7 +1048,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4663
+      "elapsedMs": 4687
     },
     {
       "hideExt": false,
@@ -1096,12 +1095,12 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 37,
+        "n": 42,
         "window_ms": 3000,
-        "avg_ms": 82,
-        "p50_ms": 83.3,
-        "p95_ms": 100,
-        "fps_from_avg": 12.2
+        "avg_ms": 72.6,
+        "p50_ms": 66.7,
+        "p95_ms": 83.4,
+        "fps_from_avg": 13.8
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -1122,7 +1121,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 6074
+      "elapsedMs": 5962
     },
     {
       "hideExt": false,
@@ -1167,12 +1166,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 180,
+        "n": 178,
         "window_ms": 3000,
-        "avg_ms": 16.7,
+        "avg_ms": 17.4,
         "p50_ms": 16.7,
         "p95_ms": 16.8,
-        "fps_from_avg": 60
+        "fps_from_avg": 57.4
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -1193,7 +1192,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5986
+      "elapsedMs": 5913
     },
     {
       "hideExt": false,
@@ -1243,7 +1242,7 @@
         "avg_ms": 16.1,
         "p50_ms": 16,
         "p95_ms": 17,
-        "fps_from_avg": 62.1
+        "fps_from_avg": 62.2
       },
       "networkIdle": true,
       "audioErrors": [
@@ -1257,11 +1256,9 @@
         "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
         "Unhandled Promise Rejection: EncodingError: Decoding failed",
         "Failed to decode audio buffer null",
@@ -1285,7 +1282,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 6032
+      "elapsedMs": 5944
     }
   ]
 }

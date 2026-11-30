@@ -2,7 +2,10 @@
 # Сборка wasm-версии в dist/.
 # Работает в bash на Linux и macOS (Intel / Apple Silicon) и при запуске ./build.sh из zsh.
 # Нужно: rustup target add wasm32-unknown-unknown
-# На macOS ALSA не нужна (звук идёт через CoreAudio). wasm-opt (binaryen) опционален.
+# На macOS ALSA не нужна (звук идёт через CoreAudio).
+# wasm-opt обязателен. Зафиксированная версия этого репозитория — binaryen 120
+# (см. docs/WASM_BUILD.md). Другая версия даёт другой модуль; prepare_site.sh
+# тогда оставляет уже закоммиченный wasm, если исходник игры не менялся.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -22,8 +25,8 @@ wasm_magic_ok() {
 optimize_wasm() {
   local src="$1"
   if ! command -v wasm-opt >/dev/null 2>&1; then
-    echo "wasm-opt: нет в PATH, оптимизация пропущена" >&2
-    return 0
+    echo "FAIL: нет wasm-opt. Нужен binaryen (зафиксировано: version 120). См. docs/WASM_BUILD.md" >&2
+    exit 1
   fi
   echo "wasm-opt: $(wasm-opt --version) (документированная версия: binaryen 120, см. docs/WASM_BUILD.md)"
   case "$(wasm-opt --version)" in

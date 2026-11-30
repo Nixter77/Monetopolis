@@ -39,7 +39,7 @@ Service worker ставится **после** скрытия оверлея, ч
 
 ## Service worker и `?nosw=1`
 
-Регистрация: `navigator.serviceWorker.register("sw.js")` только если в адресе **нет** `?nosw=1`. Имя кэша в `sw.js`: `monetopolis-shell-v3-<штамп>`, штамп = первые 12 hex SHA-256 wasm, его пишет `app/build.sh` / `tools/prepare_site.sh` вместо `__RDG_CACHE_STAMP__`. Старые имена кэша удаляются в `activate`. В SHELL есть `rdg_boot.js`. Двойной записи тел в Cache Storage из `index.html` больше нет; `/assets` SW не копит.
+Регистрация: `navigator.serviceWorker.register("sw.js")` только если в адресе **нет** `?nosw=1`. Имя кэша в `sw.js`: `monetopolis-shell-v3-<штамп>`, штамп = первые 12 hex SHA-256 wasm, его пишет `app/build.sh` / `tools/prepare_site.sh` вместо `__RDG_CACHE_STAMP__`. Старые имена кэша удаляются в `activate`. В SHELL есть `rdg_boot.js`. Двойной записи тел в Cache Storage из `index.html` больше нет. `/assets` кэшируется с LRU (лимит 24 URL), wasm в кэше не больше одного.
 
 `?nosw=1` выключает перехват **до** регистрации:
 
@@ -194,3 +194,8 @@ Headless Chrome (SwiftShader), временный сервер: `index.html` / `
 - Без `nosw`, после скрытия оверлея: одна регистрация `sw.js`, `controller === true`.
 
 Не проверялись офлайн-повтор, код 304 после смены файла, реальный Safari, Lighthouse и прод-деплой. Предупреждения бандла про отсутствующие `glRenderbufferStorageMultisample` и соседние функции — старые, это WebGL1, не оболочка.
+
+
+## LRU ассетов (слияние PR #1)
+
+`sw.js` после слияния `integration/gfx-speed-v3` снова считает `/assets/` long-lived (условный revalidate), но обрезает список ключей (`ASSET_LIMIT = 24`, индекс `./rdg-asset-lru`) и удаляет предыдущие wasm из того же кэша. Имя кэша по-прежнему `monetopolis-shell-v3-<12 hex SHA-256 wasm>`, не `monetopolis-shell-v2`.

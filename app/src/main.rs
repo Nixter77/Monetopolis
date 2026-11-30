@@ -72,9 +72,12 @@ async fn main() {
         }
         audio.poll();
         sprites.poll();
+        sprites.publish_draw_uv();
+        ui::batch::begin_frame();
         let (d, tot, ph) = sprites.load_progress();
         storage::report_progress(d, tot, ph);
         draw_splash(&font, View::current(), &sprites);
+        ui::batch::end_frame();
 
         next_frame().await;
         // Звук не держит заставку: в WebKit декод WAV может не ответить вовсе.
@@ -112,12 +115,14 @@ async fn main() {
             app.sprites.request_scene_backgrounds();
         }
         app.sprites.poll();
+        app.sprites.publish_draw_uv();
         app.audio.poll();
         g.mouse = g.v.mouse();
         g.clicked = is_mouse_button_pressed(MouseButton::Left);
         g.colorblind = app.settings.colorblind;
+        ui::batch::begin_frame();
         app.frame(&mut g);
-        let _ = ui::batch::end_frame();
+        ui::batch::end_frame();
         next_frame().await;
     }
 }

@@ -3,7 +3,8 @@
 //! на группу и UV кадра. Иначе прежние отдельные PNG.
 //! `app.rs` по-прежнему получает `&Texture2D` по id: у кадра атласа свой ключ-текстура 1×1,
 //! а рисунок берётся из атласа в `Gfx::texture_tint` (сигнатуру `building_of` не меняем).
-//! Карта UV — `thread_local` без Mutex (игровой цикл однопоточный). Один proxy на уникальный rect.
+//! UV лежит в `Sprites`, не в глобальном `Mutex`: на кадр таблица только читается.
+//! Клиенту — WebP near-lossless 60; на wasm XHR перекодирует его в PNG до load_file.
 use super::{batch, pal, Gfx};
 use macroquad::prelude::*;
 use rdg_core::model::Look;
@@ -12,7 +13,7 @@ use macroquad::experimental::coroutines::{start_coroutine, Coroutine};
 use serde::Deserialize;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
-use std::hash::{Hash, Hasher};
+use std::rc::Rc;
 
 pub struct Sprites {
     pub hero_front: Option<Texture2D>,
@@ -53,6 +54,8 @@ pub struct Sprites {
     pub trap_vacation: Option<Texture2D>,
     /// Имя файла без пути (`bld_t1_lemonade`) или id актива (`t1_shoe_shine`) даёт текстуру.
     bld_named: HashMap<String, Texture2D>,
+    /// Прокси 1×1 -> прямоугольник атласа. Один rect — один прокси, без лока на draw.
+    uv: Rc<RefCell<UvTable>>,
     /// Держим GPU-атласы, пока живы кадры (ключи 1×1 на них ссылаются).
     atlases: Vec<Texture2D>,
     tiers_ready: [bool; 9],
@@ -98,58 +101,114 @@ struct UvSprite {
     src: Rect,
     w: f32,
     h: f32,
+    /// Тексель того же атласа для плоской тени: отдельная текстура снова рвёт батч.
+    flat: Rect,
 }
 
-struct UvStore {
-    by_id: HashMap<macroquad::miniquad::TextureId, UvSprite>,
-    by_rect: HashMap<(u64, u32, u32, u32, u32), Texture2D>,
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+struct PxRect {
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+}
+
+fn px_rect(src: Rect) -> PxRect {
+    PxRect {
+        x: src.x.round() as i32,
+        y: src.y.round() as i32,
+        w: src.w.round() as i32,
+        h: src.h.round() as i32,
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct RectKey {
+    atlas: miniquad::TextureId,
+    px: PxRect,
+}
+
+struct UvTable {
+    by_proxy: HashMap<miniquad::TextureId, UvSprite>,
+    by_rect: HashMap<RectKey, Texture2D>,
+}
+
+impl Default for UvTable {
+    fn default() -> Self {
+        Self { by_proxy: HashMap::new(), by_rect: HashMap::new() }
+    }
 }
 
 thread_local! {
-    static UV: RefCell<UvStore> = RefCell::new(UvStore { by_id: HashMap::new(), by_rect: HashMap::new() });
-}
-
-fn atlas_key(atlas: &Texture2D) -> u64 {
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    atlas.raw_miniquad_id().hash(&mut hasher);
-    hasher.finish()
-}
-
-fn texture_key(tex: &Texture2D) -> u64 {
-    atlas_key(tex)
-}
-
-/// Ключ кадра для `app.rs`: отдельный Texture2D, пиксели остаются в атласе.
-/// Повтор той же пары (атлас, rect) переиспользует уже созданный proxy — без висячих 1×1.
-fn adopt_uv(atlas: &Texture2D, src: Rect, w: f32, h: f32) -> Texture2D {
-    let key = (atlas_key(atlas), src.x.to_bits(), src.y.to_bits(), src.w.to_bits(), src.h.to_bits());
-    UV.with(|slot| {
-        let mut store = slot.borrow_mut();
-        if let Some(existing) = store.by_rect.get(&key) {
-            return existing.clone();
-        }
-        let proxy = Texture2D::from_rgba8(1, 1, &[0, 0, 0, 0]);
-        store.by_id.insert(proxy.raw_miniquad_id(), UvSprite { atlas: atlas.clone(), src, w, h });
-        store.by_rect.insert(key, proxy.clone());
-        proxy
-    })
+    static DRAW_UV: RefCell<Option<Rc<RefCell<UvTable>>>> = RefCell::new(None);
 }
 
 struct Sample {
     tex: Texture2D,
     source: Option<Rect>,
+    flat: Rect,
     w: f32,
     h: f32,
 }
 
 fn sample_of(tex: &Texture2D) -> Sample {
-    UV.with(|slot| {
-        if let Some(s) = slot.borrow().by_id.get(&tex.raw_miniquad_id()) {
-            Sample { tex: s.atlas.clone(), source: Some(s.src), w: s.w, h: s.h }
-        } else {
-            Sample { tex: tex.clone(), source: None, w: tex.width().max(1.0), h: tex.height().max(1.0) }
+    let id = tex.raw_miniquad_id();
+    let found = DRAW_UV.with(|slot| {
+        let slot = slot.borrow();
+        let rc = slot.as_ref()?;
+        let table = rc.borrow();
+        let sprite = table.by_proxy.get(&id)?;
+        Some(Sample {
+            tex: sprite.atlas.clone(),
+            source: Some(sprite.src),
+            flat: sprite.flat,
+            w: sprite.w,
+            h: sprite.h,
+        })
+    });
+    if let Some(sample) = found {
+        return sample;
+    }
+    let w = tex.width().max(1.0);
+    let h = tex.height().max(1.0);
+    Sample {
+        tex: tex.clone(),
+        source: None,
+        flat: Rect::new(w * 0.5, h * 0.5, 0.01, 0.01),
+        w,
+        h,
+    }
+}
+
+/// Ближний к белому непрозрачный тексель кадра. Тень красится им и не меняет текстуру.
+fn flat_texel(img: &Image, src: Rect) -> Rect {
+    let x0 = src.x.max(0.0) as u32;
+    let y0 = src.y.max(0.0) as u32;
+    let x1 = ((src.x + src.w).min(img.width as f32)).max(src.x) as u32;
+    let y1 = ((src.y + src.h).min(img.height as f32)).max(src.y) as u32;
+    let mut best: Option<(u32, u32, f32)> = None;
+    let mut y = y0;
+    while y < y1 {
+        let mut x = x0;
+        while x < x1 {
+            let c = img.get_pixel(x, y);
+            if c.a > 0.9 {
+                let lum = c.r + c.g + c.b;
+                if lum > 2.7 {
+                    return Rect::new(x as f32 + 0.5, y as f32 + 0.5, 0.01, 0.01);
+                }
+                if best.map(|(_, _, b)| lum > b).unwrap_or(true) {
+                    best = Some((x, y, lum));
+                }
+            }
+            x += 8;
         }
-    })
+        y += 8;
+    }
+    if let Some((x, y, _)) = best {
+        return Rect::new(x as f32 + 0.5, y as f32 + 0.5, 0.01, 0.01);
+    }
+    Rect::new(src.x + src.w * 0.5, src.y + src.h * 0.5, 0.01, 0.01)
 }
 
 #[derive(Deserialize)]
@@ -227,6 +286,33 @@ fn filter_of(_name: &str) -> FilterMode {
     FilterMode::Linear
 }
 
+fn is_webp(bytes: &[u8]) -> bool {
+    bytes.len() >= 12 && bytes.starts_with(b"RIFF") && bytes[8..12] == *b"WEBP"
+}
+
+/// Ширина и высота LE u32, затем RGBA8 (на случай транскода в сырой блоб).
+/// PNG сюда не попадает: длина пикселей не совпадёт с заголовком.
+fn image_from_rgba_blob(bytes: &[u8]) -> Option<Image> {
+    if bytes.len() < 8 {
+        return None;
+    }
+    let w = u32::from_le_bytes(bytes[0..4].try_into().ok()?);
+    let h = u32::from_le_bytes(bytes[4..8].try_into().ok()?);
+    if w == 0 || h == 0 || w > u32::from(u16::MAX) || h > u32::from(u16::MAX) {
+        return None;
+    }
+    let px = &bytes[8..];
+    let need = (w as usize).checked_mul(h as usize)?.checked_mul(4)?;
+    if px.len() != need {
+        return None;
+    }
+    Some(Image {
+        bytes: px.to_vec(),
+        width: w as u16,
+        height: h as u16,
+    })
+}
+
 /// PNG через `Image` (Result). Не `Texture2D::from_file_with_format`: тот паникует на битом файле.
 fn texture_from_png_bytes(bytes: &[u8], filter: FilterMode) -> Option<Texture2D> {
     let img = Image::from_file_with_format(bytes, Some(ImageFormat::Png)).ok()?;
@@ -238,12 +324,8 @@ fn texture_from_png_bytes(bytes: &[u8], filter: FilterMode) -> Option<Texture2D>
     Some(tex)
 }
 
-fn is_webp(bytes: &[u8]) -> bool {
-    bytes.len() >= 12 && bytes.starts_with(b"RIFF") && bytes[8..12] == *b"WEBP"
-}
-
 #[cfg(not(target_arch = "wasm32"))]
-fn texture_from_webp_bytes(bytes: &[u8], filter: FilterMode) -> Option<Texture2D> {
+fn image_from_webp_bytes(bytes: &[u8]) -> Option<Image> {
     let mut dec = image_webp::WebPDecoder::new(std::io::Cursor::new(bytes)).ok()?;
     let (w, h) = dec.dimensions();
     if w == 0 || h == 0 || w > 4096 || h > 4096 {
@@ -265,23 +347,47 @@ fn texture_from_webp_bytes(bytes: &[u8], filter: FilterMode) -> Option<Texture2D
     if (w as usize) * (h as usize) * 4 != rgba.len() {
         return None;
     }
-    let tex = Texture2D::from_rgba8(w as u16, h as u16, &rgba);
-    tex.set_filter(filter);
-    Some(tex)
+    Some(Image { bytes: rgba, width: w as u16, height: h as u16 })
 }
 
 #[cfg(target_arch = "wasm32")]
-fn texture_from_webp_bytes(_bytes: &[u8], _filter: FilterMode) -> Option<Texture2D> {
-    // На wasm XHR/fetch в index.html перекодирует .webp в PNG до load_file.
+fn image_from_webp_bytes(_bytes: &[u8]) -> Option<Image> {
+    // На wasm XHR в index.html перекодирует .webp в PNG до load_file.
     None
 }
 
-fn texture_from_image_bytes(bytes: &[u8], filter: FilterMode) -> Option<Texture2D> {
-    if is_webp(bytes) {
-        texture_from_webp_bytes(bytes, filter)
-    } else {
-        texture_from_png_bytes(bytes, filter)
+fn image_from_bytes(bytes: &[u8]) -> Option<Image> {
+    if let Some(img) = image_from_rgba_blob(bytes) {
+        return Some(img);
     }
+    if is_webp(bytes) {
+        return image_from_webp_bytes(bytes);
+    }
+    Image::from_file_with_format(bytes, Some(ImageFormat::Png)).ok()
+}
+
+async fn load_atlas_payload(stem: String) -> Option<(Vec<u8>, AtlasFile)> {
+    let mut text = None;
+    let mut dir = String::new();
+    for cand in atlas_json_candidates(&stem) {
+        if let Some(bytes) = read_bytes(&cand).await {
+            if let Ok(s) = String::from_utf8(bytes) {
+                text = Some(s);
+                dir = parent_dir(&cand);
+                break;
+            }
+        }
+    }
+    let text = text?;
+    let doc: AtlasFile = serde_json::from_str(&text).ok()?;
+    for image_path in atlas_image_paths(&dir, &doc) {
+        if let Some(bytes) = read_bytes(&image_path).await {
+            if !bytes.is_empty() {
+                return Some((bytes, doc));
+            }
+        }
+    }
+    None
 }
 
 fn join_atlas_path(dir: &str, name: &str) -> String {
@@ -308,30 +414,6 @@ fn atlas_image_paths(dir: &str, doc: &AtlasFile) -> Vec<String> {
     }
     out.push(join_atlas_path(dir, png));
     out
-}
-
-async fn load_atlas_payload(stem: String) -> Option<(Vec<u8>, AtlasFile)> {
-    let mut text = None;
-    let mut dir = String::new();
-    for cand in atlas_json_candidates(&stem) {
-        if let Some(bytes) = read_bytes(&cand).await {
-            if let Ok(s) = String::from_utf8(bytes) {
-                text = Some(s);
-                dir = parent_dir(&cand);
-                break;
-            }
-        }
-    }
-    let text = text?;
-    let doc: AtlasFile = serde_json::from_str(&text).ok()?;
-    for image_path in atlas_image_paths(&dir, &doc) {
-        if let Some(bytes) = read_bytes(&image_path).await {
-            if !bytes.is_empty() {
-                return Some((bytes, doc));
-            }
-        }
-    }
-    None
 }
 
 fn loose_fallback(rel: &str) -> Option<&'static str> {
@@ -488,6 +570,7 @@ impl Sprites {
             trap_car: None,
             trap_vacation: None,
             bld_named: HashMap::new(),
+            uv: Rc::new(RefCell::new(UvTable::default())),
             atlases: Vec::new(),
             tiers_ready: [false; 9],
             scene_bgs: false,
@@ -502,6 +585,15 @@ impl Sprites {
         }
     }
 
+    /// Титул: фон титула, UI, герой и портреты (мелкие). Здания и фоны доски — не здесь.
+    #[allow(dead_code)]
+    pub async fn load_boot() -> Sprites {
+        let mut s = Sprites::blank();
+        s.start_boot();
+        s.finish_blocking().await;
+        s
+    }
+
     pub fn start_boot(&mut self) {
         self.request_atlas("boot_ui", AfterAtlas::BootUi, true, false);
         self.request_atlas("boot_characters", AfterAtlas::BootChars, true, false);
@@ -510,6 +602,11 @@ impl Sprites {
 
     pub fn boot_ready(&self) -> bool {
         self.boot_open == 0
+    }
+
+    /// Кадр читает эту таблицу. Пишет её только `poll`, до отрисовки.
+    pub fn publish_draw_uv(&self) {
+        DRAW_UV.with(|slot| *slot.borrow_mut() = Some(Rc::clone(&self.uv)));
     }
 
     /// (готово, всего, фаза 0=boot, 1=сцена, 2=прочее). Для полосы загрузки.
@@ -826,15 +923,87 @@ impl Sprites {
         }
     }
 
+    /// Один прокси на прямоугольник. `bld_*` и id вида не получают второй 1×1.
+    fn adopt_uv(&mut self, atlas: &Texture2D, src: Rect, w: f32, h: f32, flat: Rect) -> Texture2D {
+        let key = RectKey { atlas: atlas.raw_miniquad_id(), px: px_rect(src) };
+        if let Some(existing) = self.uv.borrow().by_rect.get(&key) {
+            return existing.clone();
+        }
+        let proxy = Texture2D::from_rgba8(1, 1, &[0, 0, 0, 0]);
+        let id = proxy.raw_miniquad_id();
+        let mut uv = self.uv.borrow_mut();
+        uv.by_proxy.insert(id, UvSprite { atlas: atlas.clone(), src, w, h, flat });
+        uv.by_rect.insert(key, proxy.clone());
+        proxy
+    }
+
+    /// Прокси, который больше ни на что не ссылается, уходит из таблицы. Иначе id переиспользуется и UV врёт.
+    fn retire(&mut self, old: Texture2D) {
+        let id = old.raw_miniquad_id();
+        if self.holds(id) {
+            return;
+        }
+        let mut uv = self.uv.borrow_mut();
+        let Some(sprite) = uv.by_proxy.remove(&id) else { return };
+        let key = RectKey { atlas: sprite.atlas.raw_miniquad_id(), px: px_rect(sprite.src) };
+        if uv.by_rect.get(&key).is_some_and(|tex| tex.raw_miniquad_id() == id) {
+            uv.by_rect.remove(&key);
+        }
+    }
+
+    /// Зеркала `bld_t*` не считаем: они копия `bld_named` и обновятся в `fill_building_slots`.
+    fn holds(&self, id: miniquad::TextureId) -> bool {
+        let opt = |tex: &Option<Texture2D>| tex.as_ref().is_some_and(|tex| tex.raw_miniquad_id() == id);
+        if self.arch.iter().any(|tex| opt(tex)) {
+            return true;
+        }
+        opt(&self.hero_front)
+            || opt(&self.hero_back)
+            || opt(&self.hero_happy)
+            || opt(&self.hero_rich)
+            || opt(&self.hero_worried)
+            || opt(&self.hero_bankrupt)
+            || opt(&self.realtor)
+            || opt(&self.monty)
+            || opt(&self.bg_title)
+            || opt(&self.bg_meadow)
+            || opt(&self.bg_street)
+            || opt(&self.bg_city)
+            || opt(&self.bg_market)
+            || opt(&self.ic_coin)
+            || opt(&self.ic_flow)
+            || opt(&self.ic_expense)
+            || opt(&self.ic_calendar)
+            || opt(&self.ic_market)
+            || opt(&self.ic_portfolio)
+            || opt(&self.ic_events)
+            || opt(&self.ic_trophy)
+            || opt(&self.ic_wheel)
+            || opt(&self.ic_bank)
+            || opt(&self.badge_flagship)
+            || opt(&self.trap_car)
+            || opt(&self.trap_vacation)
+            || self.bld_named.values().any(|tex| tex.raw_miniquad_id() == id)
+    }
+
     fn install_atlas_bytes(&mut self, bytes: &[u8], doc: AtlasFile) -> bool {
-        let Some(tex) = texture_from_image_bytes(bytes, filter_of(&doc.meta.filter)) else {
+        let Some(img) = image_from_bytes(bytes) else {
             return false;
         };
-        let tw = f64::from(tex.width());
-        let th = f64::from(tex.height());
+        self.install_atlas_image(img, doc)
+    }
+
+    fn install_atlas_image(&mut self, img: Image, doc: AtlasFile) -> bool {
+        if img.width == 0 || img.height == 0 {
+            return false;
+        }
+        let tw = f64::from(img.width);
+        let th = f64::from(img.height);
         if (doc.meta.size.w - tw).abs() > 1.0 || (doc.meta.size.h - th).abs() > 1.0 {
             return false;
         }
+        let tex = Texture2D::from_image(&img);
+        tex.set_filter(filter_of(&doc.meta.filter));
         self.atlases.push(tex.clone());
         for (key, fr) in doc.frames {
             if fr.rotated || fr.frame.w <= 0.0 || fr.frame.h <= 0.0 {
@@ -848,7 +1017,8 @@ impl Sprites {
                 _ => (fr.frame.w as f32, fr.frame.h as f32),
             };
             let src = Rect::new(fr.frame.x as f32, fr.frame.y as f32, fr.frame.w as f32, fr.frame.h as f32);
-            let proxy = adopt_uv(&tex, src, lw, lh);
+            let flat = flat_texel(&img, src);
+            let proxy = self.adopt_uv(&tex, src, lw, lh, flat);
             self.apply_frame(&key, proxy);
         }
         self.fill_building_slots();
@@ -866,61 +1036,67 @@ impl Sprites {
             "char_rival_farmer" | "char_archetype_farmer" => Some(4),
             _ => None,
         };
-        if let Some(i) = arch {
-            if placeholder {
-                if self.arch[i].is_none() {
-                    self.arch[i] = Some(tex);
-                }
+        let dropped = if let Some(i) = arch {
+            if placeholder && self.arch[i].is_some() {
+                Some(tex)
             } else {
-                self.arch[i] = Some(tex);
+                self.arch[i].replace(tex)
             }
-            return;
-        }
-        match stem {
-            "char_hero_front" => self.hero_front = Some(tex),
-            "char_hero_back" => {
-                if placeholder {
-                    if self.hero_back.is_none() {
-                        self.hero_back = Some(tex);
+        } else {
+            match stem {
+                "char_hero_front" => self.hero_front.replace(tex),
+                "char_hero_back" => {
+                    if placeholder && self.hero_back.is_some() {
+                        Some(tex)
+                    } else {
+                        self.hero_back.replace(tex)
                     }
-                } else {
-                    self.hero_back = Some(tex);
+                }
+                "char_hero_happy" => self.hero_happy.replace(tex),
+                "char_hero_rich" => self.hero_rich.replace(tex),
+                "char_hero_worried" => self.hero_worried.replace(tex),
+                "char_hero_bankrupt" => self.hero_bankrupt.replace(tex),
+                "char_npc_realtor" => self.realtor.replace(tex),
+                "char_npc_monty" => self.monty.replace(tex),
+                "bg_title" => self.bg_title.replace(tex),
+                "bg_board_meadow" => self.bg_meadow.replace(tex),
+                "bg_board_street" => self.bg_street.replace(tex),
+                "bg_board_city" => self.bg_city.replace(tex),
+                "bg_market" => self.bg_market.replace(tex),
+                "ui_icon_coin" => self.ic_coin.replace(tex),
+                "ui_icon_flow" => self.ic_flow.replace(tex),
+                "ui_icon_expense" => self.ic_expense.replace(tex),
+                "ui_icon_calendar" => self.ic_calendar.replace(tex),
+                "ui_icon_market" => self.ic_market.replace(tex),
+                "ui_icon_portfolio" => self.ic_portfolio.replace(tex),
+                "ui_icon_events" => self.ic_events.replace(tex),
+                "ui_icon_trophy" => self.ic_trophy.replace(tex),
+                "ui_icon_wheel" => self.ic_wheel.replace(tex),
+                "ui_icon_bank" => self.ic_bank.replace(tex),
+                "ui_badge_flagship" => self.badge_flagship.replace(tex),
+                "ui_trap_car" => self.trap_car.replace(tex),
+                "ui_trap_vacation" => self.trap_vacation.replace(tex),
+                _ => {
+                    self.insert_building(stem, tex);
+                    None
                 }
             }
-            "char_hero_happy" => self.hero_happy = Some(tex),
-            "char_hero_rich" => self.hero_rich = Some(tex),
-            "char_hero_worried" => self.hero_worried = Some(tex),
-            "char_hero_bankrupt" => self.hero_bankrupt = Some(tex),
-            "char_npc_realtor" => self.realtor = Some(tex),
-            "char_npc_monty" => self.monty = Some(tex),
-            "bg_title" => self.bg_title = Some(tex),
-            "bg_board_meadow" => self.bg_meadow = Some(tex),
-            "bg_board_street" => self.bg_street = Some(tex),
-            "bg_board_city" => self.bg_city = Some(tex),
-            "bg_market" => self.bg_market = Some(tex),
-            "ui_icon_coin" => self.ic_coin = Some(tex),
-            "ui_icon_flow" => self.ic_flow = Some(tex),
-            "ui_icon_expense" => self.ic_expense = Some(tex),
-            "ui_icon_calendar" => self.ic_calendar = Some(tex),
-            "ui_icon_market" => self.ic_market = Some(tex),
-            "ui_icon_portfolio" => self.ic_portfolio = Some(tex),
-            "ui_icon_events" => self.ic_events = Some(tex),
-            "ui_icon_trophy" => self.ic_trophy = Some(tex),
-            "ui_icon_wheel" => self.ic_wheel = Some(tex),
-            "ui_icon_bank" => self.ic_bank = Some(tex),
-            "ui_badge_flagship" => self.badge_flagship = Some(tex),
-            "ui_trap_car" => self.trap_car = Some(tex),
-            "ui_trap_vacation" => self.trap_vacation = Some(tex),
-            _ => self.insert_building(stem, tex),
+        };
+        if let Some(old) = dropped {
+            self.retire(old);
         }
     }
 
     fn insert_building(&mut self, name: &str, tex: Texture2D) {
-        self.bld_named.insert(name.to_string(), tex.clone());
+        if let Some(old) = self.bld_named.insert(name.to_string(), tex.clone()) {
+            self.retire(old);
+        }
         // `bld_t1_lemonade` кладётся ещё как `t1_lemonade`. Силуэт `bld_t2` не алиасим в `t2`.
         if name.matches('_').count() >= 2 {
             if let Some(id) = name.strip_prefix("bld_") {
-                self.bld_named.insert(id.to_string(), tex);
+                if let Some(old) = self.bld_named.insert(id.to_string(), tex) {
+                    self.retire(old);
+                }
             }
         }
     }
@@ -1097,17 +1273,16 @@ impl Gfx {
 
     pub fn texture_tint(&self, tex: &Texture2D, x: f32, y: f32, w: f32, h: f32, tint: Color) {
         let sample = sample_of(tex);
-        batch::note_texture(texture_key(&sample.tex));
-        draw_texture_ex(
+        batch::draw_quads(
             &sample.tex,
-            self.tx(x),
-            self.ty(y),
-            tint,
-            DrawTextureParams {
-                dest_size: Some(vec2(w * self.v.s, h * self.v.s)),
-                source: sample.source,
-                ..Default::default()
-            },
+            &[batch::Quad {
+                x: self.tx(x),
+                y: self.ty(y),
+                w: w * self.v.s,
+                h: h * self.v.s,
+                src: sample.source,
+                color: tint,
+            }],
         );
     }
 
@@ -1188,13 +1363,33 @@ impl Gfx {
         let x = cx - w * 0.5;
         let y = foot_y - h;
         if shadow_alpha > 0.0 {
-            self.panel(
-                cx - w * 0.34,
-                foot_y - 7.0,
-                w * 0.68,
-                14.0,
-                Color { a: shadow_alpha, ..pal::INK },
+            // Тень и спрайт — одна текстура, одна сдача. Раньше плашка была без текстуры и рвала батч.
+            let sx = cx - w * 0.34;
+            let sy = foot_y - 7.0;
+            let sw = w * 0.68;
+            let sh = 14.0;
+            batch::draw_quads(
+                &sample.tex,
+                &[
+                    batch::Quad {
+                        x: self.tx(sx),
+                        y: self.ty(sy),
+                        w: sw * self.v.s,
+                        h: sh * self.v.s,
+                        src: Some(sample.flat),
+                        color: Color { a: shadow_alpha, ..pal::INK },
+                    },
+                    batch::Quad {
+                        x: self.tx(x),
+                        y: self.ty(y),
+                        w: w * self.v.s,
+                        h: h * self.v.s,
+                        src: sample.source,
+                        color: tint,
+                    },
+                ],
             );
+            return (x, y, w, h);
         }
         self.texture_tint(tex, x, y, w, h, tint);
         (x, y, w, h)
@@ -1242,27 +1437,43 @@ mod atlas_decode_tests {
     use super::*;
 
     #[test]
+    fn rgba_blob_is_one_pixel_and_png_magic_is_not() {
+        assert!(image_from_rgba_blob(b"").is_none());
+        assert!(image_from_rgba_blob(b"\x89PNG\r\n\x1a\n").is_none());
+        let img = image_from_rgba_blob(&[1, 0, 0, 0, 1, 0, 0, 0, 9, 8, 7, 6]).unwrap();
+        assert_eq!((img.width, img.height), (1, 1));
+        assert_eq!(img.bytes, vec![9, 8, 7, 6]);
+    }
+
+    #[test]
     fn garbage_png_bytes_do_not_panic() {
         assert!(Image::from_file_with_format(b"not a png", Some(ImageFormat::Png)).is_err());
         assert!(Image::from_file_with_format(b"\x89PNG\r\n\x1a\ntruncated", Some(ImageFormat::Png)).is_err());
         assert!(texture_from_png_bytes(b"????", FilterMode::Nearest).is_none());
-        assert!(texture_from_image_bytes(b"????", FilterMode::Linear).is_none());
-        assert!(texture_from_webp_bytes(b"RIFF????WEBP", FilterMode::Linear).is_none());
+    }
+
+    #[test]
+    fn one_proxy_key_for_bld_and_species_rect() {
+        let lemonade = px_rect(Rect::new(1.0, 261.0, 256.0, 256.0));
+        let same = px_rect(Rect::new(1.0, 261.0, 256.0, 256.0));
+        let newspaper = px_rect(Rect::new(261.0, 261.0, 256.0, 256.0));
+        assert_eq!(lemonade, same);
+        assert_ne!(lemonade, newspaper);
     }
 
     #[test]
     fn tiny_lossless_webp_decodes() {
-        // 2×2 lossless WebP, записанный Pillow: красный, зелёный, полупрозрачный синий, прозрачный.
+        // 1x1 opaque red, lossless WebP.
         const WEBP: &[u8] = &[
-            82,73,70,70,52,0,0,0,87,69,66,80,86,80,56,76,39,0,0,0,47,1,64,0,16,31,32,16,72,218,31,122,13,1,65,145,255,163,205,191,128,36,161,233,45,55,134,21,116,40,72,219,128,69,251,139,232,127,232,0,
+            0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
+            0x56, 0x50, 0x38, 0x4c, 0x18, 0x00, 0x00, 0x00, 0x2f, 0x00, 0x00, 0x00,
+            0x10, 0x07, 0x10, 0xfd, 0x8f, 0xfe, 0x07, 0x22, 0xa2, 0xea, 0x01, 0x45,
+            0x9c, 0x00, 0x00, 0xee, 0x87, 0x08, 0x02, 0x01,
         ];
         assert!(is_webp(WEBP));
-        let mut dec = image_webp::WebPDecoder::new(std::io::Cursor::new(WEBP)).expect("webp header");
-        assert_eq!(dec.dimensions(), (2, 2));
-        assert!(dec.has_alpha());
-        let mut buf = vec![0u8; dec.output_buffer_size().unwrap()];
-        dec.read_image(&mut buf).expect("decode");
-        assert_eq!(&buf[0..4], &[255, 0, 0, 255]);
-        assert_eq!(&buf[4..8], &[0, 255, 0, 255]);
+        let img = image_from_bytes(WEBP).expect("webp");
+        assert_eq!((img.width, img.height), (1, 1));
+        assert_eq!(&img.bytes, &[255, 0, 0, 255]);
+        assert!(image_from_bytes(b"RIFF????WEBP").is_none());
     }
 }
