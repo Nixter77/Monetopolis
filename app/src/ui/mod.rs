@@ -2,6 +2,7 @@
 //! под окно с сохранением 16:9 (letterbox). GDD §4: база 640×360 ×2 = 1280×720.
 pub mod app;
 pub mod audio;
+pub mod batch;
 pub mod fx;
 pub mod sprites;
 pub mod storage;
