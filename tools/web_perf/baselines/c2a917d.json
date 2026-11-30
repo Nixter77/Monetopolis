@@ -1,0 +1,2368 @@
+{
+  "schemaVersion": 2,
+  "id": "c2a917d",
+  "git": "c2a917da072f66e233688568075882fab7552dae",
+  "measuredAt": "2026-11-30T21:42:01.395Z",
+  "url": "http://127.0.0.1:8765/",
+  "machine": {
+    "platform": "darwin",
+    "release": "24.6.0",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz",
+    "macos": "15.7.4"
+  },
+  "node": "v26.0.0",
+  "playwright": "1.65.1",
+  "browsers": {
+    "chromium": "159.0.8154.6",
+    "webkit": "27.2"
+  },
+  "site": {
+    "wasmRaw": 1083488,
+    "wasmGzip9": 438955,
+    "files": 206,
+    "rawBytes": 30552403
+  },
+  "runs": [
+    {
+      "schemaVersion": 2,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T21:26:22.315Z",
+      "browserVersion": "159.0.8154.6",
+      "profile": {
+        "browser": "chromium",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 1,
+        "network": "online",
+        "shieldsSim": "off",
+        "pass": "fps",
+        "delayMs": 0,
+        "networkApplied": true
+      },
+      "playableMs": 2137.2,
+      "canvasMs": 1499.2,
+      "transfer": {
+        "criticalCompressed": 3057460,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (html, js, wasm, атласы, прочее). transferSize включает заголовки ответа. resources — все записи к концу сценария, включая атласы сцены после титула.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 439255,
+            "encodedBodySize": 438955,
+            "decodedBodySize": 1083488,
+            "compressed": 439255,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 0,
+            "transferSize": 0,
+            "encodedBodySize": 0,
+            "decodedBodySize": 0,
+            "compressed": 0,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 1,
+            "transferSize": 2060,
+            "encodedBodySize": 1760,
+            "decodedBodySize": 2248,
+            "compressed": 2060,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "resources": {
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 439255,
+            "encodedBodySize": 438955,
+            "decodedBodySize": 1083488,
+            "compressed": 439255,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 10,
+            "transferSize": 4782384,
+            "encodedBodySize": 4779384,
+            "decodedBodySize": 4790837,
+            "compressed": 4782384,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 1,
+            "transferSize": 2060,
+            "encodedBodySize": 1760,
+            "decodedBodySize": 2248,
+            "compressed": 2060,
+            "transferSizeZero": 0
+          }
+        },
+        "compressed": 7839844
+      },
+      "wasm": {
+        "raw": 1083488,
+        "gzip": 438955,
+        "brotli": null,
+        "encodedBodySize": 438955,
+        "decodedBodySize": 1083488,
+        "transferSize": 439255,
+        "contentEncoding": "gzip"
+      },
+      "wasmRequests": 1,
+      "titleFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 16.7,
+        "p95": 17.5,
+        "max": 17.8,
+        "fps": 59.88,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "boardFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 16.7,
+        "p95": 17.2,
+        "max": 17.7,
+        "fps": 59.88,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 268,
+        "avg": 18.6,
+        "p50": 18,
+        "p95": 27.7,
+        "max": 33.1,
+        "fps": 55.4,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "cap": {
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "__rdgDprCap": null,
+        "__rdgQuality": null,
+        "cssWidth": 1280,
+        "cssHeight": 720,
+        "pixels": 921600,
+        "pixelBudget": 5000000,
+        "overBudget": false,
+        "renderer": "ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)"
+      },
+      "gpu": {
+        "renderer": "ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "swiftShader": false
+      },
+      "blackFrames": null,
+      "inputToVisual": {
+        "n": 15,
+        "p50": 2.3,
+        "p95": 4.2,
+        "max": 4.8,
+        "method": "readPixels-raf"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "boardPerFrame": null,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": [],
+        "webgl": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1083488, gzip 438955 байт; PNG без gzip (не уменьшаются)",
+        "chromium: headless + ANGLE Metal (не SwiftShader)",
+        "playable: лоадер скрыт, у canvas width/height > 0, видна «Новая игра»",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "webgl: ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "backing 1280x720 dpr=1 cap=нет quality=нет px=921600 budget=5000000 over=false",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "boardFrame: 5000 мс rAF на доске после профессии, до клика «Рынок»",
+        "input-to-visual: readPixels области шапки в конце rAF (после кадра игры), порог смены 22% пикселей",
+        "wasm content-encoding: gzip",
+        "запросов .wasm: 1"
+      ],
+      "id": "chromium-1280x720-dpr1"
+    },
+    {
+      "schemaVersion": 2,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T21:27:08.986Z",
+      "browserVersion": "159.0.8154.6",
+      "profile": {
+        "browser": "chromium",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 2,
+        "network": "online",
+        "shieldsSim": "off",
+        "pass": "fps",
+        "delayMs": 0,
+        "networkApplied": true
+      },
+      "playableMs": 3086.7,
+      "canvasMs": 1317.8,
+      "transfer": {
+        "criticalCompressed": 3057460,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (html, js, wasm, атласы, прочее). transferSize включает заголовки ответа. resources — все записи к концу сценария, включая атласы сцены после титула.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 439255,
+            "encodedBodySize": 438955,
+            "decodedBodySize": 1083488,
+            "compressed": 439255,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 0,
+            "transferSize": 0,
+            "encodedBodySize": 0,
+            "decodedBodySize": 0,
+            "compressed": 0,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 1,
+            "transferSize": 2060,
+            "encodedBodySize": 1760,
+            "decodedBodySize": 2248,
+            "compressed": 2060,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "resources": {
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 439255,
+            "encodedBodySize": 438955,
+            "decodedBodySize": 1083488,
+            "compressed": 439255,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 10,
+            "transferSize": 4782384,
+            "encodedBodySize": 4779384,
+            "decodedBodySize": 4790837,
+            "compressed": 4782384,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 1,
+            "transferSize": 2060,
+            "encodedBodySize": 1760,
+            "decodedBodySize": 2248,
+            "compressed": 2060,
+            "transferSizeZero": 0
+          }
+        },
+        "compressed": 7839844
+      },
+      "wasm": {
+        "raw": 1083488,
+        "gzip": 438955,
+        "brotli": null,
+        "encodedBodySize": 438955,
+        "decodedBodySize": 1083488,
+        "transferSize": 439255,
+        "contentEncoding": "gzip"
+      },
+      "wasmRequests": 1,
+      "titleFrame": {
+        "n": 201,
+        "avg": 24.8,
+        "p50": 24.6,
+        "p95": 34.3,
+        "max": 38.8,
+        "fps": 40.65,
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "boardFrame": {
+        "n": 126,
+        "avg": 39.5,
+        "p50": 38.7,
+        "p95": 48.1,
+        "max": 54.3,
+        "fps": 25.84,
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 90,
+        "avg": 55.2,
+        "p50": 53.9,
+        "p95": 65.1,
+        "max": 70.3,
+        "fps": 18.54,
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "cap": {
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "devicePixelRatio": 2,
+        "__rdgDprCap": null,
+        "__rdgQuality": null,
+        "cssWidth": 1280,
+        "cssHeight": 720,
+        "pixels": 3686400,
+        "pixelBudget": 5000000,
+        "overBudget": false,
+        "renderer": "ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)"
+      },
+      "gpu": {
+        "renderer": "ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "swiftShader": false
+      },
+      "blackFrames": null,
+      "inputToVisual": {
+        "n": 15,
+        "p50": 2.5,
+        "p95": 4,
+        "max": 4.1,
+        "method": "readPixels-raf"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "boardPerFrame": null,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": [],
+        "webgl": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1083488, gzip 438955 байт; PNG без gzip (не уменьшаются)",
+        "chromium: headless + ANGLE Metal (не SwiftShader)",
+        "playable: лоадер скрыт, у canvas width/height > 0, видна «Новая игра»",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "webgl: ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "backing 2560x1440 dpr=2 cap=нет quality=нет px=3686400 budget=5000000 over=false",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "boardFrame: 5000 мс rAF на доске после профессии, до клика «Рынок»",
+        "input-to-visual: readPixels области шапки в конце rAF (после кадра игры), порог смены 22% пикселей",
+        "wasm content-encoding: gzip",
+        "запросов .wasm: 1"
+      ],
+      "id": "chromium-1280x720-dpr2"
+    },
+    {
+      "schemaVersion": 2,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T21:38:53.906Z",
+      "browserVersion": "27.2",
+      "profile": {
+        "browser": "webkit",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 1,
+        "network": "online",
+        "shieldsSim": "off",
+        "pass": "fps",
+        "delayMs": 0,
+        "networkApplied": true
+      },
+      "playableMs": 1831,
+      "canvasMs": 1402,
+      "transfer": {
+        "criticalCompressed": 3497696,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (html, js, wasm, атласы, прочее). transferSize включает заголовки ответа. resources — все записи к концу сценария, включая атласы сцены после титула.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 2,
+            "transferSize": 878510,
+            "encodedBodySize": 877910,
+            "decodedBodySize": 2166976,
+            "compressed": 878510,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 0,
+            "transferSize": 0,
+            "encodedBodySize": 0,
+            "decodedBodySize": 0,
+            "compressed": 0,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 2,
+            "transferSize": 3041,
+            "encodedBodySize": 2441,
+            "decodedBodySize": 2929,
+            "compressed": 3041,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "resources": {
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 2,
+            "transferSize": 878510,
+            "encodedBodySize": 877910,
+            "decodedBodySize": 2166976,
+            "compressed": 878510,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 10,
+            "transferSize": 4782384,
+            "encodedBodySize": 4779384,
+            "decodedBodySize": 4790837,
+            "compressed": 4782384,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 2,
+            "transferSize": 3041,
+            "encodedBodySize": 2441,
+            "decodedBodySize": 2929,
+            "compressed": 3041,
+            "transferSizeZero": 0
+          }
+        },
+        "compressed": 8280080
+      },
+      "wasm": {
+        "raw": 1083488,
+        "gzip": 438955,
+        "brotli": null,
+        "encodedBodySize": 438955,
+        "decodedBodySize": 1083488,
+        "transferSize": 439255,
+        "contentEncoding": "gzip"
+      },
+      "wasmRequests": 2,
+      "wasmRequestUrls": [
+        "http://127.0.0.1:8765/rich-dad-game.wasm"
+      ],
+      "titleFrame": {
+        "n": 300,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 18,
+        "max": 18,
+        "fps": 58.82,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "boardFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 18,
+        "max": 18,
+        "fps": 58.82,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 18,
+        "max": 18,
+        "fps": 58.82,
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "cap": {
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "__rdgDprCap": 1,
+        "__rdgQuality": null,
+        "cssWidth": 1280,
+        "cssHeight": 720,
+        "pixels": 921600,
+        "pixelBudget": 5000000,
+        "overBudget": false,
+        "renderer": "Apple GPU"
+      },
+      "gpu": {
+        "renderer": "Apple GPU",
+        "swiftShader": false
+      },
+      "blackFrames": null,
+      "inputToVisual": {
+        "n": 15,
+        "p50": 36,
+        "p95": 66.6,
+        "max": 68,
+        "method": "screenshot-poll"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "boardPerFrame": null,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js",
+          "The resource http://127.0.0.1:8765/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+        ],
+        "pageerrors": [],
+        "failed": [],
+        "webgl": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1083488, gzip 438955 байт; PNG без gzip (не уменьшаются)",
+        "playable: лоадер скрыт, у canvas width/height > 0, видна «Новая игра»",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "webgl: Apple GPU",
+        "backing 1280x720 dpr=1 cap=1 quality=нет px=921600 budget=5000000 over=false",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "boardFrame: 5000 мс rAF на доске после профессии, до клика «Рынок»",
+        "input-to-visual: readPixels пустой, запасной путь — скриншот шапки. Цифра включает задержку опроса.",
+        "wasm content-encoding: gzip",
+        "запросов .wasm: 2"
+      ],
+      "id": "webkit-1280x720-dpr1"
+    },
+    {
+      "schemaVersion": 2,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T21:39:28.479Z",
+      "browserVersion": "27.2",
+      "profile": {
+        "browser": "webkit",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 2,
+        "network": "online",
+        "shieldsSim": "off",
+        "pass": "fps",
+        "delayMs": 0,
+        "networkApplied": true
+      },
+      "playableMs": 2007,
+      "canvasMs": 1182,
+      "transfer": {
+        "criticalCompressed": 3497696,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (html, js, wasm, атласы, прочее). transferSize включает заголовки ответа. resources — все записи к концу сценария, включая атласы сцены после титула.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 2,
+            "transferSize": 878510,
+            "encodedBodySize": 877910,
+            "decodedBodySize": 2166976,
+            "compressed": 878510,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 0,
+            "transferSize": 0,
+            "encodedBodySize": 0,
+            "decodedBodySize": 0,
+            "compressed": 0,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 2,
+            "transferSize": 3041,
+            "encodedBodySize": 2441,
+            "decodedBodySize": 2929,
+            "compressed": 3041,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "resources": {
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 2,
+            "transferSize": 878510,
+            "encodedBodySize": 877910,
+            "decodedBodySize": 2166976,
+            "compressed": 878510,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 10,
+            "transferSize": 4782384,
+            "encodedBodySize": 4779384,
+            "decodedBodySize": 4790837,
+            "compressed": 4782384,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 2,
+            "transferSize": 3041,
+            "encodedBodySize": 2441,
+            "decodedBodySize": 2929,
+            "compressed": 3041,
+            "transferSizeZero": 0
+          }
+        },
+        "compressed": 8280080
+      },
+      "wasm": {
+        "raw": 1083488,
+        "gzip": 438955,
+        "brotli": null,
+        "encodedBodySize": 438955,
+        "decodedBodySize": 1083488,
+        "transferSize": 439255,
+        "contentEncoding": "gzip"
+      },
+      "wasmRequests": 2,
+      "wasmRequestUrls": [
+        "http://127.0.0.1:8765/rich-dad-game.wasm"
+      ],
+      "titleFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 18,
+        "max": 18,
+        "fps": 58.82,
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "boardFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 17,
+        "max": 19,
+        "fps": 58.82,
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 265,
+        "avg": 18.8,
+        "p50": 17,
+        "p95": 31,
+        "max": 34,
+        "fps": 58.82,
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "cap": {
+        "drawingBufferWidth": 2560,
+        "drawingBufferHeight": 1440,
+        "devicePixelRatio": 2,
+        "__rdgDprCap": 2,
+        "__rdgQuality": null,
+        "cssWidth": 1280,
+        "cssHeight": 720,
+        "pixels": 3686400,
+        "pixelBudget": 5000000,
+        "overBudget": false,
+        "renderer": "Apple GPU"
+      },
+      "gpu": {
+        "renderer": "Apple GPU",
+        "swiftShader": false
+      },
+      "blackFrames": null,
+      "inputToVisual": {
+        "n": 15,
+        "p50": 140,
+        "p95": 245.8,
+        "max": 250,
+        "method": "screenshot-poll"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "boardPerFrame": null,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js",
+          "The resource http://127.0.0.1:8765/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+        ],
+        "pageerrors": [],
+        "failed": [],
+        "webgl": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1083488, gzip 438955 байт; PNG без gzip (не уменьшаются)",
+        "playable: лоадер скрыт, у canvas width/height > 0, видна «Новая игра»",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "webgl: Apple GPU",
+        "backing 2560x1440 dpr=2 cap=2 quality=нет px=3686400 budget=5000000 over=false",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "boardFrame: 5000 мс rAF на доске после профессии, до клика «Рынок»",
+        "input-to-visual: readPixels пустой, запасной путь — скриншот шапки. Цифра включает задержку опроса.",
+        "wasm content-encoding: gzip",
+        "запросов .wasm: 2"
+      ],
+      "id": "webkit-1280x720-dpr2"
+    },
+    {
+      "schemaVersion": 2,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T21:39:58.249Z",
+      "browserVersion": "159.0.8154.6",
+      "profile": {
+        "browser": "chromium",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "dpr": 2,
+        "network": "online",
+        "shieldsSim": "off",
+        "pass": "fps",
+        "delayMs": 0,
+        "networkApplied": true
+      },
+      "playableMs": 2579.5,
+      "canvasMs": 1290.9,
+      "transfer": {
+        "criticalCompressed": 3057460,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (html, js, wasm, атласы, прочее). transferSize включает заголовки ответа. resources — все записи к концу сценария, включая атласы сцены после титула.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 439255,
+            "encodedBodySize": 438955,
+            "decodedBodySize": 1083488,
+            "compressed": 439255,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 0,
+            "transferSize": 0,
+            "encodedBodySize": 0,
+            "decodedBodySize": 0,
+            "compressed": 0,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 1,
+            "transferSize": 2060,
+            "encodedBodySize": 1760,
+            "decodedBodySize": 2248,
+            "compressed": 2060,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "resources": {
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 439255,
+            "encodedBodySize": 438955,
+            "decodedBodySize": 1083488,
+            "compressed": 439255,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 10,
+            "transferSize": 4782384,
+            "encodedBodySize": 4779384,
+            "decodedBodySize": 4790837,
+            "compressed": 4782384,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 1,
+            "transferSize": 2060,
+            "encodedBodySize": 1760,
+            "decodedBodySize": 2248,
+            "compressed": 2060,
+            "transferSizeZero": 0
+          }
+        },
+        "compressed": 7839844
+      },
+      "wasm": {
+        "raw": 1083488,
+        "gzip": 438955,
+        "brotli": null,
+        "encodedBodySize": 438955,
+        "decodedBodySize": 1083488,
+        "transferSize": 439255,
+        "contentEncoding": "gzip"
+      },
+      "wasmRequests": 1,
+      "wasmRequestUrls": [
+        "http://127.0.0.1:8765/rich-dad-game.wasm"
+      ],
+      "titleFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8,
+        "fps": 59.88,
+        "drawingBufferWidth": 780,
+        "drawingBufferHeight": 1688,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "boardFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "fps": 59.88,
+        "drawingBufferWidth": 780,
+        "drawingBufferHeight": 1688,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "fps": 59.88,
+        "drawingBufferWidth": 780,
+        "drawingBufferHeight": 1688,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "cap": {
+        "drawingBufferWidth": 780,
+        "drawingBufferHeight": 1688,
+        "devicePixelRatio": 2,
+        "__rdgDprCap": null,
+        "__rdgQuality": null,
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "pixels": 1316640,
+        "pixelBudget": 5000000,
+        "overBudget": false,
+        "renderer": "ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)"
+      },
+      "gpu": {
+        "renderer": "ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "swiftShader": false
+      },
+      "blackFrames": null,
+      "inputToVisual": {
+        "n": 15,
+        "p50": 5.2,
+        "p95": 8.8,
+        "max": 9.6,
+        "method": "readPixels-raf"
+      },
+      "drawCalls": {
+        "titlePerFrame": 11,
+        "boardPerFrame": null,
+        "marketPerFrame": 105
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": [],
+        "webgl": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1083488, gzip 438955 байт; PNG без gzip (не уменьшаются)",
+        "chromium: headless + ANGLE Metal (не SwiftShader)",
+        "кромка плашки не поймана на этом масштабе: лоадер скрыт, клик центра титула через 0.8 с",
+        "playable: лоадер скрыт, у canvas width/height > 0, видна «Новая игра»",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "webgl: ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "backing 780x1688 dpr=2 cap=нет quality=нет px=1316640 budget=5000000 over=false",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "boardFrame: 5000 мс rAF на доске после профессии, до клика «Рынок»",
+        "input-to-visual: readPixels области шапки в конце rAF (после кадра игры), порог смены 22% пикселей",
+        "wasm content-encoding: gzip",
+        "запросов .wasm: 1"
+      ],
+      "id": "chromium-narrow-390x844-dpr2"
+    },
+    {
+      "schemaVersion": 2,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T21:40:27.116Z",
+      "browserVersion": "27.2",
+      "profile": {
+        "browser": "webkit",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "dpr": 2,
+        "network": "online",
+        "shieldsSim": "off",
+        "pass": "fps",
+        "delayMs": 0,
+        "networkApplied": true
+      },
+      "playableMs": 1551,
+      "canvasMs": 1221,
+      "transfer": {
+        "criticalCompressed": 3497696,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (html, js, wasm, атласы, прочее). transferSize включает заголовки ответа. resources — все записи к концу сценария, включая атласы сцены после титула.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 2,
+            "transferSize": 878510,
+            "encodedBodySize": 877910,
+            "decodedBodySize": 2166976,
+            "compressed": 878510,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 0,
+            "transferSize": 0,
+            "encodedBodySize": 0,
+            "decodedBodySize": 0,
+            "compressed": 0,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 2,
+            "transferSize": 3041,
+            "encodedBodySize": 2441,
+            "decodedBodySize": 2929,
+            "compressed": 3041,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "resources": {
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 2,
+            "transferSize": 878510,
+            "encodedBodySize": 877910,
+            "decodedBodySize": 2166976,
+            "compressed": 878510,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 10,
+            "transferSize": 4782384,
+            "encodedBodySize": 4779384,
+            "decodedBodySize": 4790837,
+            "compressed": 4782384,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 2,
+            "transferSize": 3041,
+            "encodedBodySize": 2441,
+            "decodedBodySize": 2929,
+            "compressed": 3041,
+            "transferSizeZero": 0
+          }
+        },
+        "compressed": 8280080
+      },
+      "wasm": {
+        "raw": 1083488,
+        "gzip": 438955,
+        "brotli": null,
+        "encodedBodySize": 438955,
+        "decodedBodySize": 1083488,
+        "transferSize": 439255,
+        "contentEncoding": "gzip"
+      },
+      "wasmRequests": 2,
+      "wasmRequestUrls": [
+        "http://127.0.0.1:8765/rich-dad-game.wasm"
+      ],
+      "titleFrame": {
+        "n": 300,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 18,
+        "max": 18,
+        "fps": 58.82,
+        "drawingBufferWidth": 780,
+        "drawingBufferHeight": 1688,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "boardFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 18,
+        "max": 18,
+        "fps": 58.82,
+        "drawingBufferWidth": 780,
+        "drawingBufferHeight": 1688,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 300,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 18,
+        "max": 18,
+        "fps": 58.82,
+        "drawingBufferWidth": 780,
+        "drawingBufferHeight": 1688,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "cap": {
+        "drawingBufferWidth": 780,
+        "drawingBufferHeight": 1688,
+        "devicePixelRatio": 2,
+        "__rdgDprCap": 2,
+        "__rdgQuality": null,
+        "cssWidth": 390,
+        "cssHeight": 844,
+        "pixels": 1316640,
+        "pixelBudget": 5000000,
+        "overBudget": false,
+        "renderer": "Apple GPU"
+      },
+      "gpu": {
+        "renderer": "Apple GPU",
+        "swiftShader": false
+      },
+      "blackFrames": null,
+      "inputToVisual": {
+        "n": 15,
+        "p50": 41,
+        "p95": 68.9,
+        "max": 78,
+        "method": "screenshot-poll"
+      },
+      "drawCalls": {
+        "titlePerFrame": 11,
+        "boardPerFrame": null,
+        "marketPerFrame": 105
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js",
+          "The resource http://127.0.0.1:8765/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+        ],
+        "pageerrors": [],
+        "failed": [],
+        "webgl": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1083488, gzip 438955 байт; PNG без gzip (не уменьшаются)",
+        "playable: лоадер скрыт, у canvas width/height > 0, видна «Новая игра»",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "webgl: Apple GPU",
+        "backing 780x1688 dpr=2 cap=2 quality=нет px=1316640 budget=5000000 over=false",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "boardFrame: 5000 мс rAF на доске после профессии, до клика «Рынок»",
+        "input-to-visual: readPixels пустой, запасной путь — скриншот шапки. Цифра включает задержку опроса.",
+        "wasm content-encoding: gzip",
+        "запросов .wasm: 2"
+      ],
+      "id": "webkit-narrow-390x844-dpr2"
+    },
+    {
+      "schemaVersion": 2,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T21:33:32.669Z",
+      "browserVersion": "159.0.8154.6",
+      "profile": {
+        "browser": "chromium",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "dpr": 2,
+        "network": "online",
+        "shieldsSim": "off",
+        "pass": "fps",
+        "delayMs": 0,
+        "networkApplied": true
+      },
+      "playableMs": 4586.2,
+      "canvasMs": 1381.2,
+      "transfer": {
+        "criticalCompressed": 3057460,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (html, js, wasm, атласы, прочее). transferSize включает заголовки ответа. resources — все записи к концу сценария, включая атласы сцены после титула.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 439255,
+            "encodedBodySize": 438955,
+            "decodedBodySize": 1083488,
+            "compressed": 439255,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 0,
+            "transferSize": 0,
+            "encodedBodySize": 0,
+            "decodedBodySize": 0,
+            "compressed": 0,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 1,
+            "transferSize": 2060,
+            "encodedBodySize": 1760,
+            "decodedBodySize": 2248,
+            "compressed": 2060,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "resources": {
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 439255,
+            "encodedBodySize": 438955,
+            "decodedBodySize": 1083488,
+            "compressed": 439255,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 10,
+            "transferSize": 4782384,
+            "encodedBodySize": 4779384,
+            "decodedBodySize": 4790837,
+            "compressed": 4782384,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 1,
+            "transferSize": 2060,
+            "encodedBodySize": 1760,
+            "decodedBodySize": 2248,
+            "compressed": 2060,
+            "transferSizeZero": 0
+          }
+        },
+        "compressed": 7839844
+      },
+      "wasm": {
+        "raw": 1083488,
+        "gzip": 438955,
+        "brotli": null,
+        "encodedBodySize": 438955,
+        "decodedBodySize": 1083488,
+        "transferSize": 439255,
+        "contentEncoding": "gzip"
+      },
+      "wasmRequests": 1,
+      "titleFrame": {
+        "n": 103,
+        "avg": 48.4,
+        "p50": 47.9,
+        "p95": 54.9,
+        "max": 59.1,
+        "fps": 20.88,
+        "drawingBufferWidth": 3840,
+        "drawingBufferHeight": 2160,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "boardFrame": {
+        "n": 64,
+        "avg": 75.1,
+        "p50": 73.1,
+        "p95": 86.1,
+        "max": 89.3,
+        "fps": 13.69,
+        "drawingBufferWidth": 3840,
+        "drawingBufferHeight": 2160,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 41,
+        "avg": 118.1,
+        "p50": 117.8,
+        "p95": 128,
+        "max": 223.6,
+        "fps": 8.49,
+        "drawingBufferWidth": 3840,
+        "drawingBufferHeight": 2160,
+        "devicePixelRatio": 2,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "cap": {
+        "drawingBufferWidth": 3840,
+        "drawingBufferHeight": 2160,
+        "devicePixelRatio": 2,
+        "__rdgDprCap": null,
+        "__rdgQuality": null,
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "pixels": 8294400,
+        "pixelBudget": 5000000,
+        "overBudget": true,
+        "renderer": "ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)"
+      },
+      "gpu": {
+        "renderer": "ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "swiftShader": false
+      },
+      "blackFrames": null,
+      "inputToVisual": {
+        "n": 15,
+        "p50": 2.3,
+        "p95": 3.1,
+        "max": 3.2,
+        "method": "readPixels-raf"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "boardPerFrame": null,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": [],
+        "webgl": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1083488, gzip 438955 байт; PNG без gzip (не уменьшаются)",
+        "chromium: headless + ANGLE Metal (не SwiftShader)",
+        "playable: лоадер скрыт, у canvas width/height > 0, видна «Новая игра»",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "webgl: ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "backing 3840x2160 dpr=2 cap=нет quality=нет px=8294400 budget=5000000 over=true",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "boardFrame: 5000 мс rAF на доске после профессии, до клика «Рынок»",
+        "input-to-visual: readPixels области шапки в конце rAF (после кадра игры), порог смены 22% пикселей",
+        "wasm content-encoding: gzip",
+        "запросов .wasm: 1"
+      ],
+      "id": "chromium-1920x1080-dpr2"
+    },
+    {
+      "schemaVersion": 2,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T21:41:10.786Z",
+      "browserVersion": "27.2",
+      "profile": {
+        "browser": "webkit",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "dpr": 2,
+        "network": "online",
+        "shieldsSim": "off",
+        "pass": "fps",
+        "delayMs": 0,
+        "networkApplied": true
+      },
+      "playableMs": 4026,
+      "canvasMs": 2577,
+      "transfer": {
+        "criticalCompressed": 3750258,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (html, js, wasm, атласы, прочее). transferSize включает заголовки ответа. resources — все записи к концу сценария, включая атласы сцены после титула.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 2,
+            "transferSize": 878510,
+            "encodedBodySize": 877910,
+            "decodedBodySize": 2166976,
+            "compressed": 878510,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 0,
+            "transferSize": 0,
+            "encodedBodySize": 0,
+            "decodedBodySize": 0,
+            "compressed": 0,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 11,
+            "transferSize": 255603,
+            "encodedBodySize": 252303,
+            "decodedBodySize": 272333,
+            "compressed": 255603,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "resources": {
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 2,
+            "transferSize": 878510,
+            "encodedBodySize": 877910,
+            "decodedBodySize": 2166976,
+            "compressed": 878510,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 10,
+            "transferSize": 4782384,
+            "encodedBodySize": 4779384,
+            "decodedBodySize": 4790837,
+            "compressed": 4782384,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 11,
+            "transferSize": 255603,
+            "encodedBodySize": 252303,
+            "decodedBodySize": 272333,
+            "compressed": 255603,
+            "transferSizeZero": 0
+          }
+        },
+        "compressed": 8532642
+      },
+      "wasm": {
+        "raw": 1083488,
+        "gzip": 438955,
+        "brotli": null,
+        "encodedBodySize": 438955,
+        "decodedBodySize": 1083488,
+        "transferSize": 439255,
+        "contentEncoding": "gzip"
+      },
+      "wasmRequests": 2,
+      "wasmRequestUrls": [
+        "http://127.0.0.1:8765/rich-dad-game.wasm"
+      ],
+      "titleFrame": {
+        "n": 299,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 18,
+        "max": 25,
+        "fps": 58.82,
+        "drawingBufferWidth": 2981,
+        "drawingBufferHeight": 1677,
+        "devicePixelRatio": 1.552824984374854,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "boardFrame": {
+        "n": 300,
+        "avg": 16.7,
+        "p50": 17,
+        "p95": 18,
+        "max": 25,
+        "fps": 58.82,
+        "drawingBufferWidth": 2981,
+        "drawingBufferHeight": 1677,
+        "devicePixelRatio": 1.552824984374854,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "marketFrame": {
+        "n": 210,
+        "avg": 23.8,
+        "p50": 23,
+        "p95": 32.5,
+        "max": 37,
+        "fps": 43.48,
+        "drawingBufferWidth": 2981,
+        "drawingBufferHeight": 1677,
+        "devicePixelRatio": 1.552824984374854,
+        "high_dpi": true,
+        "__rdgVaoPoly": false,
+        "__rdgInstPoly": false
+      },
+      "cap": {
+        "drawingBufferWidth": 2981,
+        "drawingBufferHeight": 1677,
+        "devicePixelRatio": 1.552824984374854,
+        "__rdgDprCap": 1.552824984374854,
+        "__rdgQuality": null,
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "pixels": 4999137,
+        "pixelBudget": 5000000,
+        "overBudget": false,
+        "renderer": "Apple GPU"
+      },
+      "gpu": {
+        "renderer": "Apple GPU",
+        "swiftShader": false
+      },
+      "blackFrames": null,
+      "inputToVisual": {
+        "n": 15,
+        "p50": 240,
+        "p95": 265.2,
+        "max": 268,
+        "method": "screenshot-poll"
+      },
+      "drawCalls": {
+        "titlePerFrame": 10,
+        "boardPerFrame": null,
+        "marketPerFrame": 104
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js",
+          "The resource http://127.0.0.1:8765/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+        ],
+        "pageerrors": [],
+        "failed": [],
+        "webgl": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1083488, gzip 438955 байт; PNG без gzip (не уменьшаются)",
+        "playable: лоадер скрыт, у canvas width/height > 0, видна «Новая игра»",
+        "rAF обёрнут только после playableMs, не до старта wasm",
+        "console: GPU stall due to ReadPixels от замера input-to-visual в warnings не входит",
+        "webgl: Apple GPU",
+        "backing 2981x1677 dpr=1.552824984374854 cap=1.552824984374854 quality=нет px=4999137 budget=5000000 over=false",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "boardFrame: 5000 мс rAF на доске после профессии, до клика «Рынок»",
+        "input-to-visual: readPixels пустой, запасной путь — скриншот шапки. Цифра включает задержку опроса.",
+        "wasm content-encoding: gzip",
+        "запросов .wasm: 2"
+      ],
+      "id": "webkit-1920x1080-dpr2"
+    },
+    {
+      "schemaVersion": 2,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T21:41:29.070Z",
+      "browserVersion": "159.0.8154.6",
+      "profile": {
+        "browser": "chromium",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 1,
+        "network": "online",
+        "shieldsSim": "off",
+        "pass": "black150",
+        "delayMs": 150,
+        "networkApplied": true
+      },
+      "playableMs": 4153.2,
+      "canvasMs": 1908,
+      "transfer": {
+        "criticalCompressed": 3057460,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (html, js, wasm, атласы, прочее). transferSize включает заголовки ответа. resources — все записи к концу сценария, включая атласы сцены после титула.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 439255,
+            "encodedBodySize": 438955,
+            "decodedBodySize": 1083488,
+            "compressed": 439255,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 0,
+            "transferSize": 0,
+            "encodedBodySize": 0,
+            "decodedBodySize": 0,
+            "compressed": 0,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 1,
+            "transferSize": 2060,
+            "encodedBodySize": 1760,
+            "decodedBodySize": 2248,
+            "compressed": 2060,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "resources": {
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 1,
+            "transferSize": 439255,
+            "encodedBodySize": 438955,
+            "decodedBodySize": 1083488,
+            "compressed": 439255,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 10,
+            "transferSize": 4782384,
+            "encodedBodySize": 4779384,
+            "decodedBodySize": 4790837,
+            "compressed": 4782384,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 1,
+            "transferSize": 2060,
+            "encodedBodySize": 1760,
+            "decodedBodySize": 2248,
+            "compressed": 2060,
+            "transferSizeZero": 0
+          }
+        },
+        "compressed": 7839844
+      },
+      "wasm": {
+        "raw": 1083488,
+        "gzip": 438955,
+        "brotli": null,
+        "encodedBodySize": 438955,
+        "decodedBodySize": 1083488,
+        "transferSize": 439255,
+        "contentEncoding": "gzip"
+      },
+      "wasmRequests": 1,
+      "wasmRequestUrls": [
+        "http://127.0.0.1:8765/rich-dad-game.wasm"
+      ],
+      "titleFrame": null,
+      "boardFrame": null,
+      "marketFrame": null,
+      "cap": {
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "__rdgDprCap": null,
+        "__rdgQuality": null,
+        "cssWidth": 1280,
+        "cssHeight": 720,
+        "pixels": 921600,
+        "pixelBudget": 5000000,
+        "overBudget": false,
+        "renderer": "ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)"
+      },
+      "gpu": {
+        "renderer": "ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "swiftShader": false
+      },
+      "blackFrames": {
+        "samples": 54,
+        "black": 0,
+        "delayMs": 150
+      },
+      "inputToVisual": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null,
+        "method": null
+      },
+      "drawCalls": {
+        "titlePerFrame": null,
+        "boardPerFrame": null,
+        "marketPerFrame": null
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js"
+        ],
+        "pageerrors": [],
+        "failed": [],
+        "webgl": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1083488, gzip 438955 байт; PNG без gzip (не уменьшаются)",
+        "chromium: headless + ANGLE Metal (не SwiftShader)",
+        "задержка 150 мс на каждый запрос (route Playwright)",
+        "playable: лоадер скрыт, у canvas width/height > 0, видна «Новая игра»",
+        "webgl: ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)",
+        "backing 1280x720 dpr=1 cap=нет quality=нет px=921600 budget=5000000 over=false",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "pass=black: rAF и input-to-visual не снимаются, чтобы задержка сети не стала цифрой FPS",
+        "чёрные кадры: 0 из 54 скриншотов compositor, порог 90% пикселей rgb<8",
+        "wasm content-encoding: gzip",
+        "запросов .wasm: 1"
+      ],
+      "id": "chromium-black-150"
+    },
+    {
+      "schemaVersion": 2,
+      "url": "http://127.0.0.1:8765/?nosw=1",
+      "capturedAt": "2026-11-30T21:41:45.603Z",
+      "browserVersion": "27.2",
+      "profile": {
+        "browser": "webkit",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "dpr": 1,
+        "network": "online",
+        "shieldsSim": "off",
+        "pass": "black150",
+        "delayMs": 150,
+        "networkApplied": true
+      },
+      "playableMs": 3368,
+      "canvasMs": 1948,
+      "transfer": {
+        "criticalCompressed": 3497696,
+        "note": "criticalCompressed — сумма transferSize ресурсов с responseEnd ≤ playableMs (html, js, wasm, атласы, прочее). transferSize включает заголовки ответа. resources — все записи к концу сценария, включая атласы сцены после титула.",
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 2,
+            "transferSize": 878510,
+            "encodedBodySize": 877910,
+            "decodedBodySize": 2166976,
+            "compressed": 878510,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 0,
+            "transferSize": 0,
+            "encodedBodySize": 0,
+            "decodedBodySize": 0,
+            "compressed": 0,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 2,
+            "transferSize": 3041,
+            "encodedBodySize": 2441,
+            "decodedBodySize": 2929,
+            "compressed": 3041,
+            "transferSizeZero": 0
+          }
+        }
+      },
+      "resources": {
+        "kinds": {
+          "html": {
+            "count": 1,
+            "transferSize": 7041,
+            "encodedBodySize": 6741,
+            "decodedBodySize": 23465,
+            "compressed": 7041,
+            "transferSizeZero": 0
+          },
+          "js": {
+            "count": 4,
+            "transferSize": 22612,
+            "encodedBodySize": 21412,
+            "decodedBodySize": 70915,
+            "compressed": 22612,
+            "transferSizeZero": 0
+          },
+          "wasm": {
+            "count": 2,
+            "transferSize": 878510,
+            "encodedBodySize": 877910,
+            "decodedBodySize": 2166976,
+            "compressed": 878510,
+            "transferSizeZero": 0
+          },
+          "atlasBoot": {
+            "count": 6,
+            "transferSize": 2586492,
+            "encodedBodySize": 2584692,
+            "decodedBodySize": 2597873,
+            "compressed": 2586492,
+            "transferSizeZero": 0
+          },
+          "atlasScene": {
+            "count": 10,
+            "transferSize": 4782384,
+            "encodedBodySize": 4779384,
+            "decodedBodySize": 4790837,
+            "compressed": 4782384,
+            "transferSizeZero": 0
+          },
+          "other": {
+            "count": 2,
+            "transferSize": 3041,
+            "encodedBodySize": 2441,
+            "decodedBodySize": 2929,
+            "compressed": 3041,
+            "transferSizeZero": 0
+          }
+        },
+        "compressed": 8280080
+      },
+      "wasm": {
+        "raw": 1083488,
+        "gzip": 438955,
+        "brotli": null,
+        "encodedBodySize": 438955,
+        "decodedBodySize": 1083488,
+        "transferSize": 439255,
+        "contentEncoding": "gzip"
+      },
+      "wasmRequests": 2,
+      "wasmRequestUrls": [
+        "http://127.0.0.1:8765/rich-dad-game.wasm"
+      ],
+      "titleFrame": null,
+      "boardFrame": null,
+      "marketFrame": null,
+      "cap": {
+        "drawingBufferWidth": 1280,
+        "drawingBufferHeight": 720,
+        "devicePixelRatio": 1,
+        "__rdgDprCap": 1,
+        "__rdgQuality": null,
+        "cssWidth": 1280,
+        "cssHeight": 720,
+        "pixels": 921600,
+        "pixelBudget": 5000000,
+        "overBudget": false,
+        "renderer": "Apple GPU"
+      },
+      "gpu": {
+        "renderer": "Apple GPU",
+        "swiftShader": false
+      },
+      "blackFrames": {
+        "samples": 90,
+        "black": 0,
+        "delayMs": 150
+      },
+      "inputToVisual": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null,
+        "method": null
+      },
+      "drawCalls": {
+        "titlePerFrame": null,
+        "boardPerFrame": null,
+        "marketPerFrame": null
+      },
+      "console": {
+        "errors": [],
+        "warnings": [
+          "No glRenderbufferStorageMultisample function in gl.js",
+          "No glFramebufferRenderbuffer function in gl.js",
+          "No glCheckFramebufferStatus function in gl.js",
+          "No glDeleteRenderbuffers function in gl.js",
+          "No glReadBuffer function in gl.js",
+          "No glBlitFramebuffer function in gl.js",
+          "The resource http://127.0.0.1:8765/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+        ],
+        "pageerrors": [],
+        "failed": [],
+        "webgl": []
+      },
+      "notes": [
+        "localhost gzip-9: wasm raw 1083488, gzip 438955 байт; PNG без gzip (не уменьшаются)",
+        "задержка 150 мс на каждый запрос (route Playwright)",
+        "playable: лоадер скрыт, у canvas width/height > 0, видна «Новая игра»",
+        "webgl: Apple GPU",
+        "backing 1280x720 dpr=1 cap=1 quality=нет px=921600 budget=5000000 over=false",
+        "пауза пробелом на главной: тик 3 с не должен открыть модалку события во время замера ввода",
+        "pass=black: rAF и input-to-visual не снимаются, чтобы задержка сети не стала цифрой FPS",
+        "чёрные кадры: 0 из 90 скриншотов compositor, порог 90% пикселей rgb<8",
+        "wasm content-encoding: gzip",
+        "запросов .wasm: 2"
+      ],
+      "id": "webkit-black-150"
+    }
+  ]
+}
