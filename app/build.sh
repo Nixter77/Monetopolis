@@ -2,7 +2,8 @@
 # Сборка wasm-версии в dist/.
 # Работает в bash на Linux и macOS (Intel / Apple Silicon) и при запуске ./build.sh из zsh.
 # Нужно: rustup target add wasm32-unknown-unknown
-# На macOS ALSA не нужна (звук идёт через CoreAudio). wasm-opt (binaryen) опционален.
+# На macOS ALSA не нужна (звук идёт через CoreAudio).
+# wasm-opt обязателен и только запиненной версии: docs/WASM_BUILD.md.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -17,14 +18,33 @@ wasm_magic_ok() {
   [ "${1:-}" = 0 ] && [ "${2:-}" = 97 ] && [ "${3:-}" = 115 ] && [ "${4:-}" = 109 ]
 }
 
+# Пин binaryen. Снято на этой машине 2026-11-30: `wasm-opt --version` печатает
+# ровно «wasm-opt version 133 (version_133)». Бинарь: ~/.local/binaryen-version_133/bin/wasm-opt.
+# Другая версия даёт другой wasm при том же исходнике. Молча не подменяем.
+# Бриф V3 писал, что на другом боксе был binaryen 120. Это не замер этой машины.
+WASM_OPT_PIN_LINE='wasm-opt version 133 (version_133)'
+
+require_wasm_opt_pin() {
+  if ! command -v wasm-opt >/dev/null 2>&1; then
+    echo "FAIL: нет wasm-opt. Нужен binaryen, у которого --version печатает: ${WASM_OPT_PIN_LINE}" >&2
+    echo "См. docs/WASM_BUILD.md" >&2
+    exit 1
+  fi
+  local got
+  got=$(wasm-opt --version 2>&1 | head -n 1 | tr -d '\r')
+  if [ "$got" != "$WASM_OPT_PIN_LINE" ]; then
+    echo "FAIL: wasm-opt не той версии." >&2
+    echo "нужно: ${WASM_OPT_PIN_LINE}" >&2
+    echo "сейчас: ${got}" >&2
+    exit 1
+  fi
+}
+
 # wasm-opt -Oz. Флаги шире базовых оставляем только если файл стал меньше и magic жив.
 # --all-features не используем: оптимизатор может дописать simd/reference-types.
 optimize_wasm() {
   local src="$1"
-  if ! command -v wasm-opt >/dev/null 2>&1; then
-    echo "wasm-opt: нет в PATH, оптимизация пропущена" >&2
-    return 0
-  fi
+  require_wasm_opt_pin
   local orig tmp start_size best_size
   orig=$(mktemp "${TMPDIR:-/tmp}/rdg-wasm-in.XXXXXX")
   tmp=$(mktemp "${TMPDIR:-/tmp}/rdg-wasm-out.XXXXXX")
