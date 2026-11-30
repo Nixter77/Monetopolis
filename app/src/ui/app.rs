@@ -4,6 +4,9 @@ use super::fx::{Flash, Fx};
 use super::sprites::Sprites;
 use super::{pal, storage, Gfx, H, W};
 use macroquad::prelude::*;
+
+#[path = "input.rs"]
+mod input;
 use rdg_core::data::EventKind;
 use rdg_core::economy::{trap_monthly_payment, Action, ActionError, Notice};
 use rdg_core::format::{money, money_short, pct, signed};
@@ -39,8 +42,6 @@ pub struct App {
     pub d: GameData,
     pub s: Option<State>,
     pub screen: Screen,
-    prev_screen: Screen,
-    screen_at: f64,
     pub settings: Settings,
     speed: usize,
     paused: bool,
@@ -58,6 +59,10 @@ pub struct App {
     snatch: Option<(String, String)>,
     market_traps: bool,
     market_sort: u8,
+    /// Сдвиг витрины. При 6 объявлениях тира предел 0 — раскладка 1280×720 не едет.
+    market_scroll: f32,
+    market_key_cached: Option<u64>,
+    market_idxs: Vec<usize>,
     market_buy_anim: Option<(String, f64)>,
     realtor_line: String,
     loan_frac: f64,
@@ -82,6 +87,10 @@ pub struct App {
     agg: (f64, u32),
     unread: u32,
     save_ok: bool,
+    save_dirty: bool,
+    settings_dirty: bool,
+    /// Сколько кадров реакции подряд сейв откладывался. На втором пишем всё равно.
+    save_hold: u8,
     started: bool,
     show_board: bool,
     pub sprites: Sprites,
@@ -102,6 +111,63 @@ fn wrap(g: &Gfx, text: &str, size: f32, maxw: f32) -> Vec<String> {
 
 fn line_color(l: &str, cb: bool) -> Color {
     if l.contains('−') { pal::loss_glow_c(cb) } else if l.contains('+') { pal::gain_glow_c(cb) } else { pal::CREAM }
+}
+
+fn hr(x: f32, y: f32, w: f32, h: f32) -> input::HitRect { input::HitRect { x, y, w, h } }
+
+fn hit_at(p: Vec2, r: input::HitRect, pad: f32) -> bool {
+    input::hit_padded(r.x, r.y, r.w, r.h, p.x, p.y, pad)
+}
+
+fn speed_rect(i: usize) -> input::HitRect { hr(236.0 + i as f32 * 52.0, 83.0, 48.0, 22.0) }
+fn skip_rect() -> input::HitRect { hr(444.0, 83.0, 124.0, 22.0) }
+fn menu_rect() -> input::HitRect { hr(574.0, 83.0, 74.0, 22.0) }
+fn pause_rect() -> input::HitRect { hr(1192.0, 10.0, 74.0, 62.0) }
+fn back_rect() -> input::HitRect { hr(16.0, 9.0, 120.0, 40.0) }
+fn buy_rect() -> input::HitRect { hr(844.0, 636.0, 396.0, 56.0) }
+fn bottom_rects() -> [input::HitRect; 3] {
+    [hr(36.0, 632.0, 290.0, 72.0), hr(348.0, 632.0, 290.0, 72.0), hr(660.0, 632.0, 290.0, 72.0)]
+}
+
+fn listing_yield(d: &GameData, l: &Listing) -> f64 {
+    d.tier(l.tier).noi_rate * l.quality * l.market_value / l.ask
+}
+
+fn listing_noi(d: &GameData, l: &Listing) -> f64 {
+    d.tier(l.tier).noi_rate * l.quality * l.market_value
+}
+
+fn market_fingerprint(tier: u8, sort: u8, s: &State) -> u64 {
+    let mut h = (u64::from(tier) << 8) | u64::from(sort);
+    for l in &s.market {
+        h = h.wrapping_mul(0x100000001b3).wrapping_add(l.ask.to_bits() ^ (u64::from(l.tier) << 40) ^ l.quality.to_bits());
+        for b in l.kind.bytes() { h = h.wrapping_mul(0x100000001b3).wrapping_add(u64::from(b)); }
+    }
+    h
+}
+
+/// (высота карточки, шаг ряда). Совпадает с прежней сеткой: 6 лотов — 2 ряда, больше — 3.
+fn market_card_pitch(n: usize) -> (f32, f32) {
+    if n > 6 { (112.0, 118.0) } else { (168.0, 176.0) }
+}
+
+fn market_max_scroll(n: usize) -> f32 {
+    let shown = n.min(9);
+    if shown == 0 { return 0.0; }
+    let (_, row_step) = market_card_pitch(n);
+    let rows = ((shown - 1) / 3) + 1;
+    (input::market_card_y(rows, row_step, 0.0) - 514.0).max(0.0)
+}
+
+struct CardSlot { index: usize, x: f32, y: f32, w: f32, h: f32 }
+
+fn input_reaction(g: &Gfx) -> bool {
+    if g.clicked { return true; }
+    const KEYS: [KeyCode; 15] = [
+        KeyCode::N, KeyCode::Escape, KeyCode::Space, KeyCode::Key1, KeyCode::Key2, KeyCode::Key3, KeyCode::Key4,
+        KeyCode::M, KeyCode::P, KeyCode::B, KeyCode::E, KeyCode::L, KeyCode::R, KeyCode::U, KeyCode::Enter,
+    ];
+    KEYS.iter().any(|k| is_key_pressed(*k))
 }
 
 /// 12 площадок в центральной части доски (не перекрывают пруд вверху-справа и деревья по краям).
@@ -148,15 +214,17 @@ impl App {
         let mut fx = Fx::default();
         fx.shake_enabled = settings.shake;
         let mut a = App {
-            d, s, screen: Screen::Title, prev_screen: Screen::Title, screen_at: -10.0, settings, speed: 0, paused: false, fast_skip: false, acc: 0.0,
+            d, s, screen: Screen::Title, settings, speed: 0, paused: false, fast_skip: false, acc: 0.0,
             audio, fx, fl: [Flash::new(0.0), Flash::new(0.0), Flash::new(0.0), Flash::new(0.0)],
             board_page: 0, market_tier: 1, market_sel: None, watched: None, snatch: None, market_traps: false, market_sort: 0,
+            market_scroll: 0.0, market_key_cached: None, market_idxs: Vec::new(),
             market_buy_anim: None, realtor_line: "Выбирайте активы с зелёной доходностью!".into(),
             loan_frac: 1.0, port_tab: 0, port_scroll: 0, port_tier_filter: 0, port_sort: 0,
             inspect_asset: None, inspect_opened_at: 0.0,
             sell_confirm: None, repay_modal: None, refi_confirm: None, events_filter: 0, events_scroll: 0,
             confirm_new: false, toast: None, banner: None, modal_t: 0.0, escape_modal: None, won_modal: false,
-            appear: vec![], agg: (0.0, 0), unread: 0, save_ok: true, started: false, show_board: false, sprites,
+            appear: vec![], agg: (0.0, 0), unread: 0, save_ok: true, save_dirty: false, settings_dirty: false, save_hold: 0,
+            started: false, show_board: false, sprites,
         };
         a.sync_flashes(true);
         a
@@ -167,9 +235,7 @@ impl App {
         self.audio.master = self.settings.master.clamp(0.0, 1.0);
         self.audio.sfx_vol = self.settings.sfx_vol.clamp(0.0, 1.0);
         self.fx.shake_enabled = self.settings.shake;
-        if let Ok(json) = serde_json::to_string(&self.settings) {
-            let _ = storage::set(save::SETTINGS_KEY, &json);
-        }
+        self.settings_dirty = true;
     }
 
     fn sync_flashes(&mut self, snap: bool) {
@@ -179,8 +245,28 @@ impl App {
         for i in 0..4 { if snap { self.fl[i] = Flash::new(vals[i]); } else { self.fl[i].set(vals[i], th[i]); } }
     }
 
-    fn persist(&mut self) {
-        if let Some(s) = &self.s { self.save_ok = storage::set(save::SAVE_KEY, &save::to_string(s)); }
+    fn persist(&mut self) { self.save_dirty = true; }
+
+    /// Запись на диск / localStorage. На кадре нажатия откладывается, чтобы клик успел нарисоваться.
+    fn flush_storage(&mut self, reaction: bool) {
+        if !self.save_dirty && !self.settings_dirty { return; }
+        if reaction {
+            self.save_hold = self.save_hold.saturating_add(1);
+            if self.save_hold < 2 { return; }
+        }
+        self.save_hold = 0;
+        if self.settings_dirty {
+            self.settings_dirty = false;
+            if let Ok(json) = serde_json::to_string(&self.settings) {
+                let _ = storage::set(save::SETTINGS_KEY, &json);
+            }
+        }
+        if self.save_dirty {
+            self.save_dirty = false;
+            if let Some(s) = &self.s {
+                self.save_ok = storage::set(save::SAVE_KEY, &save::to_string(s));
+            }
+        }
     }
 
     fn toast(&mut self, t: impl Into<String>, good: bool) { self.toast = Some((t.into(), get_time(), good)); }
@@ -408,79 +494,463 @@ impl App {
         self.banner = None;
         self.market_buy_anim = None; self.realtor_line = "Выбирайте активы с зелёной доходностью!".into();
         self.escape_modal = None; self.won_modal = false;
+        self.market_scroll = 0.0;
+        self.market_key_cached = None;
         self.sync_flashes(true);
         self.persist();
         self.screen = Screen::Main;
     }
 
-    /// Баннер и тост рисуются поверх кнопок и сами не кнопки. Клик по ним не уходит вниз.
-    fn overlay_eats_click(&self, g: &Gfx) -> bool {
-        if !g.clicked { return false; }
-        let now = get_time();
-        if let Some((_, _, at, _)) = &self.banner {
-            let a = now - *at;
-            if (0.0..3.4).contains(&a) {
-                let slide = 1.0 - (1.0 - (a / 0.28).clamp(0.0, 1.0) as f32).powi(3);
-                let by = 92.0 + slide * 56.0;
-                if Rect::new(W / 2.0 - 280.0, by, 560.0, 68.0).contains(g.mouse) { return true; }
+    /// Тик до отрисовки только если этот кадр не реакция на жест: сейв и лишние вспышки не задерживают нажатие.
+    fn step_clock(&mut self, run_ticks: bool) {
+        if !self.time_runs() {
+            self.fast_skip = false;
+            for f in &mut self.fl { f.update(); }
+            return;
+        }
+        if !run_ticks {
+            for f in &mut self.fl { f.update(); }
+            return;
+        }
+        let free = self.s.as_ref().unwrap().p.free;
+        if self.speed == 3 && !free && self.d.bal.fast_speed_requires_free { self.speed = 2; }
+        if self.fast_skip {
+            let mut guard = 0;
+            while guard < 4 && self.fast_skip && self.time_runs() {
+                guard += 1;
+                let marks = self.streak_marks();
+                let n = self.s.as_mut().unwrap().tick(&self.d);
+                self.handle(n);
+                self.note_breaks(marks);
+                self.persist();
+            }
+        } else {
+            let step = self.d.bal.speeds_sec_per_tick[self.speed] as f32;
+            self.acc += get_frame_time().min(0.25);
+            let mut guard = 0;
+            while self.acc >= step && guard < 4 && self.time_runs() {
+                self.acc -= step;
+                guard += 1;
+                let marks = self.streak_marks();
+                let n = self.s.as_mut().unwrap().tick(&self.d);
+                self.handle(n);
+                self.note_breaks(marks);
+                self.persist();
             }
         }
-        if let Some((t, at, _)) = &self.toast {
-            let a = now - *at;
-            if (0.0..3.5).contains(&a) {
-                let w = (g.text_w(t, 17.0) + 34.0).min(W - 40.0);
-                let slide = 1.0 - (1.0 - (a / 0.2).clamp(0.0, 1.0) as f32).powi(3);
-                let ty = 590.0 - slide * 30.0;
-                if Rect::new(W / 2.0 - w / 2.0, ty, w, 38.0).contains(g.mouse) { return true; }
+        for f in &mut self.fl { f.count_ms = if self.speed >= 2 || self.fast_skip { 150.0 } else { 400.0 }; }
+        self.sync_flashes(false);
+        for f in &mut self.fl { f.update(); }
+    }
+
+    fn veil_rect(&self, g: &Gfx, x: f32, y: f32, w: f32, h: f32) {
+        g.rect(x + 3.0, y + 3.0, (w - 6.0).max(0.0), (h - 6.0).max(0.0), Color { a: 0.20, ..pal::INK });
+        g.rect(x + 3.0, y + h - 7.0, (w - 6.0).max(0.0), 4.0, Color { a: 0.45, ..pal::INK });
+    }
+
+    fn veil_if_down(&self, g: &Gfx, r: input::HitRect, pad: f32) {
+        if !is_mouse_button_down(MouseButton::Left) { return; }
+        let p = g.mouse - g.shake;
+        if hit_at(p, r, pad) { self.veil_rect(g, r.x, r.y, r.w, r.h); }
+    }
+
+    fn modal_layer_open(&self) -> bool {
+        let pending = self.s.as_ref().map(|s| s.pending.is_some() || s.bankrupt).unwrap_or(false);
+        pending || self.escape_modal.is_some() || self.won_modal || self.snatch.is_some()
+            || self.sell_confirm.is_some() || self.repay_modal.is_some() || self.refi_confirm.is_some()
+            || self.inspect_asset.is_some() || self.show_board
+    }
+
+    fn leave_to_main(&mut self) {
+        self.audio.play(Sfx::UiClick, 0.7);
+        self.screen = Screen::Main;
+        self.sell_confirm = None;
+        self.repay_modal = None;
+        self.refi_confirm = None;
+    }
+
+    fn focus_listing(&mut self, i: usize) {
+        let Some(l) = self.s.as_ref().and_then(|s| s.market.get(i).cloned()) else { return; };
+        let rate = listing_yield(&self.d, &l);
+        let name = self.asset_label(&l.kind);
+        self.audio.play(Sfx::UiClick, 0.55);
+        self.market_sel = Some(i);
+        self.watched = Some(l);
+        self.loan_frac = 1.0;
+        self.realtor_line = format!("{}: доходность {} в год.", name, pct(rate * 12.0));
+    }
+
+    fn ensure_market_idxs(&mut self) {
+        let built = {
+            let Some(s) = self.s.as_ref() else {
+                self.market_idxs.clear();
+                self.market_key_cached = None;
+                self.market_scroll = 0.0;
+                return;
+            };
+            let key = market_fingerprint(self.market_tier, self.market_sort, s);
+            if self.market_key_cached == Some(key) { return; }
+            let mut rows: Vec<(usize, f64, f64, f64)> = Vec::new();
+            for (i, l) in s.market.iter().enumerate() {
+                if l.tier != self.market_tier { continue; }
+                rows.push((i, l.ask, listing_yield(&self.d, l), listing_noi(&self.d, l)));
             }
+            (key, rows, self.market_sort)
+        };
+        let (key, mut rows, sort) = built;
+        match sort {
+            1 => rows.sort_by(|a, b| a.1.total_cmp(&b.1)),
+            2 => rows.sort_by(|a, b| b.2.total_cmp(&a.2)),
+            3 => rows.sort_by(|a, b| b.3.total_cmp(&a.3)),
+            _ => {}
+        }
+        self.market_idxs = rows.into_iter().map(|r| r.0).collect();
+        self.market_key_cached = Some(key);
+        self.market_scroll = 0.0;
+    }
+
+    fn visible_market_cards(&mut self) -> Vec<CardSlot> {
+        self.ensure_market_idxs();
+        if self.market_traps { return Vec::new(); }
+        let locked = self.s.as_ref().map(|s| self.market_tier > s.max_tier).unwrap_or(true);
+        if locked { return Vec::new(); }
+        let n = self.market_idxs.len();
+        let (card_h, row_step) = market_card_pitch(n);
+        let mut out = Vec::new();
+        for (k, &index) in self.market_idxs.iter().enumerate().take(9) {
+            let x = 20.0 + (k % 3) as f32 * 262.0;
+            let y = input::market_card_y(k / 3, row_step, self.market_scroll);
+            if input::far_offscreen(y, card_h, H, input::CULL_MARGIN) { continue; }
+            out.push(CardSlot { index, x, y, w: 250.0, h: card_h });
+        }
+        out
+    }
+
+    fn nudge_market_scroll(&mut self) {
+        if self.screen != Screen::Market || self.market_traps { return; }
+        let wheel = mouse_wheel().1;
+        if wheel == 0.0 { return; }
+        self.ensure_market_idxs();
+        let max = market_max_scroll(self.market_idxs.len().min(9));
+        if max <= 0.0 { self.market_scroll = 0.0; return; }
+        self.market_scroll = (self.market_scroll - wheel * 48.0).clamp(0.0, max);
+    }
+
+    fn speed_enabled(&self, i: usize) -> bool {
+        let free = self.s.as_ref().map(|s| s.p.free).unwrap_or(false);
+        i < 3 || free || !self.d.bal.fast_speed_requires_free
+    }
+
+    /// Жест обрабатывается до отрисовки, чтобы новый экран или pressed попали в этот же кадр.
+    fn dispatch_pointer(&mut self, g: &mut Gfx) {
+        let p = g.mouse - g.shake;
+        if self.screen == Screen::Title && !self.started {
+            if g.clicked || is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space) {
+                self.started = true;
+                self.audio.play(Sfx::UiClick, 0.8);
+                g.clicked = false;
+            }
+            return;
+        }
+        if !g.clicked { return; }
+        if self.modal_layer_open() {
+            if self.activate_top_overlay(p) { g.clicked = false; }
+            return;
+        }
+        let acted = match self.screen {
+            Screen::Title => self.try_title(p),
+            Screen::Profession => self.try_prof(p),
+            Screen::Main => self.try_main(p),
+            Screen::Market | Screen::Portfolio | Screen::Events => self.try_subscreen(p),
+            Screen::Menu => self.try_menu_resume(p),
+        };
+        if acted { g.clicked = false; }
+    }
+
+    fn activate_top_overlay(&mut self, p: Vec2) -> bool {
+        if self.s.as_ref().map(|s| s.bankrupt).unwrap_or(false) { return self.try_bankrupt(p); }
+        if self.escape_modal.is_some() { return self.try_escape(p); }
+        if self.won_modal { return self.try_won(p); }
+        if self.s.as_ref().map(|s| s.pending.is_some()).unwrap_or(false) { return self.try_event(p); }
+        if self.snatch.is_some() { return self.try_snatch(p); }
+        if self.sell_confirm.is_some() { return self.try_sell(p); }
+        if self.repay_modal.is_some() { return self.try_repay(p); }
+        if self.refi_confirm.is_some() { return self.try_refi(p); }
+        if self.inspect_asset.is_some() { return self.try_inspect_close(p); }
+        if self.show_board { return self.try_board(p); }
+        false
+    }
+
+    fn try_bankrupt(&mut self, p: Vec2) -> bool {
+        let rects = [hr(350.0, 450.0, 270.0, 52.0), hr(660.0, 450.0, 270.0, 52.0)];
+        let Some(i) = input::resolve(&rects, p.x, p.y, input::PAD) else { return false; };
+        if i == 0 {
+            storage::remove(save::SAVE_KEY);
+            self.s = None;
+            self.screen = Screen::Profession;
+        } else {
+            self.screen = Screen::Title;
+        }
+        true
+    }
+
+    fn try_escape(&mut self, p: Vec2) -> bool {
+        let Some(at) = self.escape_modal else { return false; };
+        if get_time() - at <= 0.6 { return false; }
+        if !hit_at(p, hr(420.0, 518.0, 440.0, 58.0), input::PAD) { return false; }
+        self.escape_modal = None;
+        true
+    }
+
+    fn try_won(&mut self, p: Vec2) -> bool {
+        if !self.won_modal { return false; }
+        let rects = [hr(280.0, 536.0, 320.0, 54.0), hr(680.0, 536.0, 320.0, 54.0)];
+        let Some(i) = input::resolve(&rects, p.x, p.y, input::PAD) else { return false; };
+        self.won_modal = false;
+        if i == 1 {
+            storage::remove(save::SAVE_KEY);
+            self.s = None;
+            self.screen = Screen::Profession;
+        }
+        true
+    }
+
+    fn try_event(&mut self, p: Vec2) -> bool {
+        if get_time() - self.modal_t <= 0.6 { return false; }
+        let Some(pe) = self.s.as_ref().and_then(|s| s.pending.clone()) else { return false; };
+        let Some(ev) = self.d.event(&pe.id).cloned() else { return false; };
+        if pe.needs_choice {
+            let Some(ch) = ev.choice.clone() else { return false; };
+            let rects = [hr(300.0, 532.0, 320.0, 56.0), hr(660.0, 532.0, 320.0, 56.0)];
+            let Some(i) = input::resolve(&rects, p.x, p.y, input::PAD) else { return false; };
+            let accept = i == 0;
+            let opens = accept && ch.accept.iter().any(|e| matches!(e, rdg_core::data::Effect::OpenMarket));
+            if self.act(Action::ResolveEvent { accept }) && opens {
+                let tier = self.s.as_ref().unwrap().market.first().filter(|l| l.special).map(|l| l.tier);
+                self.open_market(tier);
+                self.select_listing(Some(0));
+            }
+            if let Some(st) = self.s.as_mut() { st.mark_advice_seen(&pe.id); }
+            self.persist();
+            true
+        } else {
+            if !hit_at(p, hr(490.0, 532.0, 300.0, 56.0), input::PAD) { return false; }
+            self.audio.play(Sfx::UiClick, 0.7);
+            if let Some(st) = self.s.as_mut() {
+                st.mark_advice_seen(&pe.id);
+                st.pending = None;
+            }
+            self.persist();
+            true
+        }
+    }
+
+    fn try_snatch(&mut self, p: Vec2) -> bool {
+        if self.snatch.is_none() { return false; }
+        if !hit_at(p, hr(490.0, 430.0, 300.0, 56.0), input::PAD) { return false; }
+        self.snatch = None;
+        self.audio.play(Sfx::UiClick, 0.7);
+        true
+    }
+
+    fn try_sell(&mut self, p: Vec2) -> bool {
+        let Some(id) = self.sell_confirm else { return false; };
+        if self.s.as_ref().and_then(|s| s.asset(id)).is_none() { self.sell_confirm = None; return true; }
+        let rects = [hr(364.0, 448.0, 260.0, 48.0), hr(656.0, 448.0, 260.0, 48.0)];
+        let Some(i) = input::resolve(&rects, p.x, p.y, input::PAD) else { return false; };
+        if i == 0 { self.act(Action::Sell { asset_id: id }); }
+        self.sell_confirm = None;
+        true
+    }
+
+    fn try_repay(&mut self, p: Vec2) -> bool {
+        let Some(id) = self.repay_modal else { return false; };
+        let Some((loan, cash)) = self.s.as_ref().and_then(|s| s.asset(id).map(|a| (a.loan, s.p.cash))) else {
+            self.repay_modal = None;
+            return true;
+        };
+        let max_pay = loan.min(cash);
+        let rects = [hr(384.0, 326.0, 160.0, 48.0), hr(556.0, 326.0, 160.0, 48.0), hr(728.0, 326.0, 160.0, 48.0)];
+        if let Some(i) = input::resolve(&rects, p.x, p.y, 0.0) {
+            let amt = max_pay * [0.25_f64, 0.50, 1.0][i];
+            if amt >= 1.0 {
+                self.act(Action::Repay { asset_id: id, amount: amt });
+                self.repay_modal = None;
+            }
+            return true;
+        }
+        if hit_at(p, hr(510.0, 404.0, 260.0, 46.0), 0.0) {
+            self.repay_modal = None;
+            return true;
         }
         false
+    }
+
+    fn try_refi(&mut self, p: Vec2) -> bool {
+        let Some(id) = self.refi_confirm else { return false; };
+        let status = {
+            let Some(s) = self.s.as_ref() else { return false; };
+            match s.asset(id) {
+                None => None,
+                Some(a) => Some(s.refi_amount(&self.d, a)),
+            }
+        };
+        let Some(amt) = status else { self.refi_confirm = None; return true; };
+        if amt < 1.0 { self.refi_confirm = None; return true; }
+        let rects = [hr(364.0, 434.0, 260.0, 48.0), hr(656.0, 434.0, 260.0, 48.0)];
+        let Some(i) = input::resolve(&rects, p.x, p.y, input::PAD) else { return false; };
+        if i == 0 { self.act(Action::Refinance { asset_id: id }); }
+        self.refi_confirm = None;
+        true
+    }
+
+    fn try_inspect_close(&mut self, p: Vec2) -> bool {
+        if self.inspect_asset.is_none() { return false; }
+        if get_time() - self.inspect_opened_at <= 0.06 { return false; }
+        let x = hit_at(p, hr(982.0, 114.0, 34.0, 34.0), input::PAD);
+        let close = hit_at(p, hr(856.0, 516.0, 152.0, 46.0), 0.0);
+        if !x && !close { return false; }
+        self.audio.play(Sfx::UiClick, 0.6);
+        self.inspect_asset = None;
+        true
+    }
+
+    fn try_board(&mut self, p: Vec2) -> bool {
+        if !self.settings.board_hint_done && hit_at(p, hr(968.0, 132.0, 96.0, 28.0), 0.0) {
+            self.settings.board_hint_done = true;
+            self.save_settings();
+            return true;
+        }
+        if hit_at(p, hr(W / 2.0 - 120.0, 566.0, 240.0, 48.0), input::PAD) {
+            self.audio.play(Sfx::UiClick, 0.7);
+            self.show_board = false;
+            return true;
+        }
+        false
+    }
+
+    fn try_title(&mut self, p: Vec2) -> bool {
+        let has = self.s.as_ref().map(|s| !s.bankrupt).unwrap_or(false);
+        let mut y = 296.0;
+        let mut rects = Vec::new();
+        if has {
+            rects.push(hr(W / 2.0 - 210.0, y, 420.0, 64.0));
+            y += 82.0;
+        }
+        rects.push(hr(W / 2.0 - 210.0, y, 420.0, 64.0));
+        let Some(i) = input::resolve(&rects, p.x, p.y, input::PAD) else { return false; };
+        self.audio.play(Sfx::UiClick, 0.7);
+        if has && i == 0 {
+            self.screen = Screen::Main;
+            self.sync_flashes(true);
+        } else {
+            self.screen = Screen::Profession;
+        }
+        true
+    }
+
+    fn try_prof(&mut self, p: Vec2) -> bool {
+        let n = self.d.bal.professions.len();
+        let mut rects = Vec::with_capacity(n);
+        for i in 0..n {
+            let x = 70.0 + i as f32 * 390.0;
+            rects.push(hr(x + 36.0, 492.0, 288.0, 52.0));
+        }
+        if let Some(i) = input::resolve(&rects, p.x, p.y, input::PAD) {
+            let id = self.d.bal.professions[i].id.clone();
+            self.audio.play(Sfx::UiClick, 0.8);
+            self.new_game(&id);
+            self.screen = Screen::Main;
+            self.sync_flashes(true);
+            return true;
+        }
+        if hit_at(p, hr(W / 2.0 - 80.0, 650.0, 160.0, 42.0), input::PAD) {
+            self.audio.play(Sfx::UiClick, 0.6);
+            self.screen = Screen::Title;
+            return true;
+        }
+        false
+    }
+
+    fn try_main(&mut self, p: Vec2) -> bool {
+        if self.s.is_none() { return false; }
+        if hit_at(p, pause_rect(), 0.0) {
+            self.audio.play(Sfx::UiClick, 0.7);
+            self.paused = !self.paused;
+            self.fast_skip = false;
+            return true;
+        }
+        let speeds = [speed_rect(0), speed_rect(1), speed_rect(2), speed_rect(3)];
+        if let Some(i) = input::resolve(&speeds, p.x, p.y, 0.0) {
+            if self.speed_enabled(i) {
+                self.audio.play(Sfx::UiClick, 0.6);
+                self.set_speed(i);
+            }
+            return true;
+        }
+        if hit_at(p, skip_rect(), 0.0) {
+            self.audio.play(Sfx::UiClick, 0.6);
+            self.fast_skip = !self.fast_skip;
+            self.paused = false;
+            return true;
+        }
+        if hit_at(p, menu_rect(), 0.0) {
+            self.audio.play(Sfx::UiClick, 0.6);
+            self.screen = Screen::Menu;
+            return true;
+        }
+        let bottoms = bottom_rects();
+        if let Some(i) = input::resolve(&bottoms, p.x, p.y, input::PAD) {
+            self.audio.play(Sfx::UiClick, 0.7);
+            match i {
+                0 => self.open_market(None),
+                1 => { self.screen = Screen::Portfolio; self.port_tab = 0; }
+                _ => { self.screen = Screen::Events; self.unread = 0; }
+            }
+            return true;
+        }
+        false
+    }
+
+    fn try_menu_resume(&mut self, p: Vec2) -> bool {
+        if !hit_at(p, hr(360.0, 126.0, 560.0, 50.0), 0.0) { return false; }
+        self.audio.play(Sfx::UiClick, 0.7);
+        self.screen = Screen::Main;
+        true
+    }
+
+    fn try_subscreen(&mut self, p: Vec2) -> bool {
+        if hit_at(p, back_rect(), input::PAD) {
+            self.leave_to_main();
+            return true;
+        }
+        if self.screen == Screen::Market { return self.try_market_card(p); }
+        false
+    }
+
+    fn try_market_card(&mut self, p: Vec2) -> bool {
+        let cards = self.visible_market_cards();
+        let rects: Vec<input::HitRect> = cards.iter().map(|c| hr(c.x, c.y, c.w, c.h)).collect();
+        let Some(k) = input::resolve(&rects, p.x, p.y, input::PAD) else { return false; };
+        self.focus_listing(cards[k].index);
+        true
     }
 
     // ================= кадр =================
     pub fn frame(&mut self, g: &mut Gfx) {
         self.audio.update();
+        let reaction = input_reaction(g);
         if is_key_pressed(KeyCode::N) {
             self.settings.muted = !self.settings.muted;
             self.save_settings();
             self.toast(if self.settings.muted { "Звук выключен (N)" } else { "Звук включён (N)" }, true);
         }
         self.hotkeys();
-
-        // фиксированный шаг тика, не зависит от FPS; dt клампится (вкладка в фоне)
-        if self.time_runs() {
-            let free = self.s.as_ref().unwrap().p.free;
-            if self.speed == 3 && !free && self.d.bal.fast_speed_requires_free { self.speed = 2; }
-            if self.fast_skip {
-                let mut guard = 0;
-                while guard < 4 && self.fast_skip && self.time_runs() {
-                    guard += 1;
-                    let marks = self.streak_marks();
-                    let n = self.s.as_mut().unwrap().tick(&self.d);
-                    self.handle(n);
-                    self.note_breaks(marks);
-                    self.persist();
-                }
-            } else {
-                let step = self.d.bal.speeds_sec_per_tick[self.speed] as f32;
-                self.acc += get_frame_time().min(0.25);
-                let mut guard = 0;
-                while self.acc >= step && guard < 4 && self.time_runs() {
-                    self.acc -= step; guard += 1;
-                    let marks = self.streak_marks();
-                    let n = self.s.as_mut().unwrap().tick(&self.d);
-                    self.handle(n);
-                    self.note_breaks(marks);
-                    self.persist();
-                }
-            }
-            for f in &mut self.fl { f.count_ms = if self.speed >= 2 || self.fast_skip { 150.0 } else { 400.0 }; }
-            self.sync_flashes(false);
-        } else {
-            self.fast_skip = false;
-        }
-        for f in &mut self.fl { f.update(); }
-
+        // Хоткеи (в том числе U) уже сменили экран. Тик и сейв — только если кадр не про нажатие.
+        self.step_clock(!reaction);
+        g.shake = self.fx.shake();
+        self.nudge_market_scroll();
+        self.dispatch_pointer(g);
         if self.prev_screen != self.screen {
             self.prev_screen = self.screen;
             self.screen_at = get_time();
@@ -489,8 +959,6 @@ impl App {
                 self.queue_visible_tiers();
             }
         }
-        g.shake = self.fx.shake();
-        if self.overlay_eats_click(g) { g.clicked = false; }
         clear_background(pal::BG);
         g.rect(0.0, 0.0, W, H, pal::PANEL);
         match self.screen {
@@ -538,6 +1006,7 @@ impl App {
         let v = g.v;
         if v.ox > 0.5 { draw_rectangle(0.0, 0.0, v.ox, screen_height(), pal::BG); draw_rectangle(screen_width() - v.ox, 0.0, v.ox, screen_height(), pal::BG); }
         if v.oy > 0.5 { draw_rectangle(0.0, 0.0, screen_width(), v.oy, pal::BG); draw_rectangle(0.0, screen_height() - v.oy, screen_width(), v.oy, pal::BG); }
+        self.flush_storage(reaction);
     }
 
     fn hotkeys(&mut self) {
@@ -605,6 +1074,8 @@ impl App {
         self.market_sel = None;
         self.watched = None;
         self.market_traps = false;
+        self.market_scroll = 0.0;
+        self.market_key_cached = None;
         self.loan_frac = 1.0;
         self.realtor_line = if special {
             "Есть срочная распродажа -25%! Смотрите карточки.".into()
@@ -956,29 +1427,44 @@ impl App {
             self.audio.play(Sfx::UiClick, 0.7);
             self.show_board = !self.show_board;
         }
-        if g.cartoon_button(if self.paused { "ПУСК" } else { "ПАУЗА" }, None, 1192.0, 10.0, 74.0, 62.0, !overlay_open, if self.paused { pal::GOLD } else { pal::BLUE_DARK }, pal::GOLD, if self.paused { pal::INK } else { pal::WHITE }) {
+        let pause = pause_rect();
+        if g.cartoon_button(if self.paused { "ПУСК" } else { "ПАУЗА" }, None, pause.x, pause.y, pause.w, pause.h, !overlay_open, if self.paused { pal::GOLD } else { pal::BLUE_DARK }, pal::GOLD, if self.paused { pal::INK } else { pal::WHITE }) {
             self.audio.play(Sfx::UiClick, 0.7);
             self.paused = !self.paused;
             self.fast_skip = false;
         }
+        if !overlay_open { self.veil_if_down(g, pause, 0.0); }
 
-        // полоска скоростей и «До события»
-        let mut sx = 236.0;
+        // полоска скоростей и «До события». Координаты те же, что у раннего хита.
         for i in 0..4 {
-            let en = !overlay_open && (i < 3 || s.p.free || !self.d.bal.fast_speed_requires_free);
+            let r = speed_rect(i);
+            let en = !overlay_open && self.speed_enabled(i);
             let active = self.speed == i && !self.paused && !self.fast_skip;
-            if g.button(SPEEDS[i], sx, 83.0, 48.0, 22.0, en, if active { pal::BLUE } else { Color { a: 0.88, ..pal::NAVY_DEEP } }) {
+            if g.button(SPEEDS[i], r.x, r.y, r.w, r.h, en, if active { pal::BLUE } else { Color { a: 0.88, ..pal::NAVY_DEEP } }) {
                 self.audio.play(Sfx::UiClick, 0.6);
                 self.set_speed(i);
             }
-            sx += 52.0;
         }
-        if g.button("До события »", sx, 83.0, 124.0, 22.0, !overlay_open, if self.fast_skip { pal::GOLD } else { pal::BLUE_DARK }) {
+        if !overlay_open {
+            let speeds = [speed_rect(0), speed_rect(1), speed_rect(2), speed_rect(3)];
+            let p = g.mouse - g.shake;
+            if is_mouse_button_down(MouseButton::Left) {
+                if let Some(i) = input::resolve(&speeds, p.x, p.y, 0.0) {
+                    if self.speed_enabled(i) {
+                        let r = speeds[i];
+                        self.veil_rect(g, r.x, r.y, r.w, r.h);
+                    }
+                }
+            }
+        }
+        let skip = skip_rect();
+        if g.button("До события »", skip.x, skip.y, skip.w, skip.h, !overlay_open, if self.fast_skip { pal::GOLD } else { pal::BLUE_DARK }) {
             self.audio.play(Sfx::UiClick, 0.6);
             self.fast_skip = !self.fast_skip;
             self.paused = false;
         }
-        if g.button("Меню", sx + 130.0, 83.0, 74.0, 22.0, !overlay_open, pal::NAVY_DEEP) {
+        let menu = menu_rect();
+        if g.button("Меню", menu.x, menu.y, menu.w, menu.h, !overlay_open, pal::NAVY_DEEP) {
             self.audio.play(Sfx::UiClick, 0.6);
             self.screen = Screen::Menu;
         }
@@ -1149,15 +1635,16 @@ impl App {
 
         // --- нижняя панель с плавающими кнопками прямо на пейзаже (как на `main_screen.jpg`) ---
         g.vignette_v(600.0, 120.0, 0.0, 0.44);
-        if g.cartoon_button("РЫНОК", self.sprites.ic_market.as_ref(), 36.0, 632.0, 290.0, 72.0, !overlay_open, pal::PAPER_WARM, pal::gain_c(cb), pal::INK) {
+        let nav = bottom_rects();
+        if g.cartoon_button("РЫНОК", self.sprites.ic_market.as_ref(), nav[0].x, nav[0].y, nav[0].w, nav[0].h, !overlay_open, pal::PAPER_WARM, pal::gain_c(cb), pal::INK) {
             self.audio.play(Sfx::UiClick, 0.7);
             self.open_market(None);
         }
-        if g.cartoon_button("ПОРТФЕЛЬ", self.sprites.ic_portfolio.as_ref(), 348.0, 632.0, 290.0, 72.0, !overlay_open, pal::PAPER_WARM, pal::BLUE, pal::INK) {
+        if g.cartoon_button("ПОРТФЕЛЬ", self.sprites.ic_portfolio.as_ref(), nav[1].x, nav[1].y, nav[1].w, nav[1].h, !overlay_open, pal::PAPER_WARM, pal::BLUE, pal::INK) {
             self.audio.play(Sfx::UiClick, 0.7);
             self.screen = Screen::Portfolio; self.port_tab = 0;
         }
-        if g.cartoon_button("СОБЫТИЯ", self.sprites.ic_events.as_ref(), 660.0, 632.0, 290.0, 72.0, !overlay_open, pal::PAPER_WARM, pal::GOLD_DARK, pal::INK) {
+        if g.cartoon_button("СОБЫТИЯ", self.sprites.ic_events.as_ref(), nav[2].x, nav[2].y, nav[2].w, nav[2].h, !overlay_open, pal::PAPER_WARM, pal::GOLD_DARK, pal::INK) {
             self.audio.play(Sfx::UiClick, 0.7);
             self.screen = Screen::Events; self.unread = 0;
         }
@@ -1293,12 +1780,12 @@ impl App {
     fn header(&mut self, g: &Gfx, title: &str) {
         g.rect(0.0, 0.0, W, 58.0, pal::NAVY_DEEP);
         g.rect(0.0, 56.0, W, 2.5, pal::GOLD_DARK);
-        if g.button("« Назад", 16.0, 9.0, 120.0, 40.0, true, pal::PANEL) {
-            self.audio.play(Sfx::UiClick, 0.7);
-            self.screen = Screen::Main;
-            self.sell_confirm = None;
-            self.repay_modal = None;
-            self.refi_confirm = None;
+        let back = back_rect();
+        let p = g.mouse - g.shake;
+        if g.button("« Назад", back.x, back.y, back.w, back.h, true, pal::PANEL)
+            || (g.clicked && hit_at(p, back, input::PAD))
+        {
+            self.leave_to_main();
         }
         g.text_outlined(title, 156.0, 14.0, 25.0, pal::WHITE, pal::INK);
         let s = self.s.as_ref().unwrap();
@@ -1369,30 +1856,33 @@ impl App {
             g.panel(48.0, 302.0, 720.0, 20.0, pal::PANEL);
             g.rect(50.0, 304.0, 716.0 * prog, 16.0, pal::GOLD);
         } else {
-            let mut idxs: Vec<usize> = s.market.iter().enumerate().filter(|(_, l)| l.tier == self.market_tier).map(|(i, _)| i).collect();
-            let yld = |l: &rdg_core::model::Listing| self.d.tier(l.tier).noi_rate * l.quality * l.market_value / l.ask;
-            let noi_of = |l: &rdg_core::model::Listing| self.d.tier(l.tier).noi_rate * l.quality * l.market_value;
-            match self.market_sort {
-                1 => idxs.sort_by(|&a, &b| s.market[a].ask.total_cmp(&s.market[b].ask)),
-                2 => idxs.sort_by(|&a, &b| yld(&s.market[b]).total_cmp(&yld(&s.market[a]))),
-                3 => idxs.sort_by(|&a, &b| noi_of(&s.market[b]).total_cmp(&noi_of(&s.market[a]))),
-                _ => {}
-            }
-            let med = { let mut r: Vec<f64> = idxs.iter().map(|&i| yld(&s.market[i])).collect(); r.sort_by(f64::total_cmp); r.get(r.len() / 2).copied().unwrap_or(1.0) };
-            let rows = if idxs.len() > 6 { 3 } else { 2 };
-            let card_h = if rows == 3 { 112.0 } else { 168.0 };
-            let row_step = if rows == 3 { 118.0 } else { 176.0 };
-            for (k, &i) in idxs.iter().enumerate().take(9) {
+            // Индекс тира уже отсортирован (или соберётся здесь после клика по вкладке). Далеко за кадром не рисуем.
+            self.ensure_market_idxs();
+            let idxs = self.market_idxs.clone();
+            let med = {
+                let mut r: Vec<f64> = idxs.iter().map(|&i| listing_yield(&self.d, &s.market[i])).collect();
+                r.sort_by(f64::total_cmp);
+                r.get(r.len() / 2).copied().unwrap_or(1.0)
+            };
+            let compact = idxs.len() > 6;
+            let cards = self.visible_market_cards();
+            let prects: Vec<input::HitRect> = cards.iter().map(|c| hr(c.x, c.y, c.w, c.h)).collect();
+            let pointer = g.mouse - g.shake;
+            let winner = input::resolve(&prects, pointer.x, pointer.y, input::PAD);
+            let down = is_mouse_button_down(MouseButton::Left);
+            for (ki, c) in cards.iter().enumerate() {
+                let i = c.index;
                 let l = &s.market[i];
-                let (cx, cy) = (20.0 + (k % 3) as f32 * 262.0, 152.0 + (k / 3) as f32 * row_step);
-                let hov = g.hover(cx, cy, 250.0, card_h);
+                let (cx, cy, card_h) = (c.x, c.y, c.h);
+                let hov = g.hover(cx, cy, c.w, card_h);
+                let pressed = down && winner == Some(ki);
                 let sel = self.market_sel == Some(i);
                 let border = if sel { pal::GOLD } else if hov { pal::BLUE } else { pal::tier(l.tier) };
                 let fill = if sel { Color::from_hex(0xFFF3C4) } else { pal::PAPER };
-                g.cartoon_panel(cx, cy - if hov { 2.0 } else { 0.0 }, 250.0, card_h, fill, border);
+                g.cartoon_panel(cx, cy - if hov && !pressed { 2.0 } else { 0.0 }, 250.0, card_h, fill, border);
 
                 let def_name = self.asset_label(&l.kind);
-                let icon_sz = if rows == 3 { 48.0 } else { 76.0 };
+                let icon_sz = if compact { 48.0 } else { 76.0 };
                 let (tex, tint) = self.building_look(&l.kind, l.tier);
                 if let Some(tex) = tex {
                     g.draw_sprite_bottom_tint(tex, cx + 44.0, cy + 16.0 + icon_sz, icon_sz, 0.16, tint);
@@ -1400,31 +1890,26 @@ impl App {
                     g.rect(cx + 14.0, cy + 18.0, icon_sz * 0.7, icon_sz * 0.7, pal::tier(l.tier));
                 }
 
-                for (j, line) in wrap(g, &def_name, if rows == 3 { 14.0 } else { 16.0 }, 152.0).iter().take(2).enumerate() {
-                    g.text(line, cx + 84.0, cy + 14.0 + j as f32 * 18.0, if rows == 3 { 14.0 } else { 16.0 }, pal::INK);
+                for (j, line) in wrap(g, &def_name, if compact { 14.0 } else { 16.0 }, 152.0).iter().take(2).enumerate() {
+                    g.text(line, cx + 84.0, cy + 14.0 + j as f32 * 18.0, if compact { 14.0 } else { 16.0 }, pal::INK);
                 }
 
-                let price_y = if rows == 3 { cy + 56.0 } else { cy + 84.0 };
+                let price_y = if compact { cy + 56.0 } else { cy + 84.0 };
                 g.draw_icon(self.sprites.ic_coin.as_ref(), cx + 84.0, price_y + 1.0, 22.0, pal::GOLD);
-                g.text(&money(l.ask), cx + 110.0, price_y, if rows == 3 { 18.0 } else { 21.0 }, pal::INK);
+                g.text(&money(l.ask), cx + 110.0, price_y, if compact { 18.0 } else { 21.0 }, pal::INK);
 
-                let rate = yld(l);
+                let rate = listing_yield(&self.d, l);
                 let rcol = if rate > med + 1e-12 { pal::gain_c(cb) } else if rate < med - 1e-12 { pal::loss_c(cb) } else { pal::CREAM };
                 g.chip(&format!("{}/мес · {}/год", pct(rate), pct(rate * 12.0)), cx + 10.0, price_y + 30.0, 11.0, rcol);
                 let qcol = if l.quality >= 1.04 { pal::GOLD } else if l.quality <= 0.95 { pal::loss_glow_c(cb) } else { pal::CONCRETE };
                 g.chip(&format!("Кач. {:.0}%", l.quality * 100.0), cx + 168.0, price_y + 30.0, 11.0, qcol);
-                if l.special && rows == 2 {
+                if l.special && !compact {
                     g.chip(&format!("−{:.0}% ВЫГОДНО", (1.0 - l.ask / l.market_value) * 100.0), cx + 14.0, cy + 136.0, 12.0, pal::gain_c(cb));
                 }
-                if hov && g.clicked {
-                    self.audio.play(Sfx::UiClick, 0.55);
-                    self.market_sel = Some(i);
-                    self.watched = s.market.get(i).cloned();
-                    self.loan_frac = 1.0;
-                    self.realtor_line = format!("{}: доходность {} в год.", def_name, pct(rate * 12.0));
-                }
+                if pressed { self.veil_rect(g, cx, cy, 250.0, card_h); }
+                if g.clicked && winner == Some(ki) { self.focus_listing(i); }
             }
-            if idxs.is_empty() {
+            if self.market_idxs.is_empty() {
                 g.cartoon_panel(20.0, 154.0, 780.0, 80.0, pal::INK, pal::MUTED);
                 g.text("Объявления по этому тиру разобраны — новые появятся через несколько месяцев.", 36.0, 184.0, 17.0, pal::CONCRETE);
             }
@@ -1519,7 +2004,12 @@ impl App {
         if l.lock > self.d.bal.rules.sell_lock_ticks { row("Продать можно через", format!("{} мес.", l.lock), pal::loss_glow_c(cb)); }
         let can = s.can_buy(&self.d, i, self.loan_frac);
         let label = match &can { Ok(q) => format!("КУПИТЬ за {}", money(q.cash_needed)), Err(e) => e.text() };
-        if g.cartoon_button(&label, self.sprites.ic_coin.as_ref(), 844.0, 636.0, 396.0, 56.0, can.is_ok(), pal::PAPER, pal::gain_c(cb), pal::INK) {
+        let buy = buy_rect();
+        let pointer = g.mouse - g.shake;
+        let buy_hit = g.cartoon_button(&label, self.sprites.ic_coin.as_ref(), buy.x, buy.y, buy.w, buy.h, can.is_ok(), pal::PAPER, pal::gain_c(cb), pal::INK)
+            || (can.is_ok() && g.clicked && hit_at(pointer, buy, input::PAD));
+        if can.is_ok() { self.veil_if_down(g, buy, input::PAD); }
+        if buy_hit {
             if self.act(Action::Buy { listing: i, loan_frac: self.loan_frac }) { self.select_listing(None); }
         }
     }
