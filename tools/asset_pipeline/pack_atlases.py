@@ -167,17 +167,9 @@ def even(n: int) -> int:
 
 
 def save_png(im: Image.Image, path: Path, palette_src: Image.Image | None) -> None:
-    """PNG-8 без дизеринга. Альфа не рвётся дизером; контур не размывается.
-
-    Для уже палитрового фона берём его палитру (extrude — те же цвета).
-    Иначе Fast Octree, 256 цветов, dither=NONE.
-    """
-    if palette_src is not None and palette_src.mode == "P":
-        # quantize(palette=) принимает только RGB/L. Фоны непрозрачные, палитра исходника.
-        q = im.convert("RGB").quantize(palette=palette_src, dither=Image.Dither.NONE)
-    else:
-        q = im.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
-    q.save(path, format="PNG", optimize=True, compress_level=9)
+    """PNG-32 RGBA без квантования: контур и градиенты без потери цвета."""
+    del palette_src
+    im.convert("RGBA").save(path, format="PNG", optimize=True, compress_level=9)
 
 
 def save_webp(im: Image.Image, path: Path) -> None:
