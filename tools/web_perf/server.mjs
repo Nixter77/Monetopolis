@@ -70,8 +70,10 @@ export function loadSite(siteDir) {
   const wasm = path.join(root, 'rich-dad-game.wasm');
   if (!fs.existsSync(wasm)) throw new Error(`нет ${wasm}`);
   const size = fs.statSync(wasm).size;
-  if (size !== WASM_RAW_BYTES) {
-    throw new Error(`rich-dad-game.wasm = ${size} байт, ожидалось ${WASM_RAW_BYTES}. Не пересобирайте site/ и не запускайте app/build.sh.`);
+  // По умолчанию сервер принимает только артефакт baseline (1_212_606).
+  // WEB_PERF_ALLOW_REBUILD=1 — замер уже пересобранного site/ интеграции.
+  if (process.env.WEB_PERF_ALLOW_REBUILD !== '1' && size !== WASM_RAW_BYTES) {
+    throw new Error(`rich-dad-game.wasm = ${size} байт, ожидалось ${WASM_RAW_BYTES}. Не пересобирайте site/ и не запускайте app/build.sh. Для замера новой сборки: WEB_PERF_ALLOW_REBUILD=1.`);
   }
   const files = new Map();
   walk(root, root, files);
