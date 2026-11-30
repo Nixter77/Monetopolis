@@ -17,11 +17,15 @@
   window.__rdgCompat = true;
 
   // Safari / WebKit on Retina: miniquad high_dpi uses devicePixelRatio, so a
-  // 1280×720 CSS canvas becomes 2560×1440 (or ~3024×1964 on a 14" MBA). That
-  // 4× fill, plus 96 unique building textures, is what made the game laggy in
-  // Safari after the catalog art landed. Cap only Apple WebKit; Chrome/Brave
-  // keep native DPR. Also clamp the backing store to 1920×1080 so a maximized
-  // Safari window cannot explode the framebuffer.
+  // 1280×720 CSS canvas becomes 2560×1440 (or larger). That 4× fill, plus
+  // 96 unique building textures, is what made the game laggy in Safari.
+  // Cap only Apple WebKit. Chrome / Chromium / Brave / Android / Edg / CriOS
+  // keep native DPR. Default ceiling stays 1 — do not go back to a 2× backing
+  // store unless quality is opted in.
+  //
+  // Поток 4 может выставить window.__rdgQuality ровно в 1, 1.5 или 2.
+  // Тогда потолок Apple WebKit поднимается до этого числа, но не выше
+  // нативного devicePixelRatio. Нет флага или любое другое значение — потолок 1.
   function isAppleWebKit() {
     var ua = navigator.userAgent || "";
     var vendor = navigator.vendor || "";
@@ -30,16 +34,19 @@
     if (/Safari/.test(ua) && !/Chrome|Chromium|Android|Edg/.test(ua)) return true;
     return false;
   }
+  // Без DOM: dpi_scale() читает devicePixelRatio из resize(), который уже
+  // трогает clientWidth. Чтение layout здесь даёт reflow на каждый кадр.
+  function webkitDprCeiling() {
+    var q = window.__rdgQuality;
+    if (q === 1 || q === 1.5 || q === 2) return q;
+    return 1;
+  }
   window.__rdgDprCap = null;
   if (isAppleWebKit()) {
     var proto = Object.getPrototypeOf(window);
     var desc = Object.getOwnPropertyDescriptor(proto, "devicePixelRatio")
             || Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
     var rawGet = desc && desc.get ? desc.get : function () { return 1; };
-    var MAX_DPR = 1;
-    // Геттер должен быть дешёвым: dpi_scale() читает devicePixelRatio,
-    // а обращение к clientWidth внутри геттера даёт reflow. Потолок площади
-    // задаём отдельно, без DOM в горячем пути.
     try {
       Object.defineProperty(window, "devicePixelRatio", {
         configurable: true,
@@ -47,7 +54,9 @@
         get: function () {
           var n = 1;
           try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }
-          var s = n > MAX_DPR ? MAX_DPR : n;
+          if (!(n > 0)) n = 1;
+          var cap = webkitDprCeiling();
+          var s = n > cap ? cap : n;
           window.__rdgDprCap = s;
           return s;
         }

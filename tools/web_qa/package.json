@@ -1,0 +1,12 @@
+{
+  "name": "monetopolis-web-qa",
+  "private": true,
+  "type": "module",
+  "description": "Матрица совместимости Монетополиса (поток 9). Не копия perf-harness.",
+  "scripts": {
+    "qa": "node run.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.1"
+  }
+}
