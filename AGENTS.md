@@ -14,6 +14,8 @@ cd dist && python3 -m http.server 8000   # do not leave it running
 
 Balance: `cargo run --release --bin balance_sim -- 60 teacher` then `python3 ../tools/balance_sim/plot.py`.
 
+Save studio (replay, golden saves, migration — not a balance sim): `cargo run --bin save_studio -- --help`. Tests: `cargo test --bin save_studio`. Guide: `../tools/save_studio/README.md`.
+
 Dev save at a given month: `cargo run --release --example make_save -- <seed> <tick> [modal|escape]`.
 
 ## Layout

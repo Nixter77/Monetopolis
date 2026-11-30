@@ -1,0 +1,17 @@
+{
+  "profession": "teacher",
+  "seed": 4,
+  "rival_count": 0,
+  "target_t": 2,
+  "log": [
+    {
+      "t": 1,
+      "action": {
+        "BuyTrap": {
+          "trap_id": "car"
+        }
+      }
+    }
+  ],
+  "note": "trap_car"
+}

@@ -1,0 +1,378 @@
+{
+  "profession": "teacher",
+  "seed": 2,
+  "rival_count": 0,
+  "target_t": 258,
+  "log": [
+    {
+      "t": 0,
+      "action": {
+        "Buy": {
+          "listing": 0,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 6,
+      "action": {
+        "Buy": {
+          "listing": 1,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 8,
+      "action": {
+        "Buy": {
+          "listing": 0,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 10,
+      "action": {
+        "Buy": {
+          "listing": 3,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 14,
+      "action": {
+        "Buy": {
+          "listing": 4,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 16,
+      "action": {
+        "Buy": {
+          "listing": 0,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 18,
+      "action": {
+        "Buy": {
+          "listing": 4,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 20,
+      "action": {
+        "Buy": {
+          "listing": 0,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 23,
+      "action": {
+        "Buy": {
+          "listing": 4,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 24,
+      "action": {
+        "Buy": {
+          "listing": 4,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 45,
+      "action": {
+        "Sell": {
+          "asset_id": 8
+        }
+      }
+    },
+    {
+      "t": 45,
+      "action": {
+        "Buy": {
+          "listing": 6,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 51,
+      "action": {
+        "ResolveEvent": {
+          "accept": false
+        }
+      }
+    },
+    {
+      "t": 60,
+      "action": {
+        "Sell": {
+          "asset_id": 10
+        }
+      }
+    },
+    {
+      "t": 60,
+      "action": {
+        "Buy": {
+          "listing": 6,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 72,
+      "action": {
+        "Sell": {
+          "asset_id": 3
+        }
+      }
+    },
+    {
+      "t": 72,
+      "action": {
+        "Buy": {
+          "listing": 6,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 84,
+      "action": {
+        "Sell": {
+          "asset_id": 4
+        }
+      }
+    },
+    {
+      "t": 84,
+      "action": {
+        "Buy": {
+          "listing": 10,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 95,
+      "action": {
+        "Sell": {
+          "asset_id": 6
+        }
+      }
+    },
+    {
+      "t": 95,
+      "action": {
+        "Buy": {
+          "listing": 6,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 103,
+      "action": {
+        "ResolveEvent": {
+          "accept": false
+        }
+      }
+    },
+    {
+      "t": 106,
+      "action": {
+        "Sell": {
+          "asset_id": 1
+        }
+      }
+    },
+    {
+      "t": 106,
+      "action": {
+        "Buy": {
+          "listing": 6,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 116,
+      "action": {
+        "Sell": {
+          "asset_id": 7
+        }
+      }
+    },
+    {
+      "t": 116,
+      "action": {
+        "Buy": {
+          "listing": 6,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 124,
+      "action": {
+        "Sell": {
+          "asset_id": 5
+        }
+      }
+    },
+    {
+      "t": 124,
+      "action": {
+        "Buy": {
+          "listing": 6,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 130,
+      "action": {
+        "Buy": {
+          "listing": 3,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 131,
+      "action": {
+        "Buy": {
+          "listing": 0,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 139,
+      "action": {
+        "Sell": {
+          "asset_id": 20
+        }
+      }
+    },
+    {
+      "t": 139,
+      "action": {
+        "Buy": {
+          "listing": 11,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 147,
+      "action": {
+        "Sell": {
+          "asset_id": 9
+        }
+      }
+    },
+    {
+      "t": 147,
+      "action": {
+        "Buy": {
+          "listing": 6,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 155,
+      "action": {
+        "Sell": {
+          "asset_id": 2
+        }
+      }
+    },
+    {
+      "t": 155,
+      "action": {
+        "Buy": {
+          "listing": 6,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 160,
+      "action": {
+        "Sell": {
+          "asset_id": 19
+        }
+      }
+    },
+    {
+      "t": 160,
+      "action": {
+        "Buy": {
+          "listing": 11,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 185,
+      "action": {
+        "ResolveEvent": {
+          "accept": true
+        }
+      }
+    },
+    {
+      "t": 211,
+      "action": {
+        "ResolveEvent": {
+          "accept": true
+        }
+      }
+    },
+    {
+      "t": 241,
+      "action": {
+        "ResolveEvent": {
+          "accept": false
+        }
+      }
+    },
+    {
+      "t": 252,
+      "action": {
+        "Sell": {
+          "asset_id": 14
+        }
+      }
+    },
+    {
+      "t": 252,
+      "action": {
+        "Buy": {
+          "listing": 12,
+          "loan_frac": 1.0
+        }
+      }
+    }
+  ],
+  "note": "after_escape"
+}

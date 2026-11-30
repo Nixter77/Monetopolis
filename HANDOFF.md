@@ -21,6 +21,7 @@
 - **D-1 решено nixter 29.11.2026: гибрид C** — живой дефолт в `data/balance.json` и `data/assets.json`, после выхода авто-2× (не 4×). Официальный прогон 60 сидов: выход ≈ 27,8 мин, завод ≈ 53,2 мин, первая страна ≈ 84,2 мин, три страны ≈ 86,7 мин. См. `docs/BALANCE_D1.md`.
 - Публичный репозиторий: https://github.com/Nixter77/Monetopolis (создан 30.11.2026 по просьбе nixter). На Vercel пока не деплоили.
 - Секретов в репозитории нет. Ключи, токены и `.env` сюда не класть.
+- Студия сохранений (реплеи, золотые сейвы, миграция, не замена `balance_sim`): из `app/` команда `cargo run --bin save_studio -- --help`, тесты `cargo test --bin save_studio`. Описание: `tools/save_studio/README.md`.
 
 ## Как собрать на macOS (Intel или Apple Silicon)
 

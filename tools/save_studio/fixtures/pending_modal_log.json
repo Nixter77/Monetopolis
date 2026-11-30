@@ -1,0 +1,54 @@
+{
+  "profession": "teacher",
+  "seed": 1,
+  "rival_count": 0,
+  "target_t": 24,
+  "log": [
+    {
+      "t": 10,
+      "action": {
+        "Buy": {
+          "listing": 0,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 12,
+      "action": {
+        "Buy": {
+          "listing": 0,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 18,
+      "action": {
+        "Buy": {
+          "listing": 1,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 19,
+      "action": {
+        "Buy": {
+          "listing": 3,
+          "loan_frac": 1.0
+        }
+      }
+    },
+    {
+      "t": 21,
+      "action": {
+        "Buy": {
+          "listing": 0,
+          "loan_frac": 1.0
+        }
+      }
+    }
+  ],
+  "note": "pending_modal"
+}

@@ -21,6 +21,10 @@ path = "../tools/balance_sim/main.rs"
 name = "balance_d1"
 path = "../tools/balance_sim/d1_compare.rs"
 
+[[bin]]
+name = "save_studio"
+path = "../tools/save_studio/main.rs"
+
 [features]
 default = ["client"]
 client = ["dep:macroquad"]

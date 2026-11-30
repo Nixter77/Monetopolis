@@ -1,0 +1,85 @@
+{
+  "policy": "Конверт {v, crc, body}. crc — FNV-1a64 текста body. Сейчас живая версия v = 1.\n- Неизвестный v больше текущего: загрузка отвергается (TooNew), миграция не угадывает будущее.\n- Битый crc: сейв отвергается, студия его не чинит.\n- Обрезанный или не-JSON: отвергается.\n- Лишнее поле в body: serde его игнорирует. Повторная запись миграции выкидывает лишнее и ставит свежий crc.\n- Нет нового поля: действует #[serde(default)] (соперники, лог, уровень, щель кризиса). Бамп v только вместе с явной миграцией.\n- v = 1 читается как есть и переписывается текущим to_string.\n",
+  "fixtures": [
+    {
+      "id": "save_v1",
+      "file": "save_v1.json",
+      "envelope_v": 1,
+      "origin": "копия app/tests/fixtures/save_v1.json",
+      "seed": 1,
+      "tick": 60,
+      "fnv_after_migrate": "0x5947b9cfa2c8389f",
+      "note": "золотой сейв v1, тик 60. Лог действий в нём пуст: повтор конверта с пустым логом не обязан совпасть, контракт — открытие и тик +1."
+    },
+    {
+      "id": "early_t1",
+      "file": "early_t1.json",
+      "envelope_v": 1,
+      "origin": "сгенерировано студией на ядре этой ветки, учитель",
+      "seed": 11,
+      "tick": 12,
+      "fnv_after_migrate": "0x91a62994cee144d1",
+      "note": "первые месяцы, только T1, сид 11, тик 12, активов 1"
+    },
+    {
+      "id": "after_escape",
+      "file": "after_escape.json",
+      "envelope_v": 1,
+      "origin": "сгенерировано студией на ядре этой ветки, учитель",
+      "seed": 2,
+      "tick": 258,
+      "fnv_after_migrate": "0xd288c6867803dabb",
+      "note": "сразу после выхода, сид 2, тик 258"
+    },
+    {
+      "id": "loan_upgrade",
+      "file": "loan_upgrade.json",
+      "envelope_v": 1,
+      "origin": "сгенерировано студией на ядре этой ветки, учитель",
+      "seed": 6,
+      "tick": 64,
+      "fnv_after_migrate": "0xaa4971d4173748db",
+      "note": "кредит и Ур.≥2, сид 6, тик 64"
+    },
+    {
+      "id": "pending_modal",
+      "file": "pending_modal.json",
+      "envelope_v": 1,
+      "origin": "сгенерировано студией на ядре этой ветки, учитель",
+      "seed": 1,
+      "tick": 24,
+      "fnv_after_migrate": "0xc385d80b29f1556e",
+      "note": "модалка L1 ещё не закрыта, сид 1"
+    },
+    {
+      "id": "four_rivals",
+      "file": "four_rivals.json",
+      "envelope_v": 1,
+      "origin": "сгенерировано студией на ядре этой ветки, учитель",
+      "seed": 9,
+      "tick": 24,
+      "fnv_after_migrate": "0x975f813e13db14ee",
+      "note": "четыре соперника, сид 9, 24 тика"
+    },
+    {
+      "id": "trap_car",
+      "file": "trap_car.json",
+      "envelope_v": 1,
+      "origin": "сгенерировано студией на ядре этой ветки, учитель",
+      "seed": 4,
+      "tick": 2,
+      "fnv_after_migrate": "0xcce864de38a5529b",
+      "note": "куплена машина, сид 4, тик 2"
+    },
+    {
+      "id": "long_mixed",
+      "file": "long_mixed.json",
+      "envelope_v": 1,
+      "origin": "сгенерировано студией на ядре этой ветки, учитель",
+      "seed": 8,
+      "tick": 80,
+      "fnv_after_migrate": "0x8c2e0ba2a47c45f4",
+      "note": "тик 80, действия: buy, sell, upgrade, refi, trap, event"
+    }
+  ]
+}
