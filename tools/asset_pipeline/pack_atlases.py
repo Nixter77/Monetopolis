@@ -2,7 +2,8 @@
 """Сборка атласов Монетополиса из исходных PNG (их не меняет и не удаляет).
 
 Атлас ≤ 2048×2048, отступ 2 px, extrude 1 px, манифест TexturePacker JSON Hash.
-Рядом с PNG-fallback (квантизация без дизеринга) лежит WebP quality 82.
+Рядом с PNG-32 (исходник / нативный фолбэк) лежит WebP near-lossless 60:
+визуально без потерь (ошибка канала ≤ 2), сильно легче PNG. Не квантовать в 256 цветов.
 Запуск из корня репозитория или откуда угодно:
 
     python3 tools/asset_pipeline/pack_atlases.py
@@ -22,7 +23,7 @@ from PIL import Image
 MAX_ATLAS = 2048
 PADDING = 2
 EXTRUDE = 1
-WEBP_QUALITY = 82
+WEBP_NEAR_LOSSLESS = 60
 # Исходные 32 имени спрайтов (до расширения каталога 30.11.2026).
 ORIGINAL_32 = [
     "bld_t1_lemonade",
@@ -173,8 +174,27 @@ def save_png(im: Image.Image, path: Path, palette_src: Image.Image | None) -> No
 
 
 def save_webp(im: Image.Image, path: Path) -> None:
-    # alpha_quality=100: альфа без дыр. RGB — lossy q82. Не AVIF.
-    im.save(path, format="WEBP", quality=WEBP_QUALITY, method=6, alpha_quality=100)
+    """Визуально lossless WebP: cwebp -near_lossless 60, иначе Pillow lossless."""
+    import shutil
+    import subprocess
+    import tempfile
+
+    cwebp = shutil.which("cwebp")
+    if cwebp:
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+        try:
+            im.convert("RGBA").save(tmp_path, format="PNG")
+            subprocess.check_call(
+                [cwebp, "-near_lossless", str(WEBP_NEAR_LOSSLESS), "-quiet", str(tmp_path), "-o", str(path)],
+                stderr=subprocess.DEVNULL,
+            )
+        finally:
+            tmp_path.unlink(missing_ok=True)
+        if path.is_file() and path.stat().st_size > 0:
+            return
+    # Фолбэк: lossless WebP (тяжелее near-lossless, но без грязи q82).
+    im.convert("RGBA").save(path, format="WEBP", lossless=True, quality=100, method=6, exact=True, alpha_quality=100)
 
 
 def frame_record(x: int, y: int, w: int, h: int, pivot: tuple[float, float]) -> dict:
@@ -505,7 +525,7 @@ def pack_all() -> list[dict]:
     for name, files, filt, tier, pivot, palette in all_groups(ids):
         print(f"pack {name} ({len(files)} png, {filt})", flush=True)
         reports.append(pack_group(name, files, filt, tier, pivot, ids, palette))
-    index = {"atlases": reports, "padding": PADDING, "extrude": EXTRUDE, "max": MAX_ATLAS, "webp_quality": WEBP_QUALITY}
+    index = {"atlases": reports, "padding": PADDING, "extrude": EXTRUDE, "max": MAX_ATLAS, "webp_near_lossless": WEBP_NEAR_LOSSLESS}
     (ATLASES / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return reports
 
