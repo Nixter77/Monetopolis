@@ -86,7 +86,9 @@ export function isChooseCourier(sample) {
  */
 export function isMarketHeader(sample) {
   const m = sample.mean;
-  return m.r < 40 && m.g < 52 && m.b < 78 && m.b + 6 > m.r && sample.navy >= 0.55;
+  // Шапка #172236. Виньетка тира (α 0.10) осветляет её примерно до rgb(42,53,73).
+  // Верх главной — небо, не эта плашка: ложное «уже рынок» срывает «Назад».
+  return m.r < 58 && m.g < 72 && m.b < 96 && m.b + 8 > m.r && sample.navy >= 0.55;
 }
 
 /** Доля пикселей, которые заметно отличаются. Мелкий шум анимации не считается. */
