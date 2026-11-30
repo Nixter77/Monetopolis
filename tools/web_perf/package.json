@@ -1,0 +1,13 @@
+{
+  "name": "monetopolis-web-perf",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Harness производительности веб-сборки Монетополиса",
+  "scripts": {
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}
