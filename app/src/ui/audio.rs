@@ -1,8 +1,8 @@
 //! SFX-банк (GDD §6): только звуки, без музыки. Троттлинг, ≤ 6 голосов, мастер-громкость 0,7, N — mute.
 //! Файлы — WAV из assets/sfx (OGG не декодируется в Safari < 18.4, GDD §6.2).
-//! `load_critical` — только клик UI до первого кадра; `load_rest` — остальные по одному файлу;
-//! `load` — все 10, как раньше (main.rs зовёт его, пока координатор не переключит старт).
+//! `start_critical` / `start_rest` качают WAV в корутинах; `poll` забирает готовое без `await` в игровом цикле.
 use macroquad::audio::{load_sound, play_sound, PlaySoundParams, Sound};
+use macroquad::experimental::coroutines::{start_coroutine, Coroutine};
 use macroquad::time::get_time;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -47,9 +47,9 @@ pub struct Audio {
     recent_gains: Vec<f64>,
     delayed: Vec<(f64, Sfx, f32)>,
     pub loaded: usize,
-    /// Следующий индекс для `load_rest`. Уже заполненные слоты пропускаются.
-    rest_i: usize,
     rest_done: bool,
+    critical_started: bool,
+    sfx_jobs: Vec<(usize, Coroutine<Option<Sound>>)>,
 }
 
 async fn try_load(name: &str) -> Option<Sound> {
@@ -78,48 +78,89 @@ fn blank() -> Audio {
         recent_gains: vec![],
         delayed: vec![],
         loaded: 0,
-        rest_i: 0,
         rest_done: false,
+        critical_started: false,
+        sfx_jobs: vec![],
     }
 }
 
+fn start_job(i: usize) -> (usize, Coroutine<Option<Sound>>) {
+    let name = FILES[i].0.to_string();
+    (i, start_coroutine(async move { try_load(&name).await }))
+}
+
 impl Audio {
-    /// Только `sfx_ui_click.wav`. Остальные слоты пустые, пока не позовут `load_rest`.
-    pub async fn load_critical() -> Audio {
-        let mut audio = blank();
+    pub fn blank() -> Audio { blank() }
+
+    /// Запускает загрузку `sfx_ui_click.wav` в корутине (не блокирует кадр).
+    pub fn start_critical(&mut self) {
+        if self.critical_started { return; }
+        self.critical_started = true;
         if let Some(i) = FILES.iter().position(|(name, _, _)| *name == CRITICAL) {
-            audio.bank[i] = try_load(CRITICAL).await;
-            audio.loaded = audio.bank.iter().filter(|b| b.is_some()).count();
+            if self.bank[i].is_none() && !self.sfx_jobs.iter().any(|(j, _)| *j == i) {
+                self.sfx_jobs.push(start_job(i));
+            }
         }
-        audio
     }
 
-    /// Один ещё не загруженный SFX за вызов (уже лежащие в банке пропускаются).
-    /// `true` — догружать больше нечего; повторный вызов ничего не читает.
-    /// Титул не должен ждать все девять декодов одним `await`: зовите раз в кадр.
-    pub async fn load_rest(&mut self) -> bool {
-        if self.rest_done { return true; }
-        while self.rest_i < FILES.len() && self.bank[self.rest_i].is_some() {
-            self.rest_i += 1;
+    pub fn critical_ready(&self) -> bool {
+        if !self.critical_started { return false; }
+        if let Some(i) = FILES.iter().position(|(name, _, _)| *name == CRITICAL) {
+            if self.bank[i].is_some() { return true; }
+            // файл отсутствует — не держим заставку вечно
+            return !self.sfx_jobs.iter().any(|(j, _)| *j == i);
         }
-        if self.rest_i >= FILES.len() {
-            self.rest_done = true;
-            return true;
+        true
+    }
+
+    /// Остальные 9 WAV параллельно, тоже без `await` в цикле.
+    pub fn start_rest(&mut self) {
+        if self.rest_done { return; }
+        for i in 0..FILES.len() {
+            if self.bank[i].is_some() || self.sfx_jobs.iter().any(|(j, _)| *j == i) {
+                continue;
+            }
+            self.sfx_jobs.push(start_job(i));
         }
-        let i = self.rest_i;
-        self.rest_i += 1;
-        self.bank[i] = try_load(FILES[i].0).await;
+    }
+
+    /// Забирает готовые звуки. Вызывать каждый кадр, не awaiting.
+    pub fn poll(&mut self) {
+        let mut i = 0;
+        while i < self.sfx_jobs.len() {
+            if !self.sfx_jobs[i].1.is_done() {
+                i += 1;
+                continue;
+            }
+            let (slot, co) = self.sfx_jobs.remove(i);
+            if let Some(sound) = co.retrieve() {
+                self.bank[slot] = sound;
+            }
+        }
         self.loaded = self.bank.iter().filter(|b| b.is_some()).count();
-        self.rest_done = self.rest_i >= FILES.len();
-        self.rest_done
+        self.rest_done = self.sfx_jobs.is_empty()
+            && (0..FILES.len()).all(|j| self.bank[j].is_some() || self.critical_started);
+        if self.sfx_jobs.is_empty() && self.critical_started {
+            // слоты, которые так и не пришли, больше не ждём
+            self.rest_done = true;
+        }
     }
 
-    /// Все 10 WAV. Пока `main.rs` зовёт именно это, игра и тесты не немеют.
+    /// Все 10 WAV (тесты / натив). В игровом цикле не использовать: блокирует кадр.
+    #[allow(dead_code)]
     pub async fn load() -> Audio {
-        let mut audio = Audio::load_critical().await;
-        loop {
-            if audio.load_rest().await { break; }
+        let mut audio = Audio::blank();
+        audio.start_critical();
+        audio.start_rest();
+        // На нативе корутины продвигаются после next_frame; для тестов грузим напрямую.
+        for i in 0..FILES.len() {
+            if audio.bank[i].is_none() {
+                audio.bank[i] = try_load(FILES[i].0).await;
+            }
         }
+        audio.loaded = audio.bank.iter().filter(|b| b.is_some()).count();
+        audio.rest_done = true;
+        audio.critical_started = true;
         audio
     }
 

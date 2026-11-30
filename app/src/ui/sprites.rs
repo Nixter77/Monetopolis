@@ -7,8 +7,9 @@ use super::{pal, Gfx};
 use macroquad::prelude::*;
 use rdg_core::model::Look;
 use rdg_core::rivals;
+use macroquad::experimental::coroutines::{start_coroutine, Coroutine};
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, OnceLock};
 
 pub struct Sprites {
@@ -54,9 +55,39 @@ pub struct Sprites {
     atlases: Vec<Texture2D>,
     tiers_ready: [bool; 9],
     scene_bgs: bool,
-    /// Синхронная очередь для `open_market`. Читает `pump` после патча координатора.
-    #[allow(dead_code)]
+    /// Заявки тиров с рынка; `poll` запускает их параллельно.
     queue: Vec<u8>,
+    in_flight: HashSet<String>,
+    atlas_jobs: Vec<AtlasJob>,
+    loose_jobs: Vec<LooseJob>,
+    boot_open: u32,
+    scene_open: u32,
+    scene_started: bool,
+}
+
+#[derive(Clone, Copy)]
+enum AfterAtlas {
+    BootUi,
+    BootChars,
+    TitleBg,
+    SceneBg,
+    Tier(u8),
+}
+
+struct AtlasJob {
+    stem: String,
+    after: AfterAtlas,
+    co: Coroutine<Option<(Vec<u8>, AtlasFile)>>,
+}
+
+struct LooseJob {
+    rel: String,
+    filter: FilterMode,
+    name: String,
+    boot: bool,
+    scene: bool,
+    tier: Option<u8>,
+    co: Coroutine<Option<Vec<u8>>>,
 }
 
 struct UvSprite {
@@ -169,11 +200,21 @@ fn filter_of(name: &str) -> FilterMode {
     if name == "linear" { FilterMode::Linear } else { FilterMode::Nearest }
 }
 
-/// PNG, не WebP: image 0.24 внутри macroquad 0.4 не декодирует WebP и паникует в `from_file`.
-async fn load_atlas_texture(stem: &str) -> Option<(Texture2D, AtlasFile)> {
+/// PNG через `Image` (Result). Не `Texture2D::from_file_with_format`: тот паникует на битом файле.
+fn texture_from_png_bytes(bytes: &[u8], filter: FilterMode) -> Option<Texture2D> {
+    let img = Image::from_file_with_format(bytes, Some(ImageFormat::Png)).ok()?;
+    if img.width == 0 || img.height == 0 {
+        return None;
+    }
+    let tex = Texture2D::from_image(&img);
+    tex.set_filter(filter);
+    Some(tex)
+}
+
+async fn load_atlas_payload(stem: String) -> Option<(Vec<u8>, AtlasFile)> {
     let mut text = None;
     let mut dir = String::new();
-    for cand in atlas_json_candidates(stem) {
+    for cand in atlas_json_candidates(&stem) {
         if let Some(bytes) = read_bytes(&cand).await {
             if let Ok(s) = String::from_utf8(bytes) {
                 text = Some(s);
@@ -186,10 +227,40 @@ async fn load_atlas_texture(stem: &str) -> Option<(Texture2D, AtlasFile)> {
     let doc: AtlasFile = serde_json::from_str(&text).ok()?;
     let image_path = if dir.is_empty() { doc.meta.image.clone() } else { format!("{dir}/{}", doc.meta.image) };
     let bytes = read_bytes(&image_path).await?;
-    let tex = Texture2D::from_file_with_format(&bytes, Some(ImageFormat::Png));
-    tex.set_filter(filter_of(&doc.meta.filter));
-    let _ = doc.meta.size;
-    Some((tex, doc))
+    Some((bytes, doc))
+}
+
+fn loose_fallback(rel: &str) -> Option<&'static str> {
+    Some(match rel {
+        "characters/char_hero_back.png" => "placeholders/char_hero_back.png",
+        "characters/char_rival_business.png" => "placeholders/char_archetype_business.png",
+        "characters/char_rival_coder.png" => "placeholders/char_archetype_coder.png",
+        "characters/char_rival_tycoon.png" => "placeholders/char_archetype_tycoon.png",
+        "characters/char_rival_teacher.png" => "placeholders/char_archetype_teacher.png",
+        "characters/char_rival_farmer.png" => "placeholders/char_archetype_farmer.png",
+        _ => return None,
+    })
+}
+
+async fn read_sprite_bytes(rel: String) -> Option<Vec<u8>> {
+    #[cfg(target_arch = "wasm32")]
+    let cands = [format!("assets/sprites/{rel}")];
+    #[cfg(not(target_arch = "wasm32"))]
+    let cands = [
+        format!("assets/sprites/{rel}"),
+        format!("../assets/sprites/{rel}"),
+        format!("dist/assets/sprites/{rel}"),
+    ];
+    for c in cands {
+        #[cfg(not(target_arch = "wasm32"))]
+        if !std::path::Path::new(&c).exists() {
+            continue;
+        }
+        if let Some(bytes) = read_bytes(&c).await {
+            return Some(bytes);
+        }
+    }
+    None
 }
 
 fn frame_stem(key: &str) -> &str {
@@ -250,6 +321,7 @@ fn tier_sprite_names(tier: u8) -> &'static [&'static str] {
     }
 }
 
+#[allow(dead_code)]
 async fn try_tex(rel: &str, filter: FilterMode) -> Option<Texture2D> {
     #[cfg(target_arch = "wasm32")]
     let cands = [format!("assets/sprites/{rel}")];
@@ -273,7 +345,7 @@ async fn try_tex(rel: &str, filter: FilterMode) -> Option<Texture2D> {
 }
 
 impl Sprites {
-    fn blank() -> Sprites {
+    pub fn blank() -> Sprites {
         Sprites {
             hero_front: None,
             hero_back: None,
@@ -316,105 +388,345 @@ impl Sprites {
             tiers_ready: [false; 9],
             scene_bgs: false,
             queue: Vec::new(),
+            in_flight: HashSet::new(),
+            atlas_jobs: Vec::new(),
+            loose_jobs: Vec::new(),
+            boot_open: 0,
+            scene_open: 0,
+            scene_started: false,
         }
     }
 
     /// Титул: фон титула, UI, герой и портреты (мелкие). Здания и фоны доски — не здесь.
+    #[allow(dead_code)]
     pub async fn load_boot() -> Sprites {
         let mut s = Sprites::blank();
-        s.load_boot_parts().await;
+        s.start_boot();
+        s.finish_blocking().await;
         s
     }
 
-    /// Как раньше для `main.rs`: boot + фоны доски/рынка + все тиры зданий.
+    /// Как раньше: boot + фоны доски/рынка + все тиры зданий.
+    #[allow(dead_code)]
     pub async fn load() -> Sprites {
         let mut s = Sprites::load_boot().await;
-        s.ensure_scene_backgrounds().await;
+        s.request_scene_backgrounds();
         for tier in 1..=8 {
-            s.load_tier(tier).await;
+            s.queue_tier(tier);
         }
+        s.finish_blocking().await;
         s
     }
 
-    /// Текущий тир рынка и соседи (если есть). Повторный вызов ничего не качает.
-    /// Пока `main.rs` зовёт `load()`, метод не используется — это API для координатора.
+    pub fn start_boot(&mut self) {
+        self.request_atlas("boot_ui", AfterAtlas::BootUi, true, false);
+        self.request_atlas("boot_characters", AfterAtlas::BootChars, true, false);
+        self.request_atlas("bg_title", AfterAtlas::TitleBg, true, false);
+    }
+
+    pub fn boot_ready(&self) -> bool {
+        self.boot_open == 0
+    }
+
+    pub fn request_scene_backgrounds(&mut self) {
+        if self.scene_bgs || self.scene_started {
+            return;
+        }
+        self.scene_started = true;
+        self.request_atlas("bg_board_meadow", AfterAtlas::SceneBg, false, true);
+        self.request_atlas("bg_board_street", AfterAtlas::SceneBg, false, true);
+        self.request_atlas("bg_board_city", AfterAtlas::SceneBg, false, true);
+        self.request_atlas("bg_market", AfterAtlas::SceneBg, false, true);
+    }
+
+    /// Текущий тир рынка и соседи. Повторный вызов ничего не качает.
     #[allow(dead_code)]
-    pub async fn ensure_tier(&mut self, tier: u8) {
+    pub fn ensure_tier(&mut self, tier: u8) {
         if !(1..=8).contains(&tier) {
             return;
         }
-        self.load_tier(tier).await;
+        self.queue_tier(tier);
         if tier > 1 {
-            self.load_tier(tier - 1).await;
+            self.queue_tier(tier - 1);
         }
         if tier < 8 {
-            self.load_tier(tier + 1).await;
+            self.queue_tier(tier + 1);
         }
     }
 
-    /// Синхронная заявка из `open_market` / вкладок тира. Качает `pump` в главном цикле.
-    #[allow(dead_code)]
+    /// Синхронная заявка из `open_market` / вкладок тира. Качает `poll`.
     pub fn queue_tier(&mut self, tier: u8) {
         if !(1..=8).contains(&tier) {
             return;
         }
-        if !self.tiers_ready[tier as usize] && !self.queue.contains(&tier) {
+        if self.tiers_ready[tier as usize] {
+            return;
+        }
+        if !self.queue.contains(&tier) {
             self.queue.push(tier);
         }
+        self.kick_queue();
     }
 
-    #[allow(dead_code)]
-    pub async fn pump(&mut self) {
+    fn kick_queue(&mut self) {
         let queued = std::mem::take(&mut self.queue);
         for tier in queued {
-            self.ensure_tier(tier).await;
+            if self.tiers_ready[tier as usize] {
+                continue;
+            }
+            let stem = format!("buildings_t{tier}");
+            self.request_atlas(&stem, AfterAtlas::Tier(tier), false, false);
         }
     }
 
-    /// Луг / улица / город и фон рынка. Linear, не на критическом пути титула.
-    pub async fn ensure_scene_backgrounds(&mut self) {
-        if self.scene_bgs {
+    /// Забирает готовые атласы и PNG. Без `await` — цикл продолжает рисовать и принимать ввод.
+    pub fn poll(&mut self) {
+        self.kick_queue();
+        self.poll_atlas_jobs();
+        self.poll_loose_jobs();
+        if self.scene_started && self.scene_open == 0 {
+            self.scene_bgs = true;
+        }
+    }
+
+    /// Для тестов без игрового цикла: крутим те же корутины, пока не кончатся.
+    #[allow(dead_code)]
+    async fn finish_blocking(&mut self) {
+        // На нативе корутины без next_frame могут не продвинуться — грузим напрямую.
+        let pending: Vec<(String, AfterAtlas, bool, bool)> = self
+            .atlas_jobs
+            .iter()
+            .map(|j| (j.stem.clone(), j.after, matches!(j.after, AfterAtlas::BootUi | AfterAtlas::BootChars | AfterAtlas::TitleBg), matches!(j.after, AfterAtlas::SceneBg)))
+            .collect();
+        self.atlas_jobs.clear();
+        for (stem, after, boot, scene) in pending {
+            self.in_flight.remove(&stem);
+            if let Some((bytes, doc)) = load_atlas_payload(stem.clone()).await {
+                if self.install_atlas_bytes(&bytes, doc) {
+                    self.on_atlas_done(&stem, after, true, boot, scene);
+                    continue;
+                }
+            }
+            self.on_atlas_done(&stem, after, false, boot, scene);
+        }
+        // оставшиеся loose — тоже напрямую
+        let loose: Vec<(String, FilterMode, String, bool, bool, Option<u8>)> = self
+            .loose_jobs
+            .iter()
+            .map(|j| (j.rel.clone(), j.filter, j.name.clone(), j.boot, j.scene, j.tier))
+            .collect();
+        self.loose_jobs.clear();
+        for (rel, filter, name, boot, scene, tier) in loose {
+            if let Some(bytes) = read_sprite_bytes(rel).await {
+                if let Some(tex) = texture_from_png_bytes(&bytes, filter) {
+                    self.apply_frame(&name, tex);
+                }
+            }
+            self.on_loose_done(boot, scene, tier);
+        }
+        if self.scene_started && self.scene_open == 0 {
+            self.scene_bgs = true;
+        }
+    }
+
+    fn request_atlas(&mut self, stem: &str, after: AfterAtlas, boot: bool, scene: bool) {
+        if self.in_flight.contains(stem) {
             return;
         }
-        if !self.try_install_atlas("bg_board_meadow").await {
-            self.bg_meadow = try_tex("backgrounds/bg_board_meadow.png", FilterMode::Linear).await;
+        if let AfterAtlas::Tier(t) = after {
+            if self.tiers_ready[t as usize] {
+                return;
+            }
         }
-        if !self.try_install_atlas("bg_board_street").await {
-            self.bg_street = try_tex("backgrounds/bg_board_street.png", FilterMode::Linear).await;
+        self.in_flight.insert(stem.to_string());
+        if boot {
+            self.boot_open = self.boot_open.saturating_add(1);
         }
-        if !self.try_install_atlas("bg_board_city").await {
-            self.bg_city = try_tex("backgrounds/bg_board_city.png", FilterMode::Linear).await;
+        if scene {
+            self.scene_open = self.scene_open.saturating_add(1);
         }
-        if !self.try_install_atlas("bg_market").await {
-            self.bg_market = try_tex("backgrounds/bg_market.png", FilterMode::Linear).await;
-        }
-        self.scene_bgs = true;
+        let name = stem.to_string();
+        let co = start_coroutine(async move { load_atlas_payload(name).await });
+        self.atlas_jobs.push(AtlasJob { stem: stem.to_string(), after, co });
     }
 
-    async fn load_boot_parts(&mut self) {
-        if !self.try_install_atlas("boot_ui").await {
-            self.load_ui_loose().await;
-        }
-        if !self.try_install_atlas("boot_characters").await {
-            self.load_characters_loose().await;
-        }
-        if !self.try_install_atlas("bg_title").await {
-            self.bg_title = try_tex("backgrounds/bg_title.png", FilterMode::Linear).await;
+    fn poll_atlas_jobs(&mut self) {
+        let mut i = 0;
+        while i < self.atlas_jobs.len() {
+            if !self.atlas_jobs[i].co.is_done() {
+                i += 1;
+                continue;
+            }
+            let job = self.atlas_jobs.remove(i);
+            self.in_flight.remove(&job.stem);
+            let boot = matches!(job.after, AfterAtlas::BootUi | AfterAtlas::BootChars | AfterAtlas::TitleBg);
+            let scene = matches!(job.after, AfterAtlas::SceneBg);
+            let installed = match job.co.retrieve() {
+                Some(Some((bytes, doc))) => self.install_atlas_bytes(&bytes, doc),
+                _ => false,
+            };
+            self.on_atlas_done(&job.stem, job.after, installed, boot, scene);
         }
     }
 
-    async fn load_tier(&mut self, tier: u8) {
-        if !(1..=8).contains(&tier) || self.tiers_ready[tier as usize] {
+    fn on_atlas_done(&mut self, stem: &str, after: AfterAtlas, installed: bool, boot: bool, scene: bool) {
+        if installed {
+            if let AfterAtlas::Tier(t) = after {
+                // Атлас может не покрыть силуэт/редкие имена — доберём недостающее без блокировки.
+                self.start_tier_loose(t);
+            }
+            self.finish_counter(boot, scene);
             return;
         }
-        let stem = format!("buildings_t{tier}");
-        let _ = self.try_install_atlas(&stem).await;
-        self.load_tier_loose(tier).await;
-        self.tiers_ready[tier as usize] = true;
+        match after {
+            AfterAtlas::BootUi => self.start_ui_loose(true),
+            AfterAtlas::BootChars => self.start_characters_loose(true),
+            AfterAtlas::TitleBg => {
+                self.start_loose("backgrounds/bg_title.png", FilterMode::Linear, "bg_title", true, false, None);
+                // start_loose already inc boot_open; drop the atlas's boot token
+                self.finish_counter(true, false);
+            }
+            AfterAtlas::SceneBg => {
+                let rel = format!("backgrounds/{stem}.png");
+                self.start_loose(&rel, FilterMode::Linear, stem, false, true, None);
+                self.finish_counter(false, true);
+            }
+            AfterAtlas::Tier(t) => {
+                self.start_tier_loose(t);
+                // start_tier_loose takes over readiness; atlas counter N/A (tier not boot/scene)
+            }
+        }
+        if matches!(after, AfterAtlas::BootUi | AfterAtlas::BootChars) {
+            // loose batch inherits the boot token: start_* increments per file, drop atlas token
+            self.finish_counter(true, false);
+        }
     }
 
-    async fn try_install_atlas(&mut self, stem: &str) -> bool {
-        let Some((tex, doc)) = load_atlas_texture(stem).await else {
+    fn finish_counter(&mut self, boot: bool, scene: bool) {
+        if boot {
+            self.boot_open = self.boot_open.saturating_sub(1);
+        }
+        if scene {
+            self.scene_open = self.scene_open.saturating_sub(1);
+        }
+    }
+
+    fn start_loose(&mut self, rel: &str, filter: FilterMode, name: &str, boot: bool, scene: bool, tier: Option<u8>) {
+        let key = format!("loose:{rel}");
+        if self.in_flight.contains(&key) {
+            return;
+        }
+        self.in_flight.insert(key);
+        if boot {
+            self.boot_open = self.boot_open.saturating_add(1);
+        }
+        if scene {
+            self.scene_open = self.scene_open.saturating_add(1);
+        }
+        let rel_s = rel.to_string();
+        let co = start_coroutine(async move { read_sprite_bytes(rel_s).await });
+        self.loose_jobs.push(LooseJob {
+            rel: rel.to_string(),
+            filter,
+            name: name.to_string(),
+            boot,
+            scene,
+            tier,
+            co,
+        });
+    }
+
+    fn poll_loose_jobs(&mut self) {
+        let mut i = 0;
+        while i < self.loose_jobs.len() {
+            if !self.loose_jobs[i].co.is_done() {
+                i += 1;
+                continue;
+            }
+            let job = self.loose_jobs.remove(i);
+            self.in_flight.remove(&format!("loose:{}", job.rel));
+            if let Some(Some(bytes)) = job.co.retrieve() {
+                if let Some(tex) = texture_from_png_bytes(&bytes, job.filter) {
+                    self.apply_frame(&job.name, tex);
+                }
+            } else if let Some(fb) = loose_fallback(&job.rel) {
+                self.start_loose(fb, job.filter, &job.name, job.boot, job.scene, job.tier);
+            }
+            self.on_loose_done(job.boot, job.scene, job.tier);
+        }
+    }
+
+    fn on_loose_done(&mut self, boot: bool, scene: bool, tier: Option<u8>) {
+        self.finish_counter(boot, scene);
+        if let Some(t) = tier {
+            if (1..=8).contains(&t)
+                && !self.loose_jobs.iter().any(|j| j.tier == Some(t))
+                && !self.atlas_jobs.iter().any(|j| matches!(j.after, AfterAtlas::Tier(x) if x == t))
+            {
+                self.tiers_ready[t as usize] = true;
+                self.fill_building_slots();
+            }
+        }
+    }
+
+    fn start_ui_loose(&mut self, boot: bool) {
+        let items = [
+            ("ui/ui_icon_coin.png", "ui_icon_coin"),
+            ("ui/ui_icon_flow.png", "ui_icon_flow"),
+            ("ui/ui_icon_expense.png", "ui_icon_expense"),
+            ("ui/ui_icon_calendar.png", "ui_icon_calendar"),
+            ("ui/ui_icon_market.png", "ui_icon_market"),
+            ("ui/ui_icon_portfolio.png", "ui_icon_portfolio"),
+            ("ui/ui_icon_events.png", "ui_icon_events"),
+            ("ui/ui_icon_trophy.png", "ui_icon_trophy"),
+            ("ui/ui_icon_wheel.png", "ui_icon_wheel"),
+            ("ui/ui_icon_bank.png", "ui_icon_bank"),
+            ("ui/ui_badge_flagship.png", "ui_badge_flagship"),
+            ("ui/ui_trap_car.png", "ui_trap_car"),
+            ("ui/ui_trap_vacation.png", "ui_trap_vacation"),
+        ];
+        for (rel, name) in items {
+            self.start_loose(rel, FilterMode::Linear, name, boot, false, None);
+        }
+    }
+
+    fn start_characters_loose(&mut self, boot: bool) {
+        let items = [
+            ("placeholders/char_hero_front.png", "char_hero_front"),
+            ("characters/char_hero_back.png", "char_hero_back"),
+            ("characters/char_hero_happy.png", "char_hero_happy"),
+            ("characters/char_hero_rich.png", "char_hero_rich"),
+            ("characters/char_hero_worried.png", "char_hero_worried"),
+            ("characters/char_hero_bankrupt.png", "char_hero_bankrupt"),
+            ("characters/char_rival_business.png", "char_rival_business"),
+            ("characters/char_rival_coder.png", "char_rival_coder"),
+            ("characters/char_rival_tycoon.png", "char_rival_tycoon"),
+            ("characters/char_rival_teacher.png", "char_rival_teacher"),
+            ("characters/char_rival_farmer.png", "char_rival_farmer"),
+            ("characters/char_npc_realtor.png", "char_npc_realtor"),
+            ("characters/char_npc_monty.png", "char_npc_monty"),
+        ];
+        for (rel, name) in items {
+            self.start_loose(rel, FilterMode::Linear, name, boot, false, None);
+        }
+    }
+
+    fn start_tier_loose(&mut self, tier: u8) {
+        for name in tier_sprite_names(tier) {
+            if self.bld_named.contains_key(*name) {
+                continue;
+            }
+            self.start_loose(&format!("buildings/{name}.png"), FilterMode::Nearest, name, false, false, Some(tier));
+        }
+        // если все имена уже есть — тир готов сразу
+        if !self.loose_jobs.iter().any(|j| j.tier == Some(tier)) {
+            self.tiers_ready[tier as usize] = true;
+            self.fill_building_slots();
+        }
+    }
+
+    fn install_atlas_bytes(&mut self, bytes: &[u8], doc: AtlasFile) -> bool {
+        let Some(tex) = texture_from_png_bytes(bytes, filter_of(&doc.meta.filter)) else {
             return false;
         };
         let tw = f64::from(tex.width());
@@ -600,70 +912,6 @@ impl Sprites {
         }
     }
 
-    async fn load_tier_loose(&mut self, tier: u8) {
-        for name in tier_sprite_names(tier) {
-            if self.bld_named.contains_key(*name) {
-                continue;
-            }
-            if let Some(tex) = try_tex(&format!("buildings/{name}.png"), FilterMode::Nearest).await {
-                self.insert_building(name, tex);
-            }
-        }
-        self.fill_building_slots();
-    }
-
-    async fn load_ui_loose(&mut self) {
-        self.ic_coin = try_tex("ui/ui_icon_coin.png", FilterMode::Linear).await;
-        self.ic_flow = try_tex("ui/ui_icon_flow.png", FilterMode::Linear).await;
-        self.ic_expense = try_tex("ui/ui_icon_expense.png", FilterMode::Linear).await;
-        self.ic_calendar = try_tex("ui/ui_icon_calendar.png", FilterMode::Linear).await;
-        self.ic_market = try_tex("ui/ui_icon_market.png", FilterMode::Linear).await;
-        self.ic_portfolio = try_tex("ui/ui_icon_portfolio.png", FilterMode::Linear).await;
-        self.ic_events = try_tex("ui/ui_icon_events.png", FilterMode::Linear).await;
-        self.ic_trophy = try_tex("ui/ui_icon_trophy.png", FilterMode::Linear).await;
-        self.ic_wheel = try_tex("ui/ui_icon_wheel.png", FilterMode::Linear).await;
-        self.ic_bank = try_tex("ui/ui_icon_bank.png", FilterMode::Linear).await;
-        self.badge_flagship = try_tex("ui/ui_badge_flagship.png", FilterMode::Linear).await;
-        self.trap_car = try_tex("ui/ui_trap_car.png", FilterMode::Linear).await;
-        self.trap_vacation = try_tex("ui/ui_trap_vacation.png", FilterMode::Linear).await;
-    }
-
-    async fn load_characters_loose(&mut self) {
-        self.hero_front = try_tex("placeholders/char_hero_front.png", FilterMode::Linear).await;
-        self.hero_back = match try_tex("characters/char_hero_back.png", FilterMode::Linear).await {
-            Some(t) => Some(t),
-            None => try_tex("placeholders/char_hero_back.png", FilterMode::Linear).await,
-        };
-        self.hero_happy = try_tex("characters/char_hero_happy.png", FilterMode::Linear).await;
-        self.hero_rich = try_tex("characters/char_hero_rich.png", FilterMode::Linear).await;
-        self.hero_worried = try_tex("characters/char_hero_worried.png", FilterMode::Linear).await;
-        self.hero_bankrupt = try_tex("characters/char_hero_bankrupt.png", FilterMode::Linear).await;
-        self.arch = [
-            match try_tex("characters/char_rival_business.png", FilterMode::Linear).await {
-                Some(t) => Some(t),
-                None => try_tex("placeholders/char_archetype_business.png", FilterMode::Linear).await,
-            },
-            match try_tex("characters/char_rival_coder.png", FilterMode::Linear).await {
-                Some(t) => Some(t),
-                None => try_tex("placeholders/char_archetype_coder.png", FilterMode::Linear).await,
-            },
-            match try_tex("characters/char_rival_tycoon.png", FilterMode::Linear).await {
-                Some(t) => Some(t),
-                None => try_tex("placeholders/char_archetype_tycoon.png", FilterMode::Linear).await,
-            },
-            match try_tex("characters/char_rival_teacher.png", FilterMode::Linear).await {
-                Some(t) => Some(t),
-                None => try_tex("placeholders/char_archetype_teacher.png", FilterMode::Linear).await,
-            },
-            match try_tex("characters/char_rival_farmer.png", FilterMode::Linear).await {
-                Some(t) => Some(t),
-                None => try_tex("placeholders/char_archetype_farmer.png", FilterMode::Linear).await,
-            },
-        ];
-        self.realtor = try_tex("characters/char_npc_realtor.png", FilterMode::Linear).await;
-        self.monty = try_tex("characters/char_npc_monty.png", FilterMode::Linear).await;
-    }
-
     pub fn hero_mood(&self, free: bool, worried: bool, bankrupt: bool) -> Option<&Texture2D> {
         if bankrupt {
             self.hero_bankrupt.as_ref().or(self.hero_front.as_ref())
@@ -841,5 +1089,18 @@ impl Gfx {
         self.circle(cx, y + h * 0.28, h * 0.22, pal::INK);
         self.circle(cx, y + h * 0.30, h * 0.19, pal::SKIN);
         (x, y, w, h)
+    }
+}
+
+
+#[cfg(test)]
+mod atlas_decode_tests {
+    use super::*;
+
+    #[test]
+    fn garbage_png_bytes_do_not_panic() {
+        assert!(Image::from_file_with_format(b"not a png", Some(ImageFormat::Png)).is_err());
+        assert!(Image::from_file_with_format(b"\x89PNG\r\n\x1a\ntruncated", Some(ImageFormat::Png)).is_err());
+        assert!(texture_from_png_bytes(b"????", FilterMode::Nearest).is_none());
     }
 }
