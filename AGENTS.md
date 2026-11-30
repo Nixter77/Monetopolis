@@ -49,6 +49,7 @@ Dev save at a given month: `cargo run --release --example make_save -- <seed> <t
 - Do not merge `rdg_core` and UI. If you change economy formulas, add or update a test.
 - `cargo test` must pass before you claim done. After wasm changes, run `./build.sh` and report raw + gzip sizes.
 - Concept art in `docs/concept/` is AI-generated mockup reference, not final shippable sprites (no guaranteed license / grid). Placeholder crops are OK until an art source is chosen (D-V2-1).
+- Ship-building sprite provenance: `docs/ART_PROVENANCE.md`. The 64 extra catalog items (30.11.2026) each have a unique `bld_{id}.png`; do not reintroduce tint-reuse of the original 32.
 
 ## Tests worth knowing
 

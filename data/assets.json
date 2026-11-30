@@ -64,12 +64,7 @@
       "tags": [
         "competitors"
       ],
-      "sprite": "bld_t1_lemonade",
-      "tint": [
-        255,
-        228,
-        200
-      ]
+      "sprite": "bld_t1_shoe_shine"
     },
     {
       "id": "t1_flower_stall",
@@ -82,12 +77,7 @@
       "tags": [
         "competitors"
       ],
-      "sprite": "bld_t1_lemonade",
-      "tint": [
-        210,
-        230,
-        255
-      ]
+      "sprite": "bld_t1_flower_stall"
     },
     {
       "id": "t1_corn_cart",
@@ -100,12 +90,7 @@
       "tags": [
         "competitors"
       ],
-      "sprite": "bld_t1_coffee_cart",
-      "tint": [
-        220,
-        255,
-        220
-      ]
+      "sprite": "bld_t1_corn_cart"
     },
     {
       "id": "t1_newspaper",
@@ -118,12 +103,7 @@
       "tags": [
         "competitors"
       ],
-      "sprite": "bld_t1_donut_kiosk",
-      "tint": [
-        255,
-        242,
-        196
-      ]
+      "sprite": "bld_t1_newspaper"
     },
     {
       "id": "t1_key_copy",
@@ -136,12 +116,7 @@
       "tags": [
         "competitors"
       ],
-      "sprite": "bld_t1_scooters",
-      "tint": [
-        236,
-        214,
-        255
-      ]
+      "sprite": "bld_t1_key_copy"
     },
     {
       "id": "t1_bubble_tea",
@@ -154,12 +129,7 @@
       "tags": [
         "competitors"
       ],
-      "sprite": "bld_t1_coffee_cart",
-      "tint": [
-        255,
-        214,
-        222
-      ]
+      "sprite": "bld_t1_bubble_tea"
     },
     {
       "id": "t1_ice_cream",
@@ -172,12 +142,7 @@
       "tags": [
         "competitors"
       ],
-      "sprite": "bld_t1_donut_kiosk",
-      "tint": [
-        210,
-        255,
-        245
-      ]
+      "sprite": "bld_t1_ice_cream"
     },
     {
       "id": "t1_phone_booth",
@@ -190,12 +155,7 @@
       "tags": [
         "viral"
       ],
-      "sprite": "bld_t1_scooters",
-      "tint": [
-        255,
-        224,
-        180
-      ]
+      "sprite": "bld_t1_phone_booth"
     },
     {
       "id": "t2_room",
@@ -260,12 +220,7 @@
       "tags": [
         "realty"
       ],
-      "sprite": "bld_t2_room",
-      "tint": [
-        255,
-        228,
-        200
-      ]
+      "sprite": "bld_t2_garage"
     },
     {
       "id": "t2_loft",
@@ -278,12 +233,7 @@
       "tags": [
         "realty"
       ],
-      "sprite": "bld_t2_room",
-      "tint": [
-        210,
-        230,
-        255
-      ]
+      "sprite": "bld_t2_loft"
     },
     {
       "id": "t2_attic",
@@ -296,12 +246,7 @@
       "tags": [
         "realty"
       ],
-      "sprite": "bld_t2_studio",
-      "tint": [
-        220,
-        255,
-        220
-      ]
+      "sprite": "bld_t2_attic"
     },
     {
       "id": "t2_one_room",
@@ -314,12 +259,7 @@
       "tags": [
         "realty"
       ],
-      "sprite": "bld_t2_flat",
-      "tint": [
-        255,
-        242,
-        196
-      ]
+      "sprite": "bld_t2_one_room"
     },
     {
       "id": "t2_workshop",
@@ -332,12 +272,7 @@
       "tags": [
         "shop"
       ],
-      "sprite": "bld_t2_shop",
-      "tint": [
-        236,
-        214,
-        255
-      ]
+      "sprite": "bld_t2_workshop"
     },
     {
       "id": "t2_garden_house",
@@ -350,12 +285,7 @@
       "tags": [
         "realty"
       ],
-      "sprite": "bld_t2_studio",
-      "tint": [
-        255,
-        214,
-        222
-      ]
+      "sprite": "bld_t2_garden_house"
     },
     {
       "id": "t2_townhouse",
@@ -368,12 +298,7 @@
       "tags": [
         "realty"
       ],
-      "sprite": "bld_t2_flat",
-      "tint": [
-        210,
-        255,
-        245
-      ]
+      "sprite": "bld_t2_townhouse"
     },
     {
       "id": "t2_mini_market",
@@ -386,12 +311,7 @@
       "tags": [
         "shop"
       ],
-      "sprite": "bld_t2_shop",
-      "tint": [
-        255,
-        224,
-        180
-      ]
+      "sprite": "bld_t2_mini_market"
     },
     {
       "id": "t3_cafe",
@@ -450,12 +370,7 @@
       "upkeep_share": 0.55,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t3_cafe",
-      "tint": [
-        255,
-        228,
-        200
-      ]
+      "sprite": "bld_t3_barber"
     },
     {
       "id": "t3_gym",
@@ -466,12 +381,7 @@
       "upkeep_share": 0.45,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t3_carwash",
-      "tint": [
-        210,
-        230,
-        255
-      ]
+      "sprite": "bld_t3_gym"
     },
     {
       "id": "t3_pet",
@@ -482,12 +392,7 @@
       "upkeep_share": 0.45,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t3_laundry",
-      "tint": [
-        220,
-        255,
-        220
-      ]
+      "sprite": "bld_t3_pet"
     },
     {
       "id": "t3_bakery",
@@ -500,12 +405,7 @@
       "tags": [
         "tourism"
       ],
-      "sprite": "bld_t3_cafe",
-      "tint": [
-        255,
-        242,
-        196
-      ]
+      "sprite": "bld_t3_bakery"
     },
     {
       "id": "t3_coworking",
@@ -516,12 +416,7 @@
       "upkeep_share": 0.5,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t3_hostel",
-      "tint": [
-        236,
-        214,
-        255
-      ]
+      "sprite": "bld_t3_coworking"
     },
     {
       "id": "t3_auto_service",
@@ -532,12 +427,7 @@
       "upkeep_share": 0.45,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t3_carwash",
-      "tint": [
-        255,
-        214,
-        222
-      ]
+      "sprite": "bld_t3_auto_service"
     },
     {
       "id": "t3_sushi",
@@ -550,12 +440,7 @@
       "tags": [
         "tourism"
       ],
-      "sprite": "bld_t3_cafe",
-      "tint": [
-        210,
-        255,
-        245
-      ]
+      "sprite": "bld_t3_sushi"
     },
     {
       "id": "t3_guest_house",
@@ -568,12 +453,7 @@
       "tags": [
         "tourism"
       ],
-      "sprite": "bld_t3_hostel",
-      "tint": [
-        255,
-        224,
-        180
-      ]
+      "sprite": "bld_t3_guest_house"
     },
     {
       "id": "t4_apartments8",
@@ -634,12 +514,7 @@
       "tags": [
         "realty"
       ],
-      "sprite": "bld_t4_apartments8",
-      "tint": [
-        255,
-        228,
-        200
-      ]
+      "sprite": "bld_t4_townhouses"
     },
     {
       "id": "t4_warehouse",
@@ -650,12 +525,7 @@
       "upkeep_share": 0.35,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t4_office_floor",
-      "tint": [
-        210,
-        230,
-        255
-      ]
+      "sprite": "bld_t4_warehouse"
     },
     {
       "id": "t4_office_tower",
@@ -666,12 +536,7 @@
       "upkeep_share": 0.35,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t4_office_floor",
-      "tint": [
-        220,
-        255,
-        220
-      ]
+      "sprite": "bld_t4_office_tower"
     },
     {
       "id": "t4_clinic",
@@ -682,12 +547,7 @@
       "upkeep_share": 0.4,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t4_mall",
-      "tint": [
-        255,
-        242,
-        196
-      ]
+      "sprite": "bld_t4_clinic"
     },
     {
       "id": "t4_supermarket",
@@ -700,12 +560,7 @@
       "tags": [
         "shop"
       ],
-      "sprite": "bld_t4_mall",
-      "tint": [
-        236,
-        214,
-        255
-      ]
+      "sprite": "bld_t4_supermarket"
     },
     {
       "id": "t4_hotel_boutique",
@@ -719,12 +574,7 @@
         "realty",
         "tourism"
       ],
-      "sprite": "bld_t4_apartments8",
-      "tint": [
-        255,
-        214,
-        222
-      ]
+      "sprite": "bld_t4_hotel_boutique"
     },
     {
       "id": "t4_cinema",
@@ -737,12 +587,7 @@
       "tags": [
         "shop"
       ],
-      "sprite": "bld_t4_mall",
-      "tint": [
-        210,
-        255,
-        245
-      ]
+      "sprite": "bld_t4_cinema"
     },
     {
       "id": "t4_fitness_chain",
@@ -753,12 +598,7 @@
       "upkeep_share": 0.55,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t4_bakery_chain",
-      "tint": [
-        255,
-        224,
-        180
-      ]
+      "sprite": "bld_t4_fitness_chain"
     },
     {
       "id": "t5_packaging",
@@ -823,12 +663,7 @@
       "tags": [
         "factory"
       ],
-      "sprite": "bld_t5_packaging",
-      "tint": [
-        255,
-        228,
-        200
-      ]
+      "sprite": "bld_t5_furniture"
     },
     {
       "id": "t5_textile",
@@ -841,12 +676,7 @@
       "tags": [
         "factory"
       ],
-      "sprite": "bld_t5_plastics",
-      "tint": [
-        210,
-        230,
-        255
-      ]
+      "sprite": "bld_t5_textile"
     },
     {
       "id": "t5_dairy",
@@ -859,12 +689,7 @@
       "tags": [
         "factory"
       ],
-      "sprite": "bld_t5_food_plant",
-      "tint": [
-        220,
-        255,
-        220
-      ]
+      "sprite": "bld_t5_dairy"
     },
     {
       "id": "t5_cement",
@@ -877,12 +702,7 @@
       "tags": [
         "factory"
       ],
-      "sprite": "bld_t5_packaging",
-      "tint": [
-        255,
-        242,
-        196
-      ]
+      "sprite": "bld_t5_cement"
     },
     {
       "id": "t5_auto_parts",
@@ -895,12 +715,7 @@
       "tags": [
         "factory"
       ],
-      "sprite": "bld_t5_electronics",
-      "tint": [
-        236,
-        214,
-        255
-      ]
+      "sprite": "bld_t5_auto_parts"
     },
     {
       "id": "t5_pharma",
@@ -913,12 +728,7 @@
       "tags": [
         "factory"
       ],
-      "sprite": "bld_t5_electronics",
-      "tint": [
-        255,
-        214,
-        222
-      ]
+      "sprite": "bld_t5_pharma"
     },
     {
       "id": "t5_glass",
@@ -931,12 +741,7 @@
       "tags": [
         "factory"
       ],
-      "sprite": "bld_t5_plastics",
-      "tint": [
-        210,
-        255,
-        245
-      ]
+      "sprite": "bld_t5_glass"
     },
     {
       "id": "t5_print",
@@ -949,12 +754,7 @@
       "tags": [
         "factory"
       ],
-      "sprite": "bld_t5_packaging",
-      "tint": [
-        255,
-        224,
-        180
-      ]
+      "sprite": "bld_t5_print"
     },
     {
       "id": "t6_solar",
@@ -1018,12 +818,7 @@
       "tags": [
         "sanctions_weak"
       ],
-      "sprite": "bld_t6_solar",
-      "tint": [
-        255,
-        228,
-        200
-      ]
+      "sprite": "bld_t6_wind"
     },
     {
       "id": "t6_data_center",
@@ -1034,12 +829,7 @@
       "upkeep_share": 0.55,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t6_logistics",
-      "tint": [
-        210,
-        230,
-        255
-      ]
+      "sprite": "bld_t6_data_center"
     },
     {
       "id": "t6_rail",
@@ -1052,12 +842,7 @@
       "tags": [
         "sanctions"
       ],
-      "sprite": "bld_t6_seaport",
-      "tint": [
-        220,
-        255,
-        220
-      ]
+      "sprite": "bld_t6_rail"
     },
     {
       "id": "t6_cold_chain",
@@ -1068,12 +853,7 @@
       "upkeep_share": 0.55,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t6_logistics",
-      "tint": [
-        255,
-        242,
-        196
-      ]
+      "sprite": "bld_t6_cold_chain"
     },
     {
       "id": "t6_shipyard",
@@ -1086,12 +866,7 @@
       "tags": [
         "sanctions"
       ],
-      "sprite": "bld_t6_seaport",
-      "tint": [
-        236,
-        214,
-        255
-      ]
+      "sprite": "bld_t6_shipyard"
     },
     {
       "id": "t6_agro_hold",
@@ -1102,12 +877,7 @@
       "upkeep_share": 0.45,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t6_solar",
-      "tint": [
-        255,
-        214,
-        222
-      ]
+      "sprite": "bld_t6_agro_hold"
     },
     {
       "id": "t6_mining",
@@ -1121,12 +891,7 @@
         "sanctions",
         "factory"
       ],
-      "sprite": "bld_t6_petrochem",
-      "tint": [
-        210,
-        255,
-        245
-      ]
+      "sprite": "bld_t6_mining"
     },
     {
       "id": "t6_refinery",
@@ -1140,12 +905,7 @@
         "sanctions",
         "factory"
       ],
-      "sprite": "bld_t6_petrochem",
-      "tint": [
-        255,
-        224,
-        180
-      ]
+      "sprite": "bld_t6_refinery"
     },
     {
       "id": "t7_bank",
@@ -1202,12 +962,7 @@
       "upkeep_share": 0.5,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t7_bank",
-      "tint": [
-        255,
-        228,
-        200
-      ]
+      "sprite": "bld_t7_insure"
     },
     {
       "id": "t7_exchange",
@@ -1218,12 +973,7 @@
       "upkeep_share": 0.5,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t7_bank",
-      "tint": [
-        210,
-        230,
-        255
-      ]
+      "sprite": "bld_t7_exchange"
     },
     {
       "id": "t7_media",
@@ -1234,12 +984,7 @@
       "upkeep_share": 0.5,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t7_telecom",
-      "tint": [
-        220,
-        255,
-        220
-      ]
+      "sprite": "bld_t7_media"
     },
     {
       "id": "t7_satellite",
@@ -1250,12 +995,7 @@
       "upkeep_share": 0.5,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t7_telecom",
-      "tint": [
-        255,
-        242,
-        196
-      ]
+      "sprite": "bld_t7_satellite"
     },
     {
       "id": "t7_highspeed",
@@ -1266,12 +1006,7 @@
       "upkeep_share": 0.55,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t7_airport",
-      "tint": [
-        236,
-        214,
-        255
-      ]
+      "sprite": "bld_t7_highspeed"
     },
     {
       "id": "t7_seaport_hub",
@@ -1282,12 +1017,7 @@
       "upkeep_share": 0.55,
       "crisis_sens": 1.0,
       "tags": [],
-      "sprite": "bld_t7_airport",
-      "tint": [
-        255,
-        214,
-        222
-      ]
+      "sprite": "bld_t7_seaport_hub"
     },
     {
       "id": "t7_hydro",
@@ -1300,12 +1030,7 @@
       "tags": [
         "sanctions"
       ],
-      "sprite": "bld_t7_energy",
-      "tint": [
-        210,
-        255,
-        245
-      ]
+      "sprite": "bld_t7_hydro"
     },
     {
       "id": "t7_grid",
@@ -1318,12 +1043,7 @@
       "tags": [
         "sanctions"
       ],
-      "sprite": "bld_t7_energy",
-      "tint": [
-        255,
-        224,
-        180
-      ]
+      "sprite": "bld_t7_grid"
     },
     {
       "id": "t8_monetia",
@@ -1388,12 +1108,7 @@
       "tags": [
         "coup"
       ],
-      "sprite": "bld_t8_monetia",
-      "tint": [
-        255,
-        228,
-        200
-      ]
+      "sprite": "bld_t8_obolia"
     },
     {
       "id": "t8_kassara",
@@ -1406,12 +1121,7 @@
       "tags": [
         "coup"
       ],
-      "sprite": "bld_t8_groshia",
-      "tint": [
-        210,
-        230,
-        255
-      ]
+      "sprite": "bld_t8_kassara"
     },
     {
       "id": "t8_nomalia",
@@ -1424,12 +1134,7 @@
       "tags": [
         "coup"
       ],
-      "sprite": "bld_t8_groshia",
-      "tint": [
-        220,
-        255,
-        220
-      ]
+      "sprite": "bld_t8_nomalia"
     },
     {
       "id": "t8_chekania",
@@ -1442,12 +1147,7 @@
       "tags": [
         "coup"
       ],
-      "sprite": "bld_t8_dukatia",
-      "tint": [
-        255,
-        242,
-        196
-      ]
+      "sprite": "bld_t8_chekania"
     },
     {
       "id": "t8_aversia",
@@ -1460,12 +1160,7 @@
       "tags": [
         "coup"
       ],
-      "sprite": "bld_t8_dukatia",
-      "tint": [
-        236,
-        214,
-        255
-      ]
+      "sprite": "bld_t8_aversia"
     },
     {
       "id": "t8_kladria",
@@ -1478,12 +1173,7 @@
       "tags": [
         "coup"
       ],
-      "sprite": "bld_t8_taleria",
-      "tint": [
-        255,
-        214,
-        222
-      ]
+      "sprite": "bld_t8_kladria"
     },
     {
       "id": "t8_pfuggia",
@@ -1496,12 +1186,7 @@
       "tags": [
         "coup"
       ],
-      "sprite": "bld_t8_taleria",
-      "tint": [
-        210,
-        255,
-        245
-      ]
+      "sprite": "bld_t8_pfuggia"
     },
     {
       "id": "t8_reversia",
@@ -1514,12 +1199,7 @@
       "tags": [
         "coup"
       ],
-      "sprite": "bld_t8_taleria",
-      "tint": [
-        255,
-        224,
-        180
-      ]
+      "sprite": "bld_t8_reversia"
     }
   ]
 }

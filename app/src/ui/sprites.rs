@@ -42,9 +42,77 @@ pub struct Sprites {
     pub badge_flagship: Option<Texture2D>,
     pub trap_car: Option<Texture2D>,
     pub trap_vacation: Option<Texture2D>,
-    /// Имя файла без пути (`bld_t1_lemonade`) → текстура. Новые активы переиспользуют эти ключи.
+    /// Имя файла без пути (`bld_t1_lemonade`) или id актива (`t1_shoe_shine`) → текстура.
     bld_named: HashMap<String, Texture2D>,
 }
+
+/// 64 уникальных спрайта новых покупок (не входят в массивы `bld_t1`…`bld_t8`).
+const EXTRA_BUILDING_SPRITES: &[&str] = &[
+    "bld_t1_shoe_shine",
+    "bld_t1_flower_stall",
+    "bld_t1_corn_cart",
+    "bld_t1_newspaper",
+    "bld_t1_key_copy",
+    "bld_t1_bubble_tea",
+    "bld_t1_ice_cream",
+    "bld_t1_phone_booth",
+    "bld_t2_garage",
+    "bld_t2_loft",
+    "bld_t2_attic",
+    "bld_t2_one_room",
+    "bld_t2_workshop",
+    "bld_t2_garden_house",
+    "bld_t2_townhouse",
+    "bld_t2_mini_market",
+    "bld_t3_barber",
+    "bld_t3_gym",
+    "bld_t3_pet",
+    "bld_t3_bakery",
+    "bld_t3_coworking",
+    "bld_t3_auto_service",
+    "bld_t3_sushi",
+    "bld_t3_guest_house",
+    "bld_t4_townhouses",
+    "bld_t4_warehouse",
+    "bld_t4_office_tower",
+    "bld_t4_clinic",
+    "bld_t4_supermarket",
+    "bld_t4_hotel_boutique",
+    "bld_t4_cinema",
+    "bld_t4_fitness_chain",
+    "bld_t5_furniture",
+    "bld_t5_textile",
+    "bld_t5_dairy",
+    "bld_t5_cement",
+    "bld_t5_auto_parts",
+    "bld_t5_pharma",
+    "bld_t5_glass",
+    "bld_t5_print",
+    "bld_t6_wind",
+    "bld_t6_data_center",
+    "bld_t6_rail",
+    "bld_t6_cold_chain",
+    "bld_t6_shipyard",
+    "bld_t6_agro_hold",
+    "bld_t6_mining",
+    "bld_t6_refinery",
+    "bld_t7_insure",
+    "bld_t7_exchange",
+    "bld_t7_media",
+    "bld_t7_satellite",
+    "bld_t7_highspeed",
+    "bld_t7_seaport_hub",
+    "bld_t7_hydro",
+    "bld_t7_grid",
+    "bld_t8_obolia",
+    "bld_t8_kassara",
+    "bld_t8_nomalia",
+    "bld_t8_chekania",
+    "bld_t8_aversia",
+    "bld_t8_kladria",
+    "bld_t8_pfuggia",
+    "bld_t8_reversia",
+];
 
 async fn try_tex(rel: &str) -> Option<Texture2D> {
     #[cfg(target_arch = "wasm32")]
@@ -57,7 +125,9 @@ async fn try_tex(rel: &str) -> Option<Texture2D> {
     ];
     for c in cands.iter() {
         #[cfg(not(target_arch = "wasm32"))]
-        if !std::path::Path::new(c).exists() { continue; }
+        if !std::path::Path::new(c).exists() {
+            continue;
+        }
         if let Ok(t) = load_texture(c).await {
             t.set_filter(FilterMode::Linear);
             return Some(t);
@@ -79,11 +149,26 @@ impl Sprites {
             hero_worried: try_tex("characters/char_hero_worried.png").await,
             hero_bankrupt: try_tex("characters/char_hero_bankrupt.png").await,
             arch: [
-                match try_tex("characters/char_rival_business.png").await { Some(t) => Some(t), None => try_tex("placeholders/char_archetype_business.png").await },
-                match try_tex("characters/char_rival_coder.png").await { Some(t) => Some(t), None => try_tex("placeholders/char_archetype_coder.png").await },
-                match try_tex("characters/char_rival_tycoon.png").await { Some(t) => Some(t), None => try_tex("placeholders/char_archetype_tycoon.png").await },
-                match try_tex("characters/char_rival_teacher.png").await { Some(t) => Some(t), None => try_tex("placeholders/char_archetype_teacher.png").await },
-                match try_tex("characters/char_rival_farmer.png").await { Some(t) => Some(t), None => try_tex("placeholders/char_archetype_farmer.png").await },
+                match try_tex("characters/char_rival_business.png").await {
+                    Some(t) => Some(t),
+                    None => try_tex("placeholders/char_archetype_business.png").await,
+                },
+                match try_tex("characters/char_rival_coder.png").await {
+                    Some(t) => Some(t),
+                    None => try_tex("placeholders/char_archetype_coder.png").await,
+                },
+                match try_tex("characters/char_rival_tycoon.png").await {
+                    Some(t) => Some(t),
+                    None => try_tex("placeholders/char_archetype_tycoon.png").await,
+                },
+                match try_tex("characters/char_rival_teacher.png").await {
+                    Some(t) => Some(t),
+                    None => try_tex("placeholders/char_archetype_teacher.png").await,
+                },
+                match try_tex("characters/char_rival_farmer.png").await {
+                    Some(t) => Some(t),
+                    None => try_tex("placeholders/char_archetype_farmer.png").await,
+                },
             ],
             realtor: try_tex("characters/char_npc_realtor.png").await,
             monty: try_tex("characters/char_npc_monty.png").await,
@@ -165,6 +250,14 @@ impl Sprites {
             bld_named: HashMap::new(),
         };
         s.index_buildings();
+        for name in EXTRA_BUILDING_SPRITES {
+            if let Some(tex) = try_tex(&format!("buildings/{name}.png")).await {
+                s.bld_named.insert((*name).to_string(), tex.clone());
+                if let Some(id) = name.strip_prefix("bld_") {
+                    s.bld_named.insert(id.to_string(), tex);
+                }
+            }
+        }
         s
     }
 
@@ -258,15 +351,23 @@ impl Sprites {
     }
 
     pub fn hero_mood(&self, free: bool, worried: bool, bankrupt: bool) -> Option<&Texture2D> {
-        if bankrupt { self.hero_bankrupt.as_ref().or(self.hero_front.as_ref()) }
-        else if worried { self.hero_worried.as_ref().or(self.hero_front.as_ref()) }
-        else if free { self.hero_rich.as_ref().or(self.hero_front.as_ref()) }
-        else { self.hero_happy.as_ref().or(self.hero_front.as_ref()) }
+        if bankrupt {
+            self.hero_bankrupt.as_ref().or(self.hero_front.as_ref())
+        } else if worried {
+            self.hero_worried.as_ref().or(self.hero_front.as_ref())
+        } else if free {
+            self.hero_rich.as_ref().or(self.hero_front.as_ref())
+        } else {
+            self.hero_happy.as_ref().or(self.hero_front.as_ref())
+        }
     }
 
     pub fn rival(&self, look: &Look) -> Option<&Texture2D> {
         let name = rivals::archetype_of(look);
-        let i = rivals::ARCHETYPES.iter().position(|&n| n == name).unwrap_or(0);
+        let i = rivals::ARCHETYPES
+            .iter()
+            .position(|&n| n == name)
+            .unwrap_or(0);
         self.arch[i].as_ref()
     }
 
@@ -278,9 +379,13 @@ impl Sprites {
     /// Сначала поле `sprite` из каталога, затем id вида, затем прежний match / силуэт тира.
     pub fn building_of(&self, kind: &str, sprite: &str, tier: u8) -> Option<&Texture2D> {
         if !sprite.is_empty() {
-            if let Some(t) = self.bld_named.get(sprite) { return Some(t); }
+            if let Some(t) = self.bld_named.get(sprite) {
+                return Some(t);
+            }
         }
-        if let Some(t) = self.bld_named.get(kind) { return Some(t); }
+        if let Some(t) = self.bld_named.get(kind) {
+            return Some(t);
+        }
         match kind {
             "t1_lemonade" => self.bld_t1[0].as_ref(),
             "t1_coffee_cart" => self.bld_t1[1].as_ref(),
@@ -331,10 +436,16 @@ impl Gfx {
     }
 
     pub fn texture_tint(&self, tex: &Texture2D, x: f32, y: f32, w: f32, h: f32, tint: Color) {
-        draw_texture_ex(tex, self.tx(x), self.ty(y), tint, DrawTextureParams {
-            dest_size: Some(vec2(w * self.v.s, h * self.v.s)),
-            ..Default::default()
-        });
+        draw_texture_ex(
+            tex,
+            self.tx(x),
+            self.ty(y),
+            tint,
+            DrawTextureParams {
+                dest_size: Some(vec2(w * self.v.s, h * self.v.s)),
+                ..Default::default()
+            },
+        );
     }
 
     pub fn draw_bg(&self, tex: Option<&Texture2D>, fallback: Color) {
@@ -346,17 +457,45 @@ impl Gfx {
     }
 
     /// Рисует спрайт с якорем внизу по центру и мягкой тенью-эллипсом. Возвращает (x, y, w, h).
-    pub fn draw_sprite_bottom(&self, tex: &Texture2D, cx: f32, foot_y: f32, h: f32, shadow_alpha: f32) -> (f32, f32, f32, f32) {
+    pub fn draw_sprite_bottom(
+        &self,
+        tex: &Texture2D,
+        cx: f32,
+        foot_y: f32,
+        h: f32,
+        shadow_alpha: f32,
+    ) -> (f32, f32, f32, f32) {
         self.draw_sprite_bottom_tint(tex, cx, foot_y, h, shadow_alpha, WHITE)
     }
 
-    pub fn draw_sprite_bottom_tint(&self, tex: &Texture2D, cx: f32, foot_y: f32, h: f32, shadow_alpha: f32, tint: Color) -> (f32, f32, f32, f32) {
-        let aspect = if tex.height() > 0.0 { tex.width() / tex.height() } else { 1.0 };
+    pub fn draw_sprite_bottom_tint(
+        &self,
+        tex: &Texture2D,
+        cx: f32,
+        foot_y: f32,
+        h: f32,
+        shadow_alpha: f32,
+        tint: Color,
+    ) -> (f32, f32, f32, f32) {
+        let aspect = if tex.height() > 0.0 {
+            tex.width() / tex.height()
+        } else {
+            1.0
+        };
         let w = h * aspect;
         let x = cx - w * 0.5;
         let y = foot_y - h;
         if shadow_alpha > 0.0 {
-            self.panel(cx - w * 0.34, foot_y - 7.0, w * 0.68, 14.0, Color { a: shadow_alpha, ..pal::INK });
+            self.panel(
+                cx - w * 0.34,
+                foot_y - 7.0,
+                w * 0.68,
+                14.0,
+                Color {
+                    a: shadow_alpha,
+                    ..pal::INK
+                },
+            );
         }
         self.texture_tint(tex, x, y, w, h, tint);
         (x, y, w, h)
@@ -371,15 +510,36 @@ impl Gfx {
     }
 
     /// Рисует текстуру персонажа (или процедурный чиби-фоллбэк, если текстура не загрузилась); якорь — ноги.
-    pub fn character(&self, tex: Option<&Texture2D>, cx: f32, foot_y: f32, h: f32) -> (f32, f32, f32, f32) {
+    pub fn character(
+        &self,
+        tex: Option<&Texture2D>,
+        cx: f32,
+        foot_y: f32,
+        h: f32,
+    ) -> (f32, f32, f32, f32) {
         if let Some(t) = tex {
             return self.draw_sprite_bottom(t, cx, foot_y, h, 0.28);
         }
         let w = h * 0.55;
         let x = cx - w / 2.0;
         let y = foot_y - h;
-        self.panel(cx - w * 0.35, foot_y - 6.0, w * 0.7, 10.0, Color { a: 0.28, ..pal::INK });
-        self.panel(cx - w * 0.28, foot_y - h * 0.52, w * 0.56, h * 0.48, pal::BLUE);
+        self.panel(
+            cx - w * 0.35,
+            foot_y - 6.0,
+            w * 0.7,
+            10.0,
+            Color {
+                a: 0.28,
+                ..pal::INK
+            },
+        );
+        self.panel(
+            cx - w * 0.28,
+            foot_y - h * 0.52,
+            w * 0.56,
+            h * 0.48,
+            pal::BLUE,
+        );
         self.circle(cx, y + h * 0.28, h * 0.22, pal::INK);
         self.circle(cx, y + h * 0.30, h * 0.19, pal::SKIN);
         (x, y, w, h)
