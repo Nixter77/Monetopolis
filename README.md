@@ -16,7 +16,7 @@
 
 Игра на Vercel отдаётся как готовая статика из каталога `site/` (Hobby, команда Nixter77's projects). Облачная сборка Rust не используется: образ Vercel плохо подходит для wasm + macroquad. После правок игры: `bash tools/prepare_site.sh` и коммит `site/`.
 
-Рабочий адрес появится в этом разделе после деплоя ветки `feat/vercel-deploy` (слияние в `main` — только с разрешения nixter). Пока смотрите URL в отчёте деплоя.
+Рабочий адрес (production): [https://monetopolis.vercel.app](https://monetopolis.vercel.app). Слияние в `main` — только с разрешения nixter; после слияния и подключения Git пуши в `main` смогут деплоить сами.
 
 ## Что где лежит
 
