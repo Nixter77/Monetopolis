@@ -42,6 +42,7 @@ pub enum Notice {
     Upgraded { asset_id: u32, new_level: u8, cost: f64, value_after: f64 },
     Refinanced { asset_id: u32, cash_out: f64 },
     Repaid { asset_id: u32, amount: f64 },
+    CardPaid { amount: f64 },
     TrapBought { trap_id: String, cash_spent: f64 },
     Event { id: String, modal: bool, kind: EventKind, cash_delta: f64 },
     ForcedSale { kind: String, proceeds: f64 },
@@ -63,6 +64,7 @@ pub enum Action {
     Sell { asset_id: u32 },
     Upgrade { asset_id: u32 },
     Repay { asset_id: u32, amount: f64 },
+    PayCard { amount: f64 },
     Refinance { asset_id: u32 },
     BuyTrap { trap_id: String },
     ResolveEvent { accept: bool },
@@ -71,7 +73,7 @@ pub enum Action {
 #[derive(Debug, Clone, PartialEq)]
 pub enum ActionError {
     NoSuchListing, NoSuchAsset, TierLocked { tier: u8 }, NoSlots, CountryCap, MaxLevel,
-    NotEnoughCash { need: f64 }, Locked { until: u32 }, RefiNotAvailable, NoPendingChoice, GameOver, Blocked,
+    NotEnoughCash { need: f64 }, Locked { until: u32 }, RefiNotAvailable, NoCardDebt, NoPendingChoice, GameOver, Blocked,
 }
 
 impl ActionError {
@@ -86,6 +88,7 @@ impl ActionError {
             ActionError::NotEnoughCash { need } => format!("Не хватает {}", money(*need)),
             ActionError::Locked { until } => format!("Продажа заблокирована до месяца {until}"),
             ActionError::RefiNotAvailable => "Рефинансирование сейчас недоступно".into(),
+            ActionError::NoCardDebt => "Долга по кредитной карте нет".into(),
             ActionError::NoPendingChoice => "Нет события с выбором".into(),
             ActionError::GameOver => "Игра окончена".into(),
             ActionError::Blocked => "Сначала ответьте на событие".into(),
@@ -404,6 +407,17 @@ impl State {
                 a.loan -= pay; if a.loan < 0.5 { a.loan = 0.0; }
                 self.p.cash -= pay;
                 out.push(Notice::Repaid { asset_id, amount: pay });
+            }
+            Action::PayCard { amount } => {
+                if self.p.card < 0.5 { return Err(ActionError::NoCardDebt); }
+                let pay = amount.min(self.p.card).min(self.p.cash).max(0.0);
+                if pay < 0.5 {
+                    return Err(ActionError::NotEnoughCash { need: (1.0 - self.p.cash).max(1.0) });
+                }
+                self.p.card = clampm((self.p.card - pay).max(0.0));
+                if self.p.card < 0.5 { self.p.card = 0.0; }
+                self.p.cash = clampm((self.p.cash - pay).max(0.0));
+                out.push(Notice::CardPaid { amount: pay });
             }
             Action::Refinance { asset_id } => {
                 let i = self.assets.iter().position(|a| a.id == asset_id).ok_or(ActionError::NoSuchAsset)?;

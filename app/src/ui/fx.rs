@@ -89,13 +89,28 @@ pub struct Popup {
 /// Дождь монет + пыль при качестве > 0. Сумма ≤ прежних 24 спрайтов дождя.
 const RAIN_COINS_FULL: i32 = 16;
 const DUST_FULL: i32 = 6;
+const MAX_SPARKS: usize = 40;
 /// Крышка перехода. Ровно четверть секунды, не дольше.
 const TRANSITION_SEC: f32 = 0.25;
 const CONTACT_SHADOW_A: f32 = 0.35;
 
+#[derive(Clone, Copy)]
+pub struct Spark {
+    pub x: f32,
+    pub y: f32,
+    pub vx: f32,
+    pub vy: f32,
+    pub born: f64,
+    pub life: f32,
+    pub sz: f32,
+    pub col: Color,
+    pub ribbon: bool,
+}
+
 pub struct Fx {
     pub popups: Vec<Popup>,
     pub coins: Vec<(Vec2, Vec2, f64)>,
+    pub sparks: Vec<Spark>,
     pub shake_enabled: bool,
     /// 0 — минимум (без дождя и пыли). Любое другое значение — полный декор.
     /// Дефолт 1: полный кадр это единицы квадов, не сотни. Снаружи можно не знать.
@@ -113,6 +128,7 @@ impl Default for Fx {
         Fx {
             popups: vec![],
             coins: vec![],
+            sparks: vec![],
             shake_enabled: true,
             quality: 1,
             shake_until: 0.0,
@@ -313,6 +329,109 @@ impl Fx {
     pub fn big_gain(&mut self) {
         self.rain_until = get_time() + 1.4;
     }
+    fn push_burst_at(&mut self, cx: f32, cy: f32, col: Color, count: usize, now: f64) {
+        if !fancy(self.quality) || count == 0 {
+            return;
+        }
+        let n = count.min(12);
+        for i in 0..n {
+            let ang = (i as f32 / n as f32) * std::f32::consts::TAU + (i % 2) as f32 * 0.25;
+            let spd = 68.0 + ((i * 37) % 55) as f32;
+            let c = if i % 3 == 0 { pal::PAPER } else { col };
+            self.sparks.push(Spark {
+                x: cx,
+                y: cy,
+                vx: ang.cos() * spd,
+                vy: ang.sin() * spd * 0.72 - 48.0,
+                born: now,
+                life: 0.55,
+                sz: 4.5 + (i % 3) as f32 * 1.5,
+                col: c,
+                ribbon: false,
+            });
+        }
+        if self.sparks.len() > MAX_SPARKS {
+            let excess = self.sparks.len() - MAX_SPARKS;
+            self.sparks.drain(0..excess);
+        }
+    }
+    pub fn burst(&mut self, cx: f32, cy: f32, col: Color, count: usize) {
+        self.push_burst_at(cx, cy, col, count, get_time());
+    }
+    fn push_celebrate_at(&mut self, now: f64) {
+        self.rain_until = now + 1.4;
+        if !fancy(self.quality) {
+            return;
+        }
+        const CONF: [Color; 5] = [pal::GOLD, pal::GAIN, pal::BLUE, pal::PURPLE, pal::PAPER];
+        for i in 0..24 {
+            let x = 220.0 + (i as f32 * 36.5) % 840.0;
+            let y = -10.0 + ((i * 19) % 70) as f32;
+            let sway = if i % 2 == 0 { 1.0 } else { -1.0 } * (22.0 + (i % 4) as f32 * 12.0);
+            self.sparks.push(Spark {
+                x,
+                y,
+                vx: sway,
+                vy: 145.0 + (i % 5) as f32 * 28.0,
+                born: now + (i % 6) as f64 * 0.04,
+                life: 1.3,
+                sz: 6.0 + (i % 3) as f32 * 2.0,
+                col: CONF[i % CONF.len()],
+                ribbon: true,
+            });
+        }
+        if self.sparks.len() > MAX_SPARKS {
+            let excess = self.sparks.len() - MAX_SPARKS;
+            self.sparks.drain(0..excess);
+        }
+    }
+    pub fn celebrate(&mut self) {
+        self.push_celebrate_at(get_time());
+    }
+    /// Мягкие солнечные лучи и сезонные частицы на пейзаже (бесплатно по текстурам).
+    pub fn draw_world_ambience(&self, g: &Gfx, month: u32, free: bool, crisis: bool, now: f64) {
+        if !fancy(self.quality) || crisis {
+            return;
+        }
+        let ray_a = if free { 0.055 } else { 0.035 };
+        for i in 0..3 {
+            let sway = (now * 0.4 + i as f64 * 1.1).sin() as f32 * 24.0;
+            let bx = 240.0 + i as f32 * 230.0 + sway;
+            g.tri(
+                vec2(90.0, 0.0),
+                vec2(bx, 580.0),
+                vec2(bx + 115.0, 580.0),
+                Color { a: ray_a, ..pal::GOLD },
+            );
+        }
+        let season = (month % 12) as u8;
+        for i in 0..8 {
+            let seed_x = 210.0 + ((i * 97) % 740) as f32;
+            let drift = (now as f32 * 0.9 + i as f32 * 0.8).sin() * 14.0;
+            match season {
+                0 | 1 | 11 => {
+                    let y = 150.0 + ((now as f32 * 24.0 + i as f32 * 53.0) % 410.0);
+                    let a = 0.24 + (i % 2) as f32 * 0.12;
+                    g.circle(seed_x + drift, y, 2.2 + (i % 2) as f32, Color { a, ..pal::WHITE });
+                }
+                2..=4 => {
+                    let y = 150.0 + ((now as f32 * 20.0 + i as f32 * 61.0) % 410.0);
+                    let a = 0.24 + (i % 2) as f32 * 0.10;
+                    g.rect(seed_x + drift, y, 4.0, 3.0, Color::new(1.0, 0.86, 0.90, a));
+                }
+                5..=7 => {
+                    let y = 560.0 - ((now as f32 * 18.0 + i as f32 * 57.0) % 400.0);
+                    let pulse = (now as f32 * 2.2 + i as f32).sin() * 0.5 + 0.5;
+                    g.circle(seed_x + drift * 0.6, y, 2.0 + pulse * 1.5, Color { a: 0.16 + 0.18 * pulse, ..pal::GOLD });
+                }
+                _ => {
+                    let y = 150.0 + ((now as f32 * 26.0 + i as f32 * 59.0) % 410.0);
+                    let col = if i % 2 == 0 { pal::BRICK } else { pal::GOLD_DARK };
+                    g.rect(seed_x + drift, y, 5.0, 3.0, Color { a: 0.28, ..col });
+                }
+            }
+        }
+    }
     /// Короткий переход. Рисовать его уже умеет `draw` (его зовут каждый кадр).
     /// Клик после кадра открытия гасит остаток и не забирает событие у UI.
     #[allow(dead_code)] // хук координатора при смене Screen, см. VFX_HOOKS.md
@@ -402,6 +521,28 @@ impl Fx {
                         ..pal::INK
                     },
                 );
+            }
+        }
+        self.sparks.retain(|s| now - s.born < f64::from(s.life));
+        for s in &self.sparks {
+            if now < s.born {
+                continue;
+            }
+            let age = (now - s.born) as f32;
+            let k = (age / s.life).clamp(0.0, 1.0);
+            let alpha = if k > 0.65 { (1.0 - k) / 0.35 } else { 1.0 };
+            if s.ribbon {
+                let px = s.x + s.vx * age + (age * 7.0 + s.x * 0.03).sin() * 12.0;
+                let py = s.y + s.vy * age;
+                let w = s.sz * ((age * 8.0 + s.x).cos().abs().max(0.35));
+                g.rect(px - w * 0.5, py, w, s.sz * 0.65, Color { a: alpha, ..s.col });
+            } else {
+                let px = s.x + s.vx * age;
+                let py = s.y + s.vy * age + 120.0 * age * age;
+                let sz = s.sz * (1.0 - 0.35 * k);
+                let c = Color { a: alpha, ..s.col };
+                g.tri(vec2(px, py - sz), vec2(px + sz * 0.7, py), vec2(px - sz * 0.7, py), c);
+                g.tri(vec2(px, py + sz), vec2(px - sz * 0.7, py), vec2(px + sz * 0.7, py), c);
             }
         }
         if now < self.rain_until {
@@ -508,5 +649,21 @@ mod tests {
         );
         assert!(!cover_on(0.25, false, false));
         assert!(!cover_on(-0.01, true, false));
+    }
+
+    #[test]
+    fn sparks_respect_quality_and_cap() {
+        let mut fx = super::Fx::default();
+        fx.quality = 0;
+        fx.push_burst_at(100.0, 100.0, super::pal::GOLD, 12, 1.0);
+        fx.push_celebrate_at(1.0);
+        assert!(fx.sparks.is_empty(), "quality 0 не рождает частицы");
+
+        fx.quality = 1;
+        fx.push_burst_at(100.0, 100.0, super::pal::GOLD, 12, 1.0);
+        assert_eq!(fx.sparks.len(), 12);
+        fx.push_celebrate_at(1.0);
+        fx.push_celebrate_at(1.0);
+        assert!(fx.sparks.len() <= super::MAX_SPARKS, "len {}", fx.sparks.len());
     }
 }

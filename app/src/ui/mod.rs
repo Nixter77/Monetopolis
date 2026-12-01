@@ -297,7 +297,8 @@ pub fn hover(&self, x: f32, y: f32, w: f32, h: f32) -> bool {
     /// Сочная мультяшная кнопка с опциональной иконкой (для нижней панели и главных CTA).
     pub fn cartoon_button(&self, label: &str, icon: Option<&Texture2D>, x: f32, y: f32, w: f32, h: f32, enabled: bool, fill: Color, border: Color, text_col: Color) -> bool {
         let hov = enabled && self.hover(x, y, w, h);
-        let dy = if hov { -2.0 } else { 0.0 };
+        let down = hov && is_mouse_button_down(MouseButton::Left);
+        let dy = if down { 2.5 } else if hov { -2.0 } else { 0.0 };
         let b = if enabled { border } else { pal::MUTED };
         let f = if enabled { fill } else { pal::CONCRETE };
         let tc = if enabled { text_col } else { pal::PANEL };
@@ -329,7 +330,8 @@ pub fn hover(&self, x: f32, y: f32, w: f32, h: f32) -> bool {
     /// Кнопка с контуром, бликом и 3D-бортиком: возвращает true при клике. Неактивная — серая и не кликается.
     pub fn button(&self, label: &str, x: f32, y: f32, w: f32, h: f32, enabled: bool, accent: Color) -> bool {
         let hov = enabled && self.hover(x, y, w, h);
-        let dy = if hov { -1.0 } else { 0.0 };
+        let down = hov && is_mouse_button_down(MouseButton::Left);
+        let dy = if down { 1.5 } else if hov { -1.0 } else { 0.0 };
         let base = if !enabled { pal::MUTED } else { accent };
         let r = (h * 0.28).clamp(5.0, 10.0);
         self.panel_r(x, y + 2.5, w, h, r, pal::INK);
