@@ -119,6 +119,8 @@ pub struct App {
     inspect_opened_at: f64,
     inspect_rival: Option<usize>,
     inspect_rival_at: f64,
+    rival_sel_asset: Option<u32>,
+    rival_loan: bool,
     city_t: f64,
     sell_confirm: Option<u32>,
     repay_modal: Option<u32>,
@@ -228,7 +230,11 @@ fn market_fingerprint(tier: u8, sort: u8, affordable_only: bool, loan_key: u8, s
     if affordable_only {
         h = h
             .wrapping_mul(0x100000001b3)
-            .wrapping_add(s.p.cash.round() as u64 ^ ((s.assets.len() as u64) << 32));
+            .wrapping_add(
+                (s.p.cash.round() as u64)
+                    ^ (s.total_asset_value().round() as u64)
+                    ^ ((s.assets.len() as u64) << 32),
+            );
     }
     for l in &s.market {
         h = h
@@ -268,6 +274,7 @@ pub(super) struct CardSlot {
 pub(super) enum OppAction {
     PayCard,
     SpecialDeal { listing: usize, tier: u8 },
+    DistressedRival { rival_index: usize, asset_id: u32 },
     UpgradeBest { asset_id: u32 },
     RefinanceBest { asset_id: u32 },
     RepriceBest { asset_id: u32 },
@@ -276,6 +283,10 @@ pub(super) enum OppAction {
 pub(super) enum UiCmd {
     Act(Action),
     FocusListing(usize),
+    TradeInListing { sell_id: u32, listing: usize },
+    SelectRivalAsset(u32),
+    ToggleRivalLoan,
+    BuyRivalAsset { rival_id: u32, asset_id: u32 },
     OpenMarket { tier: Option<u8>, sel: Option<usize>, traps: bool },
     SetScreen(Screen),
     LeaveToMain,
@@ -329,10 +340,10 @@ fn input_reaction(g: &Gfx) -> bool {
     if g.clicked {
         return true;
     }
-    const KEYS: [KeyCode; 20] = [
+    const KEYS: [KeyCode; 21] = [
         KeyCode::N, KeyCode::Escape, KeyCode::Space, KeyCode::F, KeyCode::G, KeyCode::Tab,
         KeyCode::Key1, KeyCode::Key2, KeyCode::Key3, KeyCode::Key4,
-        KeyCode::M, KeyCode::P, KeyCode::B, KeyCode::E, KeyCode::L, KeyCode::R, KeyCode::U,
+        KeyCode::M, KeyCode::P, KeyCode::B, KeyCode::E, KeyCode::L, KeyCode::R, KeyCode::T, KeyCode::U,
         KeyCode::Enter, KeyCode::Left, KeyCode::Right,
     ];
     KEYS.iter().any(|k| is_key_pressed(*k))
@@ -410,6 +421,8 @@ impl App {
             inspect_opened_at: 0.0,
             inspect_rival: None,
             inspect_rival_at: 0.0,
+            rival_sel_asset: None,
+            rival_loan: true,
             city_t: 0.0,
             sell_confirm: None,
             repay_modal: None,
@@ -522,6 +535,19 @@ impl App {
         match cmd {
             UiCmd::Act(a) => { let _ = self.act(a); }
             UiCmd::FocusListing(i) => self.focus_listing(i),
+            UiCmd::TradeInListing { sell_id, listing } => {
+                if self.act(Action::TradeInBuy { sell_id, listing, loan_frac: self.loan_frac }) {
+                    self.select_listing(None);
+                }
+            }
+            UiCmd::SelectRivalAsset(id) => { self.rival_sel_asset = Some(id); }
+            UiCmd::ToggleRivalLoan => { self.rival_loan = !self.rival_loan; }
+            UiCmd::BuyRivalAsset { rival_id, asset_id } => {
+                let frac = if self.rival_loan { 1.0 } else { 0.0 };
+                if self.act(Action::AcquireRivalAsset { rival_id, asset_id, loan_frac: frac }) {
+                    self.rival_sel_asset = None;
+                }
+            }
             UiCmd::OpenMarket { tier, sel, traps } => {
                 self.open_market(tier);
                 self.market_traps = traps;
@@ -781,6 +807,27 @@ impl App {
                     self.fx.popup(signed(-amount), cash_pos.x + 80.0, cash_pos.y + 30.0, false, true);
                     self.toast(format!("{name}: кредит закрыт! Расходы −{}/мес", money_short(payment_freed)), true);
                 }
+                Notice::LeaseSigned { asset_id, fee, cf_gain, .. } => {
+                    self.audio.play(Sfx::BuildUpgrade, 0.95);
+                    let to = self.slot_pos(asset_id);
+                    self.fx.burst(to.x, to.y - 44.0, pal::GOLD, 10);
+                    self.fx.popup(signed(-fee), cash_pos.x + 80.0, cash_pos.y + 30.0, false, false);
+                    self.fx.popup("Контракт 24м".into(), to.x, to.y - 82.0, true, false);
+                    self.toast(format!("Якорный контракт на 24 мес.: 0% простоя, +{}/мес", money_short(cf_gain)), true);
+                }
+                Notice::RivalAssetAcquired { rival_name, asset_id, cash_spent, discounted, .. } => {
+                    self.audio.play(Sfx::Buy, 1.0);
+                    self.audio.play_later(Sfx::NewAsset, 0.15, 0.9);
+                    let to = self.slot_pos(asset_id);
+                    self.fx.coins(cash_pos, to);
+                    self.fx.burst(to.x, to.y - 48.0, pal::GOLD, 12);
+                    self.fx.popup(signed(-cash_spent), cash_pos.x + 80.0, cash_pos.y + 30.0, false, true);
+                    self.appear.push((asset_id, get_time() + 0.15));
+                    if let Some(s) = &self.s {
+                        self.board_page = s.assets.len().saturating_sub(1) / 12;
+                    }
+                    self.toast(format!("Выкуплен актив у {rival_name}{}!", if discounted { " со скидкой -8%" } else { "" }), true);
+                }
                 Notice::TrapBought { cash_spent, trap_id } => {
                     self.audio.play(Sfx::Buy, 1.0);
                     if cash_spent > 0.0 {
@@ -954,6 +1001,8 @@ impl App {
         self.show_board = false;
         self.inspect_asset = None;
         self.inspect_rival = None;
+        self.rival_sel_asset = None;
+        self.rival_loan = true;
         self.sell_confirm = None;
         self.repay_modal = None;
         self.refi_confirm = None;
@@ -1154,6 +1203,7 @@ impl App {
         }
         self.inspect_rival = Some(ri);
         self.inspect_rival_at = get_time();
+        self.rival_sel_asset = None;
         self.audio.play(Sfx::UiClick, 0.7);
     }
 
@@ -1177,6 +1227,17 @@ impl App {
         }
         if let Some((idx, l)) = s.market.iter().enumerate().find(|(_, l)| l.special && l.tier <= s.max_tier) {
             out.push((OppAction::SpecialDeal { listing: idx, tier: l.tier }, "Скидка -25%".into(), pal::gain_c(cb)));
+        }
+        if let Some((ri, aid, _)) = s.rivals.iter().enumerate()
+            .filter(|(_, r)| !r.bankrupt && s.rival_ask_mult(&self.d, r) < 1.0)
+            .flat_map(|(ri, r)| {
+                r.assets.iter()
+                    .filter(|a| a.tier <= s.max_tier && s.t >= a.locked_until)
+                    .map(move |a| (ri, a.id, (s.can_rival_buy(&self.d, r.id, a.id, 1.0).is_ok(), a.tier, a.level)))
+            })
+            .max_by_key(|x| x.2)
+        {
+            out.push((OppAction::DistressedRival { rival_index: ri, asset_id: aid }, "Выкуп -8%!".into(), pal::gain_c(cb)));
         }
         let mut up_cnt = 0usize;
         let mut best_up: Option<(u8, u8, u32)> = None;
@@ -1226,6 +1287,10 @@ impl App {
                 self.open_market(Some(tier));
                 self.select_listing(Some(listing));
             }
+            OppAction::DistressedRival { rival_index, asset_id } => {
+                self.open_rival_dossier(rival_index);
+                self.rival_sel_asset = Some(asset_id);
+            }
             OppAction::UpgradeBest { asset_id } | OppAction::RefinanceBest { asset_id } | OppAction::RepriceBest { asset_id } => {
                 if let Some(s) = &self.s {
                     if let Some(pos) = s.assets.iter().position(|a| a.id == asset_id) {
@@ -1263,6 +1328,7 @@ impl App {
                 if self.market_affordable_only
                     && s.can_buy(&self.d, i, self.loan_frac).is_err()
                     && s.can_buy(&self.d, i, 0.0).is_err()
+                    && s.best_trade_in(&self.d, i, self.loan_frac).is_none()
                 {
                     continue;
                 }
@@ -1644,6 +1710,28 @@ impl App {
                     self.inspect_rival = None;
                     self.show_board = true;
                     self.overlay_t = now;
+                } else if is_key_pressed(KeyCode::L) {
+                    self.rival_loan = !self.rival_loan;
+                    self.audio.play(Sfx::UiClick, 0.55);
+                } else if is_key_pressed(KeyCode::Enter) {
+                    let pick = self.s.as_ref().and_then(|s| {
+                        let r = s.rivals.get(ri)?;
+                        let mut sorted: Vec<&rdg_core::model::Owned> = r.assets.iter().collect();
+                        sorted.sort_by(|a, b| b.tier.cmp(&a.tier).then(b.level.cmp(&a.level)).then(b.value.total_cmp(&a.value)));
+                        let aid = self.rival_sel_asset.filter(|id| sorted.iter().take(6).any(|a| a.id == *id))
+                            .or_else(|| sorted.first().map(|a| a.id))?;
+                        let frac = if self.rival_loan { 1.0 } else { 0.0 };
+                        if s.can_rival_buy(&self.d, r.id, aid, frac).is_ok() {
+                            Some((r.id, aid, frac))
+                        } else {
+                            None
+                        }
+                    });
+                    if let Some((rid, aid, frac)) = pick {
+                        if self.act(Action::AcquireRivalAsset { rival_id: rid, asset_id: aid, loan_frac: frac }) {
+                            self.rival_sel_asset = None;
+                        }
+                    }
                 }
             }
             return;
@@ -1709,6 +1797,10 @@ impl App {
                     } else if self.s.as_ref().is_some_and(|s| s.can_reprice(&self.d, id).is_ok()) {
                         self.act(Action::RepriceLoan { asset_id: id });
                     }
+                } else if is_key_pressed(KeyCode::L) {
+                    if self.s.as_ref().is_some_and(|s| s.can_lease(&self.d, id).is_ok()) {
+                        self.act(Action::SignLease { asset_id: id });
+                    }
                 }
             }
             return;
@@ -1718,6 +1810,14 @@ impl App {
             if is_key_pressed(KeyCode::G) && !self.market_traps {
                 let tier = self.market_tier;
                 let _ = self.act(Action::ScoutMarket { tier });
+            } else if is_key_pressed(KeyCode::T) && !self.market_traps {
+                if let Some(i) = self.market_sel {
+                    if let Some(tq) = self.s.as_ref().and_then(|s| s.best_trade_in(&self.d, i, self.loan_frac)) {
+                        if self.act(Action::TradeInBuy { sell_id: tq.sell_id, listing: i, loan_frac: self.loan_frac }) {
+                            self.select_listing(None);
+                        }
+                    }
+                }
             } else if is_key_pressed(KeyCode::Left) {
                 self.market_tier = if self.market_tier <= 1 { 8 } else { self.market_tier - 1 };
                 self.market_traps = false;

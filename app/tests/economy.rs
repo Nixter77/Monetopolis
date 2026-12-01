@@ -42,7 +42,7 @@ fn dsr_limits_loan() {
     s.max_tier = 3; s.p.cash = 10_000_000.0; s.m.base = 0.05;
     // уже есть большой кредит: 1 млн под 8% (проценты 6 667/мес) на актив с NOI 2 000
     s.assets.push(rdg_core::model::Owned { id: 99, kind: "t3_laundry".into(), tier: 3, value: 1.2e6, basis: 1.2e6, loan: 1.0e6, rate: 0.08,
-        noi0: 2000.0, quality: 1.0, bought_t: 0, locked_until: 0, perm_mult: 1.0, timers: vec![], last_cf: 0.0, last_vacant: false, last_refi: None, level: 1, crisis_gap: 0.0, crisis_left_recover: 0 });
+        noi0: 2000.0, quality: 1.0, bought_t: 0, locked_until: 0, perm_mult: 1.0, timers: vec![], last_cf: 0.0, last_vacant: false, last_refi: None, level: 1, crisis_gap: 0.0, crisis_left_recover: 0, lease_until: 0 });
     let i = put_listing(&mut s, "t3_hostel", 3, 1_000_000.0);
     let q = s.quote_buy(&d, i, 1.0).unwrap();
     let cap = 0.70 * (s.salary_net(&d) + 2000.0 * s.m.rent_idx + q.noi) - 1.0e6 * 0.08 / 12.0;
@@ -305,7 +305,7 @@ fn crisis_hits_rivals_too() {
     s.rivals[0].assets.push(rdg_core::model::Owned {
         id: 500, kind: "t2_studio".into(), tier: 2, value: 48_000.0, basis: 48_000.0, loan: 0.0, rate: 0.0,
         noi0: 408.0, quality: 1.0, bought_t: 0, locked_until: 0, perm_mult: 1.0, timers: vec![], last_cf: 0.0, last_vacant: false, last_refi: None, level: 1,
-        crisis_gap: 0.0, crisis_left_recover: 0,
+        crisis_gap: 0.0, crisis_left_recover: 0, lease_until: 0,
     });
     s.apply_effect(&d, &rdg_core::data::Effect::Crisis, None);
     let back = d.bal.rules.crisis_recover_ticks;
@@ -602,6 +602,9 @@ fn replay_all_actions_fnv_stable() {
             Action::ScoutMarket { .. } => "ScoutMarket",
             Action::RepriceLoan { .. } => "RepriceLoan",
             Action::PayLiability { .. } => "PayLiability",
+            Action::SignLease { .. } => "SignLease",
+            Action::TradeInBuy { .. } => "TradeInBuy",
+            Action::AcquireRivalAsset { .. } => "AcquireRivalAsset",
             Action::Sell { .. } => "Sell",
             Action::ResolveEvent { .. } => "ResolveEvent",
             Action::BuyTrap { .. } => "BuyTrap",
@@ -839,6 +842,169 @@ fn pay_liability_eliminates_monthly_payment_and_replays() {
     if r.pending.as_ref().map_or(false, |p| !p.needs_choice) { r.pending = None; }
     assert!(paid, "должен закрыть автокредит в реальном прогоне");
     let mut replayed = State::replay(&d, "engineer", 51, 0, r.t, &r.action_log).expect("replay");
+    if replayed.pending.as_ref().map_or(false, |p| !p.needs_choice) { replayed.pending = None; }
+    assert_eq!(r, replayed);
+}
+
+#[test]
+fn sign_lease_eliminates_vacancy_boosts_noi_and_replays() {
+    let mut d = data();
+    for e in &mut d.events { e.prob = 0.0; }
+    // При 100% базовой вакансии контракт обязан полностью защитить от простоя все 24 тика
+    for a in &mut d.assets { a.vacancy = 1.0; }
+    let mut s = State::new(&d, "teacher", 61);
+    assert!(!rdg_core::save::to_string(&s).contains("lease_until"));
+    s.p.cash = 10_000.0;
+    let i = put_listing(&mut s, "t1_lemonade", 1, 1500.0);
+    s.apply(&d, Action::Buy { listing: i, loan_frac: 0.0 }).unwrap();
+    let aid = s.assets[0].id;
+    let base_noi = s.noi_calc(&d, s.asset(aid).unwrap());
+    let lq = s.can_lease(&d, aid).expect("can lease");
+    assert!((lq.noi_after - base_noi * rdg_core::economy::LEASE_NOI_MULT).abs() < 1e-9);
+
+    let n = s.apply(&d, Action::SignLease { asset_id: aid }).expect("sign lease");
+    assert!(matches!(n.as_slice(), [Notice::LeaseSigned { asset_id, until: 24, .. }] if *asset_id == aid));
+    assert_eq!(s.apply(&d, Action::SignLease { asset_id: aid }), Err(ActionError::LeaseActive { left: 24 }));
+    assert_eq!(s.asset(aid).unwrap().locked_until, 12);
+
+    for tick in 1..=24 {
+        s.tick(&d);
+        let a = s.asset(aid).unwrap();
+        assert!(!a.last_vacant, "на тике {tick} аренда защищает от простоя");
+        assert!(a.last_cf > 0.0, "на тике {tick} поток положительный: {}", a.last_cf);
+    }
+    // На 25-м тике контракт истёк, и при 100% вакансии актив уходит в простой
+    s.tick(&d);
+    let a = s.asset(aid).unwrap();
+    assert!(a.last_vacant, "после 24 мес. контракт истекает");
+    assert_eq!(a.last_cf, 0.0);
+
+    // Детерминированный реплей с реальным SignLease без ручных правок состояния
+    let d_real = data();
+    let mut r = State::new(&d_real, "teacher", 62);
+    r.apply(&d_real, Action::Buy { listing: 0, loan_frac: 0.0 }).unwrap();
+    let raid = r.assets[0].id;
+    r.apply(&d_real, Action::SignLease { asset_id: raid }).unwrap();
+    for _ in 0..30 {
+        r.tick(&d_real);
+        if r.pending.as_ref().map_or(false, |p| p.needs_choice) {
+            let _ = r.apply(&d_real, Action::ResolveEvent { accept: false });
+        }
+    }
+    if r.pending.as_ref().map_or(false, |p| !p.needs_choice) { r.pending = None; }
+    let mut replayed = State::replay(&d_real, "teacher", 62, 0, r.t, &r.action_log).expect("replay");
+    if replayed.pending.as_ref().map_or(false, |p| !p.needs_choice) { replayed.pending = None; }
+    assert_eq!(r, replayed);
+}
+
+#[test]
+fn trade_in_buy_rotates_full_slots_and_replays() {
+    let mut d = data();
+    for e in &mut d.events { e.prob = 0.0; }
+    let mut s = State::new(&d, "engineer", 71);
+    s.p.cash = 100_000.0;
+    s.max_tier = 2; // slots = 10 (6 + 2 * 2)
+    s.refresh_market(&d);
+    for _ in 0..s.slots(&d) {
+        let li = put_listing(&mut s, "t1_lemonade", 1, 1500.0);
+        s.apply(&d, Action::Buy { listing: li, loan_frac: 0.0 }).unwrap();
+    }
+    for _ in 0..6 { s.tick(&d); }
+    assert_eq!(s.assets.len(), s.slots(&d));
+    let t2_idx = s.market.iter().position(|l| l.tier == 2).expect("T2 listing exists");
+    assert_eq!(s.can_buy(&d, t2_idx, 1.0), Err(ActionError::NoSlots));
+
+    let tq = s.best_trade_in(&d, t2_idx, 1.0).expect("trade-in quote available");
+    let sold_id = tq.sell_id;
+    let notices = s.apply(&d, Action::TradeInBuy { sell_id: sold_id, listing: t2_idx, loan_frac: 1.0 }).expect("trade-in ok");
+    assert!(notices.iter().any(|n| matches!(n, Notice::Sold { asset_id, .. } if *asset_id == sold_id)));
+    assert!(notices.iter().any(|n| matches!(n, Notice::Bought { .. })));
+    assert_eq!(s.assets.len(), s.slots(&d), "количество слотов сохранилось");
+    assert!(s.assets.iter().any(|a| a.tier == 2), "появился актив T2");
+    assert!(s.asset(sold_id).is_none(), "старый T1 продан");
+
+    // Реальный реплей без ручных правок: покупаем мелкий актив, копим на T2 и делаем трейд-ин
+    let mut r = State::new(&d, "engineer", 72);
+    r.apply(&d, Action::Buy { listing: 0, loan_frac: 0.0 }).unwrap();
+    let sell_id = r.assets[0].id;
+    let mut swapped = false;
+    for _ in 0..120 {
+        r.tick(&d);
+        if !swapped && r.max_tier >= 2 {
+            if let Some(ti) = r.market.iter().position(|l| l.tier == 2) {
+                if r.can_trade_in(&d, sell_id, ti, 1.0).is_ok() {
+                    r.apply(&d, Action::TradeInBuy { sell_id, listing: ti, loan_frac: 1.0 }).unwrap();
+                    swapped = true;
+                }
+            }
+        }
+        if swapped && r.t >= 60 { break; }
+    }
+    assert!(swapped, "должен сделать трейд-ин в живой партии");
+    let replayed = State::replay(&d, "engineer", 72, 0, r.t, &r.action_log).expect("replay");
+    assert_eq!(r, replayed);
+}
+
+#[test]
+fn acquire_rival_asset_handles_distressed_and_premium_deals_and_replays() {
+    let mut d = data();
+    for e in &mut d.events { e.prob = 0.0; }
+    let mut s = State::with_rivals(&d, "engineer", 81, 4);
+    s.p.cash = 500_000.0;
+    s.max_tier = 2;
+    let r0_id = s.rivals[0].id;
+    // Выдаём первому сопернику прокачанный актив Ур.3, купленный в t=0 (после 6 тиков разблокирован)
+    s.rivals[0].assets.push(rdg_core::model::Owned {
+        id: 901, kind: "t2_studio".into(), tier: 2, value: 48_000.0, basis: 48_000.0, loan: 20_000.0, rate: 0.085,
+        noi0: 408.0, quality: 1.0, bought_t: 0, locked_until: 6, perm_mult: 1.0, timers: vec![],
+        last_cf: 300.0, last_vacant: false, last_refi: None, level: 3, crisis_gap: 0.0, crisis_left_recover: 0, lease_until: 0,
+    });
+    assert_eq!(s.can_rival_buy(&d, r0_id, 901, 1.0), Err(ActionError::Locked { until: 6 }));
+    s.t = 10;
+
+    // 1) Обычная сделка — наценка +18%
+    s.rivals[0].p.card = 0.0;
+    let q_prem = s.quote_rival_buy(&d, r0_id, 901, 1.0).expect("premium quote");
+    assert!((q_prem.mult - 1.18).abs() < 1e-9);
+    assert!((q_prem.ask - 48_000.0 * 1.18).abs() < 1e-6);
+
+    // 2) Соперник в долгах по карте (>40% лимита) — скидка -8% и автопогашение карты соперника при продаже
+    let r_lim = d.bal.credit.card_limit_lv * s.rivals[0].lv();
+    s.rivals[0].p.card = 0.50 * r_lim;
+    let card_before = s.rivals[0].p.card;
+    let q_disc = s.can_rival_buy(&d, r0_id, 901, 1.0).expect("distressed quote");
+    assert!((q_disc.mult - 0.92).abs() < 1e-9);
+    let notices = s.apply(&d, Action::AcquireRivalAsset { rival_id: r0_id, asset_id: 901, loan_frac: 1.0 }).expect("acquire ok");
+    assert!(notices.iter().any(|n| matches!(n, Notice::RivalAssetAcquired { discounted: true, .. })));
+    assert!(s.rivals[0].assets.is_empty());
+    assert!(s.rivals[0].p.card < card_before, "долг соперника по карте погасился выручкой");
+    let bought = s.assets.last().unwrap();
+    assert_eq!(bought.level, 3, "уровень модернизации сохранился при M&A");
+
+    // 3) Полный реплей с участием соперников: копим кэш без ручных правок и выкупаем актив у соперника
+    let mut r = State::with_rivals(&d, "engineer", 82, 4);
+    let mut acquired = false;
+    for _ in 0..80 {
+        r.tick(&d);
+        if r.pending.as_ref().map_or(false, |p| p.needs_choice) {
+            let _ = r.apply(&d, Action::ResolveEvent { accept: false });
+        }
+        if !acquired {
+            let target = r.rivals.iter().find_map(|rv| {
+                rv.assets.iter()
+                    .find(|a| r.can_rival_buy(&d, rv.id, a.id, 1.0).is_ok())
+                    .map(|a| (rv.id, a.id))
+            });
+            if let Some((rid, aid)) = target {
+                r.apply(&d, Action::AcquireRivalAsset { rival_id: rid, asset_id: aid, loan_frac: 1.0 }).unwrap();
+                acquired = true;
+            }
+        }
+        if acquired && r.t >= 45 { break; }
+    }
+    assert!(acquired, "должен выкупить актив соперника в живой партии");
+    if r.pending.as_ref().map_or(false, |p| !p.needs_choice) { r.pending = None; }
+    let mut replayed = State::replay(&d, "engineer", 82, 4, r.t, &r.action_log).expect("replay");
     if replayed.pending.as_ref().map_or(false, |p| !p.needs_choice) { replayed.pending = None; }
     assert_eq!(r, replayed);
 }

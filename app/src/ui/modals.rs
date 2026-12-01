@@ -148,7 +148,7 @@ impl App {
         if get_time() - self.inspect_opened_at <= 0.12 { return false; }
         let outside = !Rect::new(250.0, 100.0, 780.0, 520.0).contains(p);
         let x = hit_at(p, hr(982.0, 114.0, 34.0, 34.0), input::PAD);
-        let close = hit_at(p, hr(856.0, 516.0, 152.0, 46.0), 0.0);
+        let close = hit_at(p, hr(884.0, 516.0, 124.0, 46.0), 0.0);
         if !outside && !x && !close { return false; }
         self.audio.play(Sfx::UiClick, 0.6);
         self.inspect_asset = None;
@@ -566,35 +566,109 @@ impl App {
         // Правый блок: портфель (топ-6 зданий без клонирования Owned) и реплика
         g.cartoon_panel(518.0, 168.0 + dy, 528.0, 372.0, pal::NAVY_HUD, pal::BLUE_DARK);
         g.text(&format!("Портфель: {} акт. · открыт T{}", r.assets.len(), r.max_tier), 536.0, 180.0 + dy, 17.0, pal::GOLD);
+        let mult = s.rival_ask_mult(&self.d, r);
+        let (dlbl, dcol) = if mult < 1.0 {
+            ("-8% РАСПРОДАЖА", pal::gain_c(cb))
+        } else if mult < 1.10 {
+            ("+2% КРИЗИС", pal::GOLD_DARK)
+        } else {
+            ("+18% ВЫКУП", pal::BLUE)
+        };
+        if !r.bankrupt {
+            g.chip_pill(dlbl, 886.0, 176.0 + dy, 11.0, dcol, pal::WHITE);
+        }
         if let Some(sp) = &r.speech {
             if !sp.text.is_empty() {
-                g.text(&format!("«{}»", truncate_str(&sp.text, 54)), 536.0, 206.0 + dy, 13.0, pal::CONCRETE);
+                g.text(&format!("«{}»", truncate_str(&sp.text, 50)), 536.0, 203.0 + dy, 13.0, pal::CONCRETE);
             }
         }
         let mut sorted: Vec<&rdg_core::model::Owned> = r.assets.iter().collect();
         sorted.sort_by(|a, b| b.tier.cmp(&a.tier).then(b.level.cmp(&a.level)).then(b.value.total_cmp(&a.value)));
+        let sel_id = self.rival_sel_asset
+            .filter(|id| sorted.iter().take(6).any(|a| a.id == *id))
+            .or_else(|| sorted.first().map(|a| a.id));
         if sorted.is_empty() {
             g.text("Пока не купил(а) ни одного актива", 536.0, 260.0 + dy, 17.0, pal::MUTED);
         } else {
             for (k, a) in sorted.iter().take(6).enumerate() {
                 let cx = 534.0 + (k % 3) as f32 * 168.0;
-                let cy = 236.0 + dy + (k / 3) as f32 * 144.0;
-                g.cartoon_panel(cx, cy, 160.0, 134.0, pal::PAPER, pal::tier(a.tier));
+                let cy = 226.0 + dy + (k / 3) as f32 * 134.0;
+                let is_sel = sel_id == Some(a.id);
+                let fill = if is_sel { Color::from_hex(0xFFF3C4) } else { pal::PAPER };
+                let cbord = if is_sel { pal::GOLD } else { pal::tier(a.tier) };
+                g.cartoon_panel(cx, cy, 160.0, 126.0, fill, cbord);
+                if ready && !r.bankrupt && g.hover(cx, cy, 160.0, 126.0) && g.clicked {
+                    cmds.push(UiCmd::PlayClick(0.55));
+                    cmds.push(UiCmd::SelectRivalAsset(a.id));
+                }
                 let (tex, tint) = self.building_look(&a.kind, a.tier);
                 if let Some(tex) = tex {
-                    g.draw_sprite_bottom_tint(tex, cx + 80.0, cy + 64.0, 52.0, 0.15, tint);
+                    g.draw_sprite_bottom_tint(tex, cx + 80.0, cy + 62.0, 48.0, 0.15, tint);
                 }
-                g.chip(&format!("T{} Ур.{}", a.tier, a.level), cx + 8.0, cy + 8.0, 10.0, if a.level >= 5 { pal::GOLD } else { pal::CREAM });
+                g.chip(&format!("T{} Ур.{}", a.tier, a.level), cx + 8.0, cy + 7.0, 10.0, if a.level >= 5 { pal::GOLD } else { pal::CREAM });
                 let nm = self.asset_label(&a.kind);
-                g.text_c(truncate_str(&nm, 15), cx + 80.0, cy + 72.0, 12.5, pal::INK);
-                g.text_c(&format!("{} · {}/м", money_short(a.value), signed(a.last_cf)), cx + 80.0, cy + 96.0, 11.5, pal::signed_c(a.last_cf, cb));
+                g.text_c(truncate_str(&nm, 15), cx + 80.0, cy + 69.0, 12.5, pal::INK);
+                g.text_c(&format!("{} · {}/м", money_short(a.value), signed(a.last_cf)), cx + 80.0, cy + 91.0, 11.5, pal::signed_c(a.last_cf, cb));
             }
         }
 
-        if g.button("К общему рейтингу (R)", 232.0, 556.0 + dy, 260.0, 46.0, ready, pal::BLUE) {
+        let frac = if self.rival_loan { 1.0 } else { 0.0 };
+        let deal_q = if !r.bankrupt {
+            sel_id.and_then(|aid| s.quote_rival_buy(&self.d, r.id, aid, frac).ok().map(|q| (aid, q)))
+        } else {
+            None
+        };
+        if let Some((aid, q)) = &deal_q {
+            let nm = sorted.iter().find(|a| a.id == *aid).map(|a| self.asset_label(&a.kind)).unwrap_or_default();
+            g.text(
+                &format!(
+                    "Выкуп «{}»: цена {} · свои {} · поток {}/мес",
+                    truncate_str(&nm, 14),
+                    money_short(q.ask),
+                    money_short(q.cash_needed),
+                    signed(q.cashflow)
+                ),
+                534.0,
+                504.0 + dy,
+                13.0,
+                pal::CREAM,
+            );
+        }
+
+        if g.button("Рейтинг (R)", 232.0, 556.0 + dy, 184.0, 46.0, ready, pal::BLUE) {
             cmds.push(UiCmd::PlayClick(0.6));
             cmds.push(UiCmd::CloseRivalDossier);
             cmds.push(UiCmd::ToggleBoard(true));
+        }
+        if g.button(if self.rival_loan { "В кредит" } else { "За кэш" }, 424.0, 556.0 + dy, 96.0, 46.0, ready && !r.bankrupt, if self.rival_loan { pal::BLUE } else { pal::BLUE_DARK }) {
+            cmds.push(UiCmd::PlayClick(0.55));
+            cmds.push(UiCmd::ToggleRivalLoan);
+        }
+        if let Some(aid) = sel_id.filter(|_| !r.bankrupt) {
+            let can_res = s.can_rival_buy(&self.d, r.id, aid, frac);
+            match can_res {
+                Ok(q) => {
+                    if g.cartoon_button(
+                        &format!("Выкупить за {} ({}/м)", money_short(q.cash_needed), signed(q.cashflow)),
+                        None,
+                        528.0,
+                        556.0 + dy,
+                        324.0,
+                        46.0,
+                        ready,
+                        pal::PAPER,
+                        pal::gain_c(cb),
+                        pal::INK,
+                    ) {
+                        cmds.push(UiCmd::BuyRivalAsset { rival_id: r.id, asset_id: aid });
+                    }
+                }
+                Err(e) => {
+                    let _ = g.button(&e.text(), 528.0, 556.0 + dy, 324.0, 46.0, false, pal::MUTED);
+                }
+            }
+        } else {
+            let _ = g.button("Нет активов для выкупа", 528.0, 556.0 + dy, 324.0, 46.0, false, pal::MUTED);
         }
         if g.button("Закрыть", 860.0, 556.0 + dy, 186.0, 46.0, ready, pal::MUTED) {
             cmds.push(UiCmd::PlayClick(0.6));
@@ -647,6 +721,9 @@ impl App {
 
         // Левый блок — витрина объекта
         g.cartoon_panel(274.0, 172.0 + dy, 224.0, 256.0, pal::PAPER_WARM, if a.level >= max_lvl { pal::GOLD } else { pal::BLUE });
+        if s.t < a.lease_until {
+            g.chip_pill(&format!("Аренда {} мес.", a.lease_until - s.t), 284.0, 180.0 + dy, 11.0, pal::BILLS, pal::WHITE);
+        }
         if a.level >= max_lvl {
             g.panel_r(304.0, 286.0 + dy, 164.0, 28.0, 14.0, Color { a: 0.45, ..pal::GOLD });
         }
@@ -744,13 +821,14 @@ impl App {
         let locked = s.t < a.locked_until;
         let refi_amt = s.refi_amount(&self.d, a);
         let reprice = s.quote_reprice(&self.d, id).ok();
-        if g.button("Погасить", 274.0, 516.0 + dy, 172.0, 46.0, ready && a.loan > 0.0 && s.p.cash > 1.0, pal::BLUE) {
+        let lease_q = s.quote_lease(&self.d, id).ok();
+        if g.button("Погасить", 274.0, 516.0 + dy, 126.0, 46.0, ready && a.loan > 0.0 && s.p.cash > 1.0, pal::BLUE) {
             cmds.push(UiCmd::PlayClick(0.6));
             cmds.push(UiCmd::CloseInspectAsset);
             cmds.push(UiCmd::OpenRepay(id));
         }
         if refi_amt >= 1.0 {
-            if g.button(&format!("Рефин. (+{})", money_short(refi_amt * 0.98)), 462.0, 516.0 + dy, 196.0, 46.0, ready, pal::GOLD) {
+            if g.button(&format!("Рефин. (+{})", money_short(refi_amt * 0.98)), 408.0, 516.0 + dy, 168.0, 46.0, ready, pal::GOLD) {
                 cmds.push(UiCmd::PlayClick(0.6));
                 cmds.push(UiCmd::CloseInspectAsset);
                 cmds.push(UiCmd::OpenRefi(id));
@@ -758,9 +836,9 @@ impl App {
         } else if let Some(rq) = reprice {
             if g.button(
                 &format!("Ставка » {} (+{}/м)", pct(rq.new_rate), money_short(rq.monthly_saved)),
-                462.0,
+                408.0,
                 516.0 + dy,
-                196.0,
+                168.0,
                 46.0,
                 ready && s.p.cash >= rq.fee,
                 pal::gain_c(cb),
@@ -768,16 +846,42 @@ impl App {
                 cmds.push(UiCmd::Act(Action::RepriceLoan { asset_id: id }));
             }
         } else {
-            let _ = g.button("Рефин.", 462.0, 516.0 + dy, 196.0, 46.0, false, pal::GOLD);
+            let _ = g.button("Рефин.", 408.0, 516.0 + dy, 168.0, 46.0, false, pal::GOLD);
         }
-        if g.button(if locked { "Блок" } else { "Продать" }, 674.0, 516.0 + dy, 166.0, 46.0, ready && !locked, pal::BRICK) {
+        if s.t < a.lease_until {
+            let _ = g.button(&format!("Аренда {}м", a.lease_until - s.t), 584.0, 516.0 + dy, 166.0, 46.0, false, pal::BILLS);
+        } else if let Some(lq) = lease_q {
+            if g.button(
+                &format!("Контракт {}", money_short(lq.fee)),
+                584.0,
+                516.0 + dy,
+                166.0,
+                46.0,
+                ready && s.p.cash >= lq.fee,
+                pal::gain_c(cb),
+            ) {
+                cmds.push(UiCmd::Act(Action::SignLease { asset_id: id }));
+            }
+        }
+        if g.button(if locked { "Блок" } else { "Продать" }, 758.0, 516.0 + dy, 118.0, 46.0, ready && !locked, pal::BRICK) {
             cmds.push(UiCmd::PlayClick(0.6));
             cmds.push(UiCmd::CloseInspectAsset);
             cmds.push(UiCmd::OpenSell(id));
         }
-        if g.button("Закрыть", 856.0, 516.0 + dy, 152.0, 46.0, ready, pal::MUTED) {
+        if g.button("Закрыть", 884.0, 516.0 + dy, 124.0, 46.0, ready, pal::MUTED) {
             cmds.push(UiCmd::PlayClick(0.6));
             cmds.push(UiCmd::CloseInspectAsset);
+        }
+        if s.t < a.lease_until {
+            g.text_c(&format!("Якорный арендатор: 0% простоя и +8% дохода ещё {} мес.", a.lease_until - s.t), 640.0, 574.0 + dy, 13.0, pal::gain_glow_c(cb));
+        } else if let Some(lq) = lease_q {
+            g.text_c(
+                &format!("Контракт (L): 24 мес. без простоя и +8% NOI (+{}/мес, блок продажи 12 мес.)", money_short((lq.cf_after - lq.cf_before).max(0.0))),
+                640.0,
+                574.0 + dy,
+                13.0,
+                pal::CONCRETE,
+            );
         }
     }
 }

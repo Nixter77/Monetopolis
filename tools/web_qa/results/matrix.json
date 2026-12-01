@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-01T08:40:37.001Z",
-  "gitRev": "cc15ec9c7e5e14e12b08a575266145164cc641f7",
+  "generatedAt": "2026-12-01T11:18:31.575Z",
+  "gitRev": "a40830829f515ecb407faf64912c4f9d6522e41c",
   "playwright": "1.65.1",
   "chromium": "159.0.8154.6",
   "webkit": "27.2",
@@ -69,7 +69,7 @@
           "deleted": 2
         }
       },
-      "elapsedMs": 1222,
+      "elapsedMs": 949,
       "notes": "пустая страница, исходник app/web/rdg_compat.js, не site/ и не production"
     },
     {
@@ -106,7 +106,7 @@
           "deleted": 2
         }
       },
-      "elapsedMs": 176,
+      "elapsedMs": 136,
       "notes": "пустая страница: флаг __rdgQuality не должен менять DPR Chromium"
     },
     {
@@ -152,12 +152,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 57,
+        "n": 66,
         "window_ms": 3000,
-        "avg_ms": 53.5,
+        "avg_ms": 46.2,
         "p50_ms": 50,
-        "p95_ms": 66.7,
-        "fps_from_avg": 18.7
+        "p95_ms": 50.1,
+        "fps_from_avg": 21.6
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -169,10 +169,10 @@
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
         "No glBlitFramebuffer function in gl.js",
-        "[.WebGL-0x13c0037ba00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x13c0037ba00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x13c0037ba00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x13c0037ba00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        "[.WebGL-0x11c0037ba00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x11c0037ba00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x11c0037ba00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x11c0037ba00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
       ],
       "dialogs": [],
       "httpErrors": [],
@@ -182,7 +182,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5618
+      "elapsedMs": 5462
     },
     {
       "hideExt": false,
@@ -227,12 +227,12 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 180,
+        "n": 179,
         "window_ms": 3000,
-        "avg_ms": 16.7,
+        "avg_ms": 16.8,
         "p50_ms": 17,
-        "p95_ms": 18,
-        "fps_from_avg": 60
+        "p95_ms": 19,
+        "fps_from_avg": 59.6
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -254,7 +254,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5165
+      "elapsedMs": 4612
     },
     {
       "hideExt": false,
@@ -303,8 +303,8 @@
         "window_ms": 3000,
         "avg_ms": 16.7,
         "p50_ms": 17,
-        "p95_ms": 18,
-        "fps_from_avg": 60
+        "p95_ms": 19,
+        "fps_from_avg": 59.9
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -326,7 +326,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4414
+      "elapsedMs": 4299
     },
     {
       "hideExt": false,
@@ -371,12 +371,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 15,
+        "n": 18,
         "window_ms": 3000,
-        "avg_ms": 202.2,
-        "p50_ms": 200,
-        "p95_ms": 250,
-        "fps_from_avg": 4.9
+        "avg_ms": 169.4,
+        "p50_ms": 166.7,
+        "p95_ms": 183.4,
+        "fps_from_avg": 5.9
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -397,7 +397,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 7156
+      "elapsedMs": 6810
     },
     {
       "hideExt": true,
@@ -442,12 +442,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 58,
+        "n": 67,
         "window_ms": 3000,
-        "avg_ms": 52.6,
+        "avg_ms": 45.3,
         "p50_ms": 50,
-        "p95_ms": 66.7,
-        "fps_from_avg": 19
+        "p95_ms": 50.1,
+        "fps_from_avg": 22.1
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -468,7 +468,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5475
+      "elapsedMs": 5308
     },
     {
       "hideExt": true,
@@ -513,12 +513,12 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 181,
+        "n": 180,
         "window_ms": 3000,
-        "avg_ms": 16.6,
+        "avg_ms": 16.7,
         "p50_ms": 17,
         "p95_ms": 18,
-        "fps_from_avg": 60.1
+        "fps_from_avg": 60
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -540,7 +540,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4865
+      "elapsedMs": 4563
     },
     {
       "hideExt": false,
@@ -585,12 +585,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 52,
+        "n": 63,
         "window_ms": 3000,
-        "avg_ms": 58.7,
-        "p50_ms": 50.1,
-        "p95_ms": 66.8,
-        "fps_from_avg": 17.1
+        "avg_ms": 48.4,
+        "p50_ms": 50,
+        "p95_ms": 50.1,
+        "fps_from_avg": 20.7
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -611,7 +611,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5275
+      "elapsedMs": 5196
     },
     {
       "hideExt": false,
@@ -656,12 +656,12 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 181,
+        "n": 179,
         "window_ms": 3000,
-        "avg_ms": 16.7,
+        "avg_ms": 16.8,
         "p50_ms": 17,
-        "p95_ms": 18,
-        "fps_from_avg": 60
+        "p95_ms": 19,
+        "fps_from_avg": 59.6
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -683,7 +683,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4758
+      "elapsedMs": 4540
     },
     {
       "hideExt": false,
@@ -731,10 +731,10 @@
       "fps": {
         "n": 180,
         "window_ms": 3000,
-        "avg_ms": 16.7,
+        "avg_ms": 16.6,
         "p50_ms": 17,
-        "p95_ms": 18,
-        "fps_from_avg": 60
+        "p95_ms": 19,
+        "fps_from_avg": 60.3
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -756,7 +756,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4502
+      "elapsedMs": 4419
     },
     {
       "hideExt": false,
@@ -803,12 +803,12 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 180,
+        "n": 179,
         "window_ms": 3000,
-        "avg_ms": 16.7,
+        "avg_ms": 16.8,
         "p50_ms": 17,
-        "p95_ms": 17,
-        "fps_from_avg": 60
+        "p95_ms": 19,
+        "fps_from_avg": 59.6
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -830,7 +830,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4394
+      "elapsedMs": 4329
     },
     {
       "hideExt": false,
@@ -877,12 +877,12 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 180,
+        "n": 179,
         "window_ms": 3000,
-        "avg_ms": 16.7,
-        "p50_ms": 16,
+        "avg_ms": 16.8,
+        "p50_ms": 17,
         "p95_ms": 18,
-        "fps_from_avg": 60
+        "fps_from_avg": 59.7
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -904,7 +904,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4433
+      "elapsedMs": 4333
     },
     {
       "hideExt": false,
@@ -951,12 +951,12 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 16,
+        "n": 18,
         "window_ms": 3000,
-        "avg_ms": 200,
-        "p50_ms": 200,
-        "p95_ms": 233.3,
-        "fps_from_avg": 5
+        "avg_ms": 174.1,
+        "p50_ms": 166.7,
+        "p95_ms": 200,
+        "fps_from_avg": 5.7
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -977,7 +977,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 8405
+      "elapsedMs": 7653
     },
     {
       "hideExt": false,
@@ -1022,12 +1022,12 @@
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 63,
+        "n": 64,
         "window_ms": 3000,
-        "avg_ms": 48.4,
+        "avg_ms": 47.7,
         "p50_ms": 50,
-        "p95_ms": 50.1,
-        "fps_from_avg": 20.7
+        "p95_ms": 66.6,
+        "fps_from_avg": 21
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -1048,7 +1048,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 6500
+      "elapsedMs": 6506
     },
     {
       "hideExt": false,
@@ -1097,7 +1097,7 @@
         "window_ms": 3000,
         "avg_ms": 16.7,
         "p50_ms": 17,
-        "p95_ms": 18,
+        "p95_ms": 19,
         "fps_from_avg": 60
       },
       "networkIdle": true,
@@ -1120,7 +1120,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 5385
+      "elapsedMs": 5136
     }
   ]
 }

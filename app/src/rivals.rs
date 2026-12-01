@@ -4,35 +4,55 @@ use crate::data::GameData;
 use crate::economy::Notice;
 use crate::model::{EventState, Look, Player, Rival, Speech, State, Stats, TickSummary};
 use crate::rng::{self, h64};
-use serde::Deserialize;
+use serde_json::Value;
 use std::sync::OnceLock;
 
 pub const RIVALS_JSON: &str = include_str!("../../data/rivals.json");
 pub const ARCHETYPES: [&str; 5] = ["business", "coder", "tycoon", "teacher", "farmer"];
 
-#[derive(Deserialize)]
 struct PersonalityDef {
     id: String, pub name: String, activity: f64, reserve_lv: f64, use_loans: bool, refinance: bool,
-    #[serde(default)] upgrade: bool,
+    upgrade: bool,
 }
 
-#[derive(Deserialize)]
 struct File {
     count_default: usize,
     names_f: Vec<String>, names_m: Vec<String>,
     surnames_f: Vec<String>, surnames_m: Vec<String>,
     personalities: Vec<PersonalityDef>,
+    speech: Value,
 }
 
 static FILE_CACHE: OnceLock<File> = OnceLock::new();
-static SPEECH_CACHE: OnceLock<serde_json::Value> = OnceLock::new();
 
-fn file() -> &'static File {
-    FILE_CACHE.get_or_init(|| serde_json::from_str(RIVALS_JSON).expect("rivals.json"))
+fn str_vec(v: &Value) -> Vec<String> {
+    v.as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_owned)).collect()).unwrap_or_default()
 }
 
-fn speech_json() -> &'static serde_json::Value {
-    SPEECH_CACHE.get_or_init(|| serde_json::from_str(RIVALS_JSON).expect("rivals.json speech"))
+fn file() -> &'static File {
+    FILE_CACHE.get_or_init(|| {
+        let v: Value = serde_json::from_str(RIVALS_JSON).expect("rivals.json");
+        let personalities = v["personalities"].as_array().map(|arr| {
+            arr.iter().map(|p| PersonalityDef {
+                id: p["id"].as_str().unwrap_or("").to_string(),
+                name: p["name"].as_str().unwrap_or("").to_string(),
+                activity: p["activity"].as_f64().unwrap_or(0.35),
+                reserve_lv: p["reserve_lv"].as_f64().unwrap_or(2.0),
+                use_loans: p["use_loans"].as_bool().unwrap_or(true),
+                refinance: p["refinance"].as_bool().unwrap_or(false),
+                upgrade: p["upgrade"].as_bool().unwrap_or(false),
+            }).collect()
+        }).unwrap_or_default();
+        File {
+            count_default: v["count_default"].as_u64().unwrap_or(4) as usize,
+            names_f: str_vec(&v["names_f"]),
+            names_m: str_vec(&v["names_m"]),
+            surnames_f: str_vec(&v["surnames_f"]),
+            surnames_m: str_vec(&v["surnames_m"]),
+            personalities,
+            speech: v["speech"].clone(),
+        }
+    })
 }
 
 pub fn default_count() -> usize { file().count_default.clamp(3, 5) }
@@ -64,8 +84,7 @@ pub fn is_female_archetype(arch_idx: usize) -> bool {
 }
 
 pub fn pick_speech(kind: &str, personality: &str, seed: u64, t: u32, id: u64) -> String {
-    let v = speech_json();
-    let speech = &v["speech"][kind];
+    let speech = &file().speech[kind];
     let arr = speech.get(personality).or_else(|| speech.get("default")).and_then(|x| x.as_array());
     let Some(arr) = arr else { return String::new() };
     if arr.is_empty() { return String::new(); }

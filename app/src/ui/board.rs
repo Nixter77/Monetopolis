@@ -72,6 +72,7 @@ impl App {
         vacant: bool,
         crisis: bool,
         boom: bool,
+        leased: bool,
         locked: bool,
         can_upgrade: bool,
         pop: f32,
@@ -240,6 +241,8 @@ impl App {
             g.chip_pill("КРИЗИС", cx - 32.0, badge_y, 10.0, pal::loss_c(cb), pal::WHITE);
         } else if boom {
             g.chip_pill("БУМ", cx - 20.0, badge_y, 10.0, pal::gain_c(cb), pal::WHITE);
+        } else if leased {
+            g.chip_pill("АРЕНДА", cx - 28.0, badge_y, 10.0, pal::BILLS, pal::WHITE);
         }
         if level >= 2 {
             let lcol = if level >= 5 { pal::GOLD } else { pal::gain_glow_c(cb) };
@@ -691,6 +694,7 @@ impl App {
                 let def = self.d.asset_def(&a.kind);
                 let name = def.map(|d| d.name.as_str()).unwrap_or("?");
                 let boom = a.timers.iter().any(|t| t.lucky && t.until > s.t);
+                let leased = a.lease_until > s.t;
                 let locked = s.t < a.locked_until;
                 let can_up = s.can_upgrade(&self.d, a.id).is_ok();
                 let hov = self.draw_building(
@@ -705,6 +709,7 @@ impl App {
                     a.last_vacant,
                     s.ev.crisis_left > 0,
                     boom,
+                    leased,
                     locked,
                     can_up,
                     pop,
@@ -1008,8 +1013,11 @@ impl App {
                 12.0,
                 pal::CONCRETE,
             );
+            let distressed = !r.bankrupt && s.rival_ask_mult(&self.d, r) < 1.0;
             let st = if r.bankrupt {
                 "банкрот"
+            } else if distressed {
+                "распродажа -8%"
             } else if r.p.free {
                 "на свободе"
             } else {
@@ -1020,7 +1028,7 @@ impl App {
                 1084.0,
                 y + 54.0,
                 13.0,
-                if r.bankrupt { pal::loss_glow_c(g.colorblind) } else { pal::GOLD },
+                if r.bankrupt { pal::loss_glow_c(g.colorblind) } else if distressed { pal::gain_glow_c(g.colorblind) } else { pal::GOLD },
             );
             if h >= 84.0 && !r.bankrupt {
                 let (frac, pcol) = if r.p.free {

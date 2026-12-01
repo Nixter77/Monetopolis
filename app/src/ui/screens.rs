@@ -404,11 +404,14 @@ impl App {
                                     (Err(_), Some(Ok(qc))) => {
                                         g.chip(&format!("За кэш · {}/мес", signed(qc.cashflow)), cx + 12.0, cy + 136.0, 11.0, pal::BLUE);
                                     }
-                                    (Err(ActionError::NotEnoughCash { need }), _) => {
-                                        g.chip(&format!("Ещё {}", money_short(*need)), cx + 12.0, cy + 136.0, 11.0, pal::CONCRETE);
-                                    }
-                                    (Err(ActionError::NoSlots), _) => {
-                                        g.chip("Слоты полные", cx + 12.0, cy + 136.0, 11.0, pal::GOLD);
+                                    (Err(ActionError::NoSlots | ActionError::NotEnoughCash { .. }), _) => {
+                                        if let Some(tq) = s.best_trade_in(&self.d, i, self.loan_frac) {
+                                            g.chip(&format!("Трейд-ин · {}/мес", signed(tq.cf_delta)), cx + 12.0, cy + 136.0, 11.0, pal::GOLD);
+                                        } else if let Err(ActionError::NotEnoughCash { need }) = &can_sel {
+                                            g.chip(&format!("Ещё {}", money_short(*need)), cx + 12.0, cy + 136.0, 11.0, pal::CONCRETE);
+                                        } else {
+                                            g.chip("Слоты полные", cx + 12.0, cy + 136.0, 11.0, pal::GOLD);
+                                        }
                                     }
                                     _ => {}
                                 }
@@ -574,11 +577,25 @@ impl App {
                         }
 
                         let can = s.can_buy(&self.d, i, self.loan_frac);
-                        if matches!(can, Err(ActionError::NoSlots)) {
-                            if let Some((wid, wnm, proc)) = self.weakest_sellable(s) {
-                                if g.button(&format!("Освободить слот: {wnm} ({})", signed(proc)), 844.0, 594.0, 396.0, 34.0, true, pal::GOLD) {
-                                    cmds.push(UiCmd::PlayClick(0.6));
-                                    cmds.push(UiCmd::OpenSell(wid));
+                        if matches!(can, Err(ActionError::NoSlots | ActionError::NotEnoughCash { .. })) {
+                            if let Some(tq) = s.best_trade_in(&self.d, i, self.loan_frac) {
+                                let wnm = s.asset(tq.sell_id)
+                                    .map(|a| truncate_str(&self.asset_label(&a.kind), 12).to_string())
+                                    .unwrap_or_default();
+                                let tlbl = if tq.net_cash_needed > 0.5 {
+                                    format!("Трейд-ин «{wnm}»: допл. {} ({}/м)", money_short(tq.net_cash_needed), signed(tq.cf_delta))
+                                } else {
+                                    format!("Трейд-ин «{wnm}»: +{} в кэш ({}/м)", money_short(-tq.net_cash_needed), signed(tq.cf_delta))
+                                };
+                                if g.button(&tlbl, 844.0, 592.0, 396.0, 36.0, true, pal::gain_c(cb)) {
+                                    cmds.push(UiCmd::TradeInListing { sell_id: tq.sell_id, listing: i });
+                                }
+                            } else if matches!(can, Err(ActionError::NoSlots)) {
+                                if let Some((wid, wnm, proc)) = self.weakest_sellable(s) {
+                                    if g.button(&format!("Освободить слот: {wnm} ({})", signed(proc)), 844.0, 594.0, 396.0, 34.0, true, pal::GOLD) {
+                                        cmds.push(UiCmd::PlayClick(0.6));
+                                        cmds.push(UiCmd::OpenSell(wid));
+                                    }
                                 }
                             }
                         }

@@ -17,6 +17,7 @@ pub struct Player {
 pub struct Timer { pub mult: f64, pub until: u32, pub lucky: bool }
 
 fn default_level() -> u8 { 1 }
+pub(crate) fn is_zero_u32(v: &u32) -> bool { *v == 0 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Owned {
@@ -31,6 +32,8 @@ pub struct Owned {
     #[serde(default)] pub crisis_gap: f64,
     /// Сколько месяцев осталось возвращать `crisis_gap`.
     #[serde(default)] pub crisis_left_recover: u32,
+    /// Тик окончания якорного контракта (0% простоя и +8% NOI). При 0 не сериализуется.
+    #[serde(default, skip_serializing_if = "is_zero_u32")] pub lease_until: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -70,8 +73,6 @@ pub struct TickSummary { pub salary_net: f64, pub passive: f64, pub passive_test
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct LoggedAction { pub t: u32, pub action: crate::economy::Action }
-
-fn is_zero_u32(v: &u32) -> bool { *v == 0 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct State {

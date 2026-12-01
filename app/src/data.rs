@@ -1,11 +1,11 @@
-//! Data-driven контент: data/*.json встраиваются в бинарь через include_str! и парсятся serde.
-use serde::{Deserialize, Serialize};
+//! Data-driven контент: data/*.json встраиваются в бинарь через include_str! и парсятся через Value.
+use serde_json::Value;
 
 pub const BALANCE_JSON: &str = include_str!("../../data/balance.json");
 pub const ASSETS_JSON: &str = include_str!("../../data/assets.json");
 pub const EVENTS_JSON: &str = include_str!("../../data/events.json");
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct MacroCfg {
     pub pi_start: f64, pub pi_mean: f64, pub pi_revert: f64, pub pi_sigma: f64, pub pi_min: f64, pub pi_max: f64,
     pub base_start: f64, pub base_premium: f64, pub base_revert: f64, pub base_sigma: f64, pub base_min: f64, pub base_max: f64,
@@ -13,43 +13,40 @@ pub struct MacroCfg {
     pub value_sigma: f64, pub deposit_spread: f64,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Fees { pub buy: f64, pub sell: f64, pub cap_gain_short: f64, pub cap_gain_long: f64, pub cap_gain_long_after: u32 }
 
-fn default_crisis_recover_ticks() -> u32 { 36 }
-
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Credit { pub dsr_max: f64, pub card_rate_month: f64, pub card_limit_lv: f64, pub card_autopay: f64, pub forced_sale_price: f64 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Rules {
     pub sell_lock_ticks: u32, pub market_refresh_ticks: u32, pub listings_per_tier: usize, pub listing_price_min: f64, pub listing_price_max: f64,
     pub quality_min: f64, pub quality_max: f64, pub exit_streak: u32, pub severance_lv: f64, pub free_focus_bonus: f64,
     pub slots_base: usize, pub slots_per_tier: usize, pub max_countries: usize, pub win_countries: usize, pub win_hold_ticks: u32,
     pub crisis_ticks: u32, pub crisis_noi_floor: f64,
     /// За сколько месяцев стоимость, срезанная кризисом, возвращается целиком.
-    #[serde(default = "default_crisis_recover_ticks")] pub crisis_recover_ticks: u32,
+    pub crisis_recover_ticks: u32,
     pub modal_cooldown_ticks: u32, pub event_log_len: usize, pub history_len: usize,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct TierCfg { pub tier: u8, pub name: String, pub unlock_nw: f64, pub requires_free: bool, pub noi_rate: f64, pub max_ltv: f64, pub spread: f64, pub tax: f64 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Profession { pub id: String, pub name: String, pub salary: f64, pub living: f64, pub cash: f64, pub child_cost: f64 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Trap { pub id: String, pub name: String, pub price: f64, pub loan_rate: f64, pub loan_ticks: u32, pub upkeep: f64, pub depreciation: f64, pub status: u32 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct UpgradeStage { pub name: String, pub cost_ratio: f64, pub noi_mult: f64, pub value_add_mult: f64, pub vacancy_mult: f64, pub crisis_mult: f64 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct UpgradeCfg { pub max_level: u8, pub stages: Vec<UpgradeStage> }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Balance {
-    #[serde(rename = "macro")]
     pub macro_: MacroCfg,
     pub fees: Fees,
     pub credit: Credit,
@@ -59,7 +56,6 @@ pub struct Balance {
     pub fast_speed_requires_free: bool,
     pub tempo_ticks_per_min_by_tier: Vec<f64>,
     /// Если задано, после выхода минуты (не формулы тика) считаются по этой таблице. Для вариантов D-1.
-    #[serde(default)]
     pub tempo_ticks_per_min_after_escape: Option<Vec<f64>>,
     pub tiers: Vec<TierCfg>,
     pub professions: Vec<Profession>,
@@ -67,19 +63,16 @@ pub struct Balance {
     pub upgrades: UpgradeCfg,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct AssetDef {
     pub id: String, pub tier: u8, pub name: String, pub price: f64, pub vacancy: f64,
-    pub upkeep_share: f64, pub crisis_sens: f64, #[serde(default)] pub tags: Vec<String>, pub sprite: String,
+    pub upkeep_share: f64, pub crisis_sens: f64, pub tags: Vec<String>, pub sprite: String,
     /// Необязательный оттенок повторно используемого спрайта, RGB 0–255. Нет поля = без оттенка.
-    #[serde(default)] pub tint: Option<[u8; 3]>,
+    pub tint: Option<[u8; 3]>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
-struct AssetsFile { assets: Vec<AssetDef> }
-
-#[derive(Debug, Clone, Default, Deserialize, Serialize, PartialEq)]
-pub struct Filter { #[serde(default)] pub tiers: Vec<u8>, #[serde(default)] pub tag: Option<String> }
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Filter { pub tiers: Vec<u8>, pub tag: Option<String> }
 
 impl Filter {
     pub fn matches(&self, def: &AssetDef) -> bool {
@@ -88,12 +81,10 @@ impl Filter {
     }
 }
 
-#[derive(Debug, Clone, Copy, Deserialize, PartialEq)]
-#[serde(rename_all = "lowercase")]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Scope { All, One }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
-#[serde(tag = "type", rename_all = "snake_case")]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Effect {
     /// cash += k × ЛР (личные расходы в месяц); дефицит уходит на карту
     CashLv { k: f64 },
@@ -117,47 +108,184 @@ pub enum Effect {
     OpenMarket,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Choice { pub accept_label: String, pub decline_label: String, pub accept: Vec<Effect>, pub decline: Vec<Effect> }
 
-#[derive(Debug, Clone, Copy, Deserialize, PartialEq)]
-#[serde(rename_all = "lowercase")]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum EventKind { Crisis, Lucky, Life }
 
-#[derive(Debug, Clone, Copy, Deserialize, PartialEq)]
-#[serde(rename_all = "lowercase")]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Phase { Any, Rat, Free }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct EventDef {
     pub id: String, pub kind: EventKind, pub title: String, pub text: String, pub prob: f64,
     pub modal: bool, pub cooldown: u32, pub phase: Phase, pub min_tick: u32,
-    #[serde(default)] pub max_tick: Option<u32>, #[serde(default)] pub once: bool,
+    pub max_tick: Option<u32>, pub once: bool,
     /// событие доступно, только если есть актив, подходящий под фильтр (он же — цель для scope "one")
-    #[serde(default)] pub requires_owned: Option<Filter>,
+    pub requires_owned: Option<Filter>,
     /// событие доступно, если открыт тир ≥ N
-    #[serde(default)] pub requires_unlocked: Option<u8>,
+    pub requires_unlocked: Option<u8>,
     /// C2: не срабатывает, если долг по карте ≥ доли лимита
-    #[serde(default)] pub card_below_frac: Option<f64>,
-    pub effects: Vec<Effect>, #[serde(default)] pub choice: Option<Choice>,
-    #[serde(default)] pub advice: Option<String>,
+    pub card_below_frac: Option<f64>,
+    pub effects: Vec<Effect>, pub choice: Option<Choice>,
+    pub advice: Option<String>,
 }
-
-#[derive(Debug, Clone, Deserialize)]
-struct EventsFile { events: Vec<EventDef> }
 
 /// Всё содержимое игры. Создаётся один раз.
 #[derive(Debug, Clone)]
 pub struct GameData { pub bal: Balance, pub assets: Vec<AssetDef>, pub events: Vec<EventDef> }
+
+fn num(v: &Value, k: &str) -> Result<f64, String> { v.get(k).and_then(|x| x.as_f64()).ok_or_else(|| format!("missing {k}")) }
+fn uint(v: &Value, k: &str) -> Result<u64, String> { v.get(k).and_then(|x| x.as_u64()).ok_or_else(|| format!("missing {k}")) }
+fn flag(v: &Value, k: &str) -> Result<bool, String> { v.get(k).and_then(|x| x.as_bool()).ok_or_else(|| format!("missing {k}")) }
+fn txt(v: &Value, k: &str) -> Result<String, String> { v.get(k).and_then(|x| x.as_str()).map(str::to_owned).ok_or_else(|| format!("missing {k}")) }
+fn arr<'a>(v: &'a Value, k: &str) -> Result<&'a [Value], String> { v.get(k).and_then(|x| x.as_array()).map(|a| a.as_slice()).ok_or_else(|| format!("missing {k}")) }
+fn obj<'a>(v: &'a Value, k: &str) -> Result<&'a Value, String> { v.get(k).ok_or_else(|| format!("missing {k}")) }
+fn f64_vec(v: &Value) -> Result<Vec<f64>, String> {
+    v.as_array().ok_or_else(|| "expected array".to_string())?.iter().map(|x| x.as_f64().ok_or_else(|| "expected number".to_string())).collect()
+}
+
+fn parse_filter(v: &Value) -> Filter {
+    let tiers = v.get("tiers").and_then(|x| x.as_array()).map(|a| a.iter().filter_map(|n| n.as_u64().map(|x| x as u8)).collect()).unwrap_or_default();
+    let tag = v.get("tag").and_then(|x| x.as_str()).map(str::to_owned);
+    Filter { tiers, tag }
+}
+
+fn parse_scope(v: &Value) -> Result<Scope, String> {
+    match txt(v, "scope")?.as_str() {
+        "all" => Ok(Scope::All),
+        "one" => Ok(Scope::One),
+        other => Err(format!("bad scope: {other}")),
+    }
+}
+
+fn parse_effect(v: &Value) -> Result<Effect, String> {
+    Ok(match txt(v, "type")?.as_str() {
+        "cash_lv" => Effect::CashLv { k: num(v, "k")? },
+        "tax_audit" => Effect::TaxAudit { months: num(v, "months")? },
+        "crisis" => Effect::Crisis,
+        "value_mult" => Effect::ValueMult { mult: num(v, "mult")?, filter: parse_filter(obj(v, "filter")?), scope: parse_scope(v)? },
+        "noi_timer" => Effect::NoiTimer { mult: num(v, "mult")?, ticks: uint(v, "ticks")? as u32, filter: parse_filter(obj(v, "filter")?), scope: parse_scope(v)?, lucky: flag(v, "lucky")? },
+        "repair_noi" => Effect::RepairNoi { months: num(v, "months")?, filter: parse_filter(obj(v, "filter")?) },
+        "salary_mult" => Effect::SalaryMult { mult: num(v, "mult")? },
+        "salary_pause" => Effect::SalaryPause { ticks: uint(v, "ticks")? as u32 },
+        "rate_shift" => Effect::RateShift { pp: num(v, "pp")? },
+        "child" => Effect::Child,
+        "tax_timer" => Effect::TaxTimer { mult: num(v, "mult")?, ticks: uint(v, "ticks")? as u32 },
+        "loan_discount" => Effect::LoanDiscount { pp: num(v, "pp")?, ticks: uint(v, "ticks")? as u32 },
+        "discount_listing" => Effect::DiscountListing { discount: num(v, "discount")?, lock: uint(v, "lock")? as u32 },
+        "open_market" => Effect::OpenMarket,
+        other => return Err(format!("bad effect type: {other}")),
+    })
+}
+
+fn parse_effects(v: &Value, k: &str) -> Result<Vec<Effect>, String> {
+    arr(v, k)?.iter().map(parse_effect).collect()
+}
+
+fn parse_balance(bv: &Value) -> Result<Balance, String> {
+    let mc = obj(bv, "macro")?;
+    let macro_ = MacroCfg {
+        pi_start: num(mc, "pi_start")?, pi_mean: num(mc, "pi_mean")?, pi_revert: num(mc, "pi_revert")?, pi_sigma: num(mc, "pi_sigma")?, pi_min: num(mc, "pi_min")?, pi_max: num(mc, "pi_max")?,
+        base_start: num(mc, "base_start")?, base_premium: num(mc, "base_premium")?, base_revert: num(mc, "base_revert")?, base_sigma: num(mc, "base_sigma")?, base_min: num(mc, "base_min")?, base_max: num(mc, "base_max")?,
+        noi_passthrough: num(mc, "noi_passthrough")?, value_passthrough: num(mc, "value_passthrough")?, salary_passthrough: num(mc, "salary_passthrough")?,
+        value_sigma: num(mc, "value_sigma")?, deposit_spread: num(mc, "deposit_spread")?,
+    };
+    let fe = obj(bv, "fees")?;
+    let fees = Fees { buy: num(fe, "buy")?, sell: num(fe, "sell")?, cap_gain_short: num(fe, "cap_gain_short")?, cap_gain_long: num(fe, "cap_gain_long")?, cap_gain_long_after: uint(fe, "cap_gain_long_after")? as u32 };
+    let cr = obj(bv, "credit")?;
+    let credit = Credit { dsr_max: num(cr, "dsr_max")?, card_rate_month: num(cr, "card_rate_month")?, card_limit_lv: num(cr, "card_limit_lv")?, card_autopay: num(cr, "card_autopay")?, forced_sale_price: num(cr, "forced_sale_price")? };
+    let rl = obj(bv, "rules")?;
+    let rules = Rules {
+        sell_lock_ticks: uint(rl, "sell_lock_ticks")? as u32, market_refresh_ticks: uint(rl, "market_refresh_ticks")? as u32, listings_per_tier: uint(rl, "listings_per_tier")? as usize,
+        listing_price_min: num(rl, "listing_price_min")?, listing_price_max: num(rl, "listing_price_max")?, quality_min: num(rl, "quality_min")?, quality_max: num(rl, "quality_max")?,
+        exit_streak: uint(rl, "exit_streak")? as u32, severance_lv: num(rl, "severance_lv")?, free_focus_bonus: num(rl, "free_focus_bonus")?,
+        slots_base: uint(rl, "slots_base")? as usize, slots_per_tier: uint(rl, "slots_per_tier")? as usize, max_countries: uint(rl, "max_countries")? as usize,
+        win_countries: uint(rl, "win_countries")? as usize, win_hold_ticks: uint(rl, "win_hold_ticks")? as u32,
+        crisis_ticks: uint(rl, "crisis_ticks")? as u32, crisis_noi_floor: num(rl, "crisis_noi_floor")?,
+        crisis_recover_ticks: rl.get("crisis_recover_ticks").and_then(|x| x.as_u64()).unwrap_or(36) as u32,
+        modal_cooldown_ticks: uint(rl, "modal_cooldown_ticks")? as u32, event_log_len: uint(rl, "event_log_len")? as usize, history_len: uint(rl, "history_len")? as usize,
+    };
+    let salary_tax = arr(bv, "salary_tax")?.iter().map(|row| {
+        let a = row.as_array().ok_or_else(|| "salary_tax row".to_string())?;
+        if a.len() != 2 { return Err("salary_tax len".into()); }
+        Ok((a[0].as_f64().ok_or_else(|| "tax lim".to_string())?, a[1].as_f64().ok_or_else(|| "tax rate".to_string())?))
+    }).collect::<Result<Vec<_>, String>>()?;
+    let speeds_sec_per_tick = f64_vec(obj(bv, "speeds_sec_per_tick")?)?;
+    let fast_speed_requires_free = flag(bv, "fast_speed_requires_free")?;
+    let tempo_ticks_per_min_by_tier = f64_vec(obj(bv, "tempo_ticks_per_min_by_tier")?)?;
+    let tempo_ticks_per_min_after_escape = match bv.get("tempo_ticks_per_min_after_escape") {
+        Some(v) if !v.is_null() => Some(f64_vec(v)?),
+        _ => None,
+    };
+    let tiers = arr(bv, "tiers")?.iter().map(|t| Ok(TierCfg {
+        tier: uint(t, "tier")? as u8, name: txt(t, "name")?, unlock_nw: num(t, "unlock_nw")?, requires_free: flag(t, "requires_free")?,
+        noi_rate: num(t, "noi_rate")?, max_ltv: num(t, "max_ltv")?, spread: num(t, "spread")?, tax: num(t, "tax")?,
+    })).collect::<Result<Vec<_>, String>>()?;
+    let professions = arr(bv, "professions")?.iter().map(|p| Ok(Profession {
+        id: txt(p, "id")?, name: txt(p, "name")?, salary: num(p, "salary")?, living: num(p, "living")?, cash: num(p, "cash")?, child_cost: num(p, "child_cost")?,
+    })).collect::<Result<Vec<_>, String>>()?;
+    let traps = arr(bv, "traps")?.iter().map(|tr| Ok(Trap {
+        id: txt(tr, "id")?, name: txt(tr, "name")?, price: num(tr, "price")?, loan_rate: num(tr, "loan_rate")?,
+        loan_ticks: uint(tr, "loan_ticks")? as u32, upkeep: num(tr, "upkeep")?, depreciation: num(tr, "depreciation")?, status: uint(tr, "status")? as u32,
+    })).collect::<Result<Vec<_>, String>>()?;
+    let up = obj(bv, "upgrades")?;
+    let stages = arr(up, "stages")?.iter().map(|s| Ok(UpgradeStage {
+        name: txt(s, "name")?, cost_ratio: num(s, "cost_ratio")?, noi_mult: num(s, "noi_mult")?,
+        value_add_mult: num(s, "value_add_mult")?, vacancy_mult: num(s, "vacancy_mult")?, crisis_mult: num(s, "crisis_mult")?,
+    })).collect::<Result<Vec<_>, String>>()?;
+    let upgrades = UpgradeCfg { max_level: uint(up, "max_level")? as u8, stages };
+    Ok(Balance { macro_, fees, credit, rules, salary_tax, speeds_sec_per_tick, fast_speed_requires_free, tempo_ticks_per_min_by_tier, tempo_ticks_per_min_after_escape, tiers, professions, traps, upgrades })
+}
 
 impl GameData {
     pub fn load_embedded() -> Result<Self, String> {
         Self::from_json(BALANCE_JSON, ASSETS_JSON, EVENTS_JSON)
     }
     pub fn from_json(bal: &str, assets: &str, events: &str) -> Result<Self, String> {
-        let bal: Balance = serde_json::from_str(bal).map_err(|e| format!("balance.json: {e}"))?;
-        let assets = serde_json::from_str::<AssetsFile>(assets).map_err(|e| format!("assets.json: {e}"))?.assets;
-        let events = serde_json::from_str::<EventsFile>(events).map_err(|e| format!("events.json: {e}"))?.events;
+        let bv: Value = serde_json::from_str(bal).map_err(|e| format!("balance.json: {e}"))?;
+        let av: Value = serde_json::from_str(assets).map_err(|e| format!("assets.json: {e}"))?;
+        let ev: Value = serde_json::from_str(events).map_err(|e| format!("events.json: {e}"))?;
+        let bal = parse_balance(&bv)?;
+        let assets = arr(&av, "assets")?.iter().map(|a| {
+            let tags = a.get("tags").and_then(|x| x.as_array()).map(|v| v.iter().filter_map(|s| s.as_str().map(str::to_owned)).collect()).unwrap_or_default();
+            let tint = a.get("tint").and_then(|x| x.as_array()).and_then(|v| {
+                if v.len() == 3 { Some([v[0].as_u64()? as u8, v[1].as_u64()? as u8, v[2].as_u64()? as u8]) } else { None }
+            });
+            Ok(AssetDef {
+                id: txt(a, "id")?, tier: uint(a, "tier")? as u8, name: txt(a, "name")?, price: num(a, "price")?,
+                vacancy: num(a, "vacancy")?, upkeep_share: num(a, "upkeep_share")?, crisis_sens: num(a, "crisis_sens")?,
+                tags, sprite: txt(a, "sprite")?, tint,
+            })
+        }).collect::<Result<Vec<_>, String>>()?;
+        let events = arr(&ev, "events")?.iter().map(|e| {
+            let kind = match txt(e, "kind")?.as_str() {
+                "crisis" => EventKind::Crisis, "lucky" => EventKind::Lucky, "life" => EventKind::Life,
+                other => return Err(format!("bad event kind: {other}")),
+            };
+            let phase = match txt(e, "phase")?.as_str() {
+                "any" => Phase::Any, "rat" => Phase::Rat, "free" => Phase::Free,
+                other => return Err(format!("bad phase: {other}")),
+            };
+            let choice = match e.get("choice") {
+                Some(c) if !c.is_null() => Some(Choice {
+                    accept_label: txt(c, "accept_label")?, decline_label: txt(c, "decline_label")?,
+                    accept: parse_effects(c, "accept")?, decline: parse_effects(c, "decline")?,
+                }),
+                _ => None,
+            };
+            let requires_owned = e.get("requires_owned").filter(|x| !x.is_null()).map(parse_filter);
+            Ok(EventDef {
+                id: txt(e, "id")?, kind, title: txt(e, "title")?, text: txt(e, "text")?, prob: num(e, "prob")?,
+                modal: flag(e, "modal")?, cooldown: uint(e, "cooldown")? as u32, phase, min_tick: uint(e, "min_tick")? as u32,
+                max_tick: e.get("max_tick").and_then(|x| x.as_u64()).map(|n| n as u32),
+                once: e.get("once").and_then(|x| x.as_bool()).unwrap_or(false),
+                requires_owned, requires_unlocked: e.get("requires_unlocked").and_then(|x| x.as_u64()).map(|n| n as u8),
+                card_below_frac: e.get("card_below_frac").and_then(|x| x.as_f64()),
+                effects: parse_effects(e, "effects")?, choice, advice: e.get("advice").and_then(|x| x.as_str()).map(str::to_owned),
+            })
+        }).collect::<Result<Vec<_>, String>>()?;
         let d = GameData { bal, assets, events };
         d.validate()?;
         Ok(d)
