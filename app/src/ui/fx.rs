@@ -432,6 +432,32 @@ impl Fx {
             }
         }
     }
+    /// Мини-трафик на квартальных улицах (только на заселённых рядах, 0 текстур).
+    pub fn draw_street_traffic(&self, g: &Gfx, asset_count: usize, max_tier: u8, city_t: f64) {
+        if !fancy(self.quality) || asset_count == 0 {
+            return;
+        }
+        const ROWS: [(usize, f32, f32); 3] = [(1, 538.0, 1.0), (5, 413.0, -1.0), (9, 292.0, 1.0)];
+        for (ri, &(need, ry, dir)) in ROWS.iter().enumerate() {
+            if asset_count < need {
+                continue;
+            }
+            let cars = if asset_count >= need + 3 { 2 } else { 1 };
+            for ci in 0..cars {
+                let span = 560.0f32;
+                let raw = ((city_t * (38.0 + ri as f64 * 7.0) + (ci * 280 + ri * 110) as f64) % span as f64) as f32;
+                let cx = if dir > 0.0 { 306.0 + raw } else { 866.0 - raw };
+                let edge_a = ((raw / 36.0).min((span - raw) / 36.0)).clamp(0.0, 1.0);
+                let vip = max_tier >= 6 && ci == 0;
+                let body = if vip { pal::GOLD } else if (ri + ci) % 2 == 0 { pal::BLUE } else { pal::BRICK };
+                let w = if vip { 22.0 } else { 16.0 };
+                g.panel_r(cx - w * 0.5, ry - 6.0, w, 7.0, 3.0, Color { a: 0.88 * edge_a, ..body });
+                g.rect(cx - w * 0.25, ry - 9.5, w * 0.5, 4.0, Color { a: 0.82 * edge_a, ..pal::PAPER });
+                g.circle(cx - w * 0.28, ry + 1.0, 2.0, Color { a: 0.9 * edge_a, ..pal::INK });
+                g.circle(cx + w * 0.28, ry + 1.0, 2.0, Color { a: 0.9 * edge_a, ..pal::INK });
+            }
+        }
+    }
     /// Короткий переход. Рисовать его уже умеет `draw` (его зовут каждый кадр).
     /// Клик после кадра открытия гасит остаток и не забирает событие у UI.
     #[allow(dead_code)] // хук координатора при смене Screen, см. VFX_HOOKS.md

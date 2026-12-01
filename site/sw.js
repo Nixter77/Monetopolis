@@ -4,7 +4,7 @@
    wasm и /assets — условный запрос по ETag / Last-Modified: 304 — кэш, офлайн — кэш.
    /assets режется LRU (ASSET_LIMIT), wasm в кэше не больше одного.
    ?nosw=1 в адресе документа или в Referer — этот обработчик не вызывает respondWith. */
-var CACHE = "monetopolis-shell-v3-aff89668be07";
+var CACHE = "monetopolis-shell-v3-9d6616ed6f19";
 var ASSET_LIMIT = 24;
 var ASSET_INDEX = "./rdg-asset-lru";
 var SHELL = [

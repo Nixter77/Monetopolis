@@ -30,11 +30,19 @@ pub struct Settings {
     #[serde(default)]
     pub board_hint_done: bool,
     pub rivals_count: usize,
+    pub best_escape_t: Option<u32>,
+    pub best_win_t: Option<u32>,
+    pub best_nw: f64,
+    pub wins_count: u32,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { muted: false, master: 0.7, sfx_vol: 1.0, colorblind: false, shake: true, tutorial_done: false, board_hint_done: false, rivals_count: 4 }
+        Settings {
+            muted: false, master: 0.7, sfx_vol: 1.0, colorblind: false, shake: true,
+            tutorial_done: false, board_hint_done: false, rivals_count: 4,
+            best_escape_t: None, best_win_t: None, best_nw: 0.0, wins_count: 0,
+        }
     }
 }
 
@@ -74,6 +82,9 @@ pub struct App {
     port_sort: u8,
     inspect_asset: Option<u32>,
     inspect_opened_at: f64,
+    inspect_rival: Option<usize>,
+    inspect_rival_at: f64,
+    city_t: f64,
     sell_confirm: Option<u32>,
     repay_modal: Option<u32>,
     refi_confirm: Option<u32>,
@@ -237,6 +248,7 @@ impl App {
             market_buy_anim: None, realtor_line: "Выбирайте активы с зелёной доходностью!".into(),
             loan_frac: 1.0, port_tab: 0, port_scroll: 0, port_tier_filter: 0, port_sort: 0,
             inspect_asset: None, inspect_opened_at: 0.0,
+            inspect_rival: None, inspect_rival_at: 0.0, city_t: 0.0,
             sell_confirm: None, repay_modal: None, refi_confirm: None, events_filter: 0, events_scroll: 0,
             confirm_new: false, toast: None, banner: None, modal_t: 0.0, escape_modal: None, won_modal: false,
             appear: vec![], agg: (0.0, 0), unread: 0, save_ok: true, save_dirty: false, settings_dirty: false, save_hold: 0,
@@ -316,6 +328,7 @@ impl App {
             let (cash, speed) = { let s = self.s.as_ref().unwrap(); (s.p.cash, self.speed) };
             match n {
                 Notice::TickCash { delta } => {
+                    self.check_records(false, false);
                     if delta >= 1.0f64.max(0.005 * cash) { self.audio.play(Sfx::Gain, Audio::gain_volume(delta, cash)); }
                     if delta <= -(1.0f64.max(0.01 * cash)) { self.audio.play(Sfx::Loss, 0.8); }
                     if delta < 0.0 && cash > 0.0 && delta <= -0.2 * (cash - delta) { self.fx.big_loss(); }
@@ -438,12 +451,17 @@ impl App {
                     self.escape_modal = Some(get_time());
                     self.audio.play(Sfx::Escape, 1.0);
                     self.fx.celebrate();
+                    if self.check_records(true, false) {
+                        let t = self.s.as_ref().map(|s| s.t).unwrap_or(0);
+                        self.banner = Some(("НОВЫЙ РЕКОРД ВЫХОДА!".into(), format!("Свобода за {t} мес."), get_time(), pal::GOLD));
+                    }
                 }
                 Notice::Won => {
                     self.fast_skip = false;
                     self.won_modal = true;
                     self.audio.play(Sfx::Escape, 1.0);
                     self.fx.celebrate();
+                    self.check_records(false, true);
                 }
                 Notice::Bankrupt => {
                     self.fast_skip = false;
@@ -511,7 +529,7 @@ impl App {
 
     fn time_runs(&self) -> bool {
         let Some(s) = &self.s else { return false };
-        self.screen == Screen::Main && !self.paused && !self.show_board && self.inspect_asset.is_none()
+        self.screen == Screen::Main && !self.paused && !self.show_board && self.inspect_asset.is_none() && self.inspect_rival.is_none()
             && self.sell_confirm.is_none() && self.repay_modal.is_none() && self.refi_confirm.is_none()
             && s.pending.is_none() && self.escape_modal.is_none() && !self.won_modal && self.snatch.is_none() && !s.bankrupt
     }
@@ -522,7 +540,7 @@ impl App {
         self.speed = 0; self.paused = false; self.fast_skip = false; self.acc = 0.0;
         self.board_page = 0; self.port_scroll = 0; self.events_scroll = 0; self.unread = 0;
         self.market_tier = 1; self.select_listing(None); self.snatch = None; self.show_board = false;
-        self.inspect_asset = None; self.sell_confirm = None; self.repay_modal = None; self.refi_confirm = None;
+        self.inspect_asset = None; self.inspect_rival = None; self.sell_confirm = None; self.repay_modal = None; self.refi_confirm = None;
         self.banner = None;
         self.market_buy_anim = None; self.realtor_line = "Выбирайте активы с зелёной доходностью!".into();
         self.escape_modal = None; self.won_modal = false;
@@ -595,7 +613,7 @@ impl App {
         let pending = self.s.as_ref().map(|s| s.pending.is_some() || s.bankrupt).unwrap_or(false);
         pending || self.escape_modal.is_some() || self.won_modal || self.snatch.is_some()
             || self.sell_confirm.is_some() || self.repay_modal.is_some() || self.refi_confirm.is_some()
-            || self.inspect_asset.is_some() || self.show_board
+            || self.inspect_asset.is_some() || self.inspect_rival.is_some() || self.show_board
     }
 
     fn leave_to_main(&mut self) {
@@ -629,6 +647,53 @@ impl App {
         self.loan_frac = 1.0;
         self.last_card_click = Some((i, now));
         self.realtor_line = format!("{}: доходность {} в год.", name, pct(rate * 12.0));
+    }
+
+    fn check_records(&mut self, escaped_now: bool, won_now: bool) -> bool {
+        let Some(s) = &self.s else { return false; };
+        let t = s.t;
+        let peak = s.net_worth().max(s.stats.peak_nw);
+        let mut dirty = false;
+        let mut new_best = false;
+        if peak > self.settings.best_nw * 1.02 + 500.0 || ((escaped_now || won_now) && peak > self.settings.best_nw) {
+            self.settings.best_nw = peak;
+            dirty = true;
+        }
+        if escaped_now && self.settings.best_escape_t.map_or(true, |b| t < b) {
+            self.settings.best_escape_t = Some(t);
+            dirty = true;
+            new_best = true;
+        }
+        if won_now {
+            self.settings.wins_count = self.settings.wins_count.saturating_add(1);
+            dirty = true;
+            if self.settings.best_win_t.map_or(true, |b| t < b) {
+                self.settings.best_win_t = Some(t);
+                new_best = true;
+            }
+        }
+        if dirty { self.save_settings(); }
+        new_best
+    }
+
+    fn weakest_sellable(&self, s: &State) -> Option<(u32, String, f64)> {
+        let a = s.assets.iter()
+            .filter(|a| s.t >= a.locked_until)
+            .min_by(|a, b| a.tier.cmp(&b.tier).then(a.level.cmp(&b.level)).then(a.value.total_cmp(&b.value)))?;
+        let nm: String = self.asset_label(&a.kind).chars().take(16).collect();
+        let proc = s.quote_sell(&self.d, a).proceeds;
+        Some((a.id, nm, proc))
+    }
+
+    fn open_rival_dossier(&mut self, ri: usize) {
+        let tiers: Vec<u8> = self.s.as_ref()
+            .and_then(|s| s.rivals.get(ri))
+            .map(|r| r.assets.iter().map(|a| a.tier).collect())
+            .unwrap_or_default();
+        for t in tiers { self.sprites.queue_tier(t); }
+        self.inspect_rival = Some(ri);
+        self.inspect_rival_at = get_time();
+        self.audio.play(Sfx::UiClick, 0.7);
     }
 
     fn cycle_inspected_asset(&mut self, dir: isize) {
@@ -825,6 +890,7 @@ impl App {
         if self.repay_modal.is_some() { return self.try_repay(p); }
         if self.refi_confirm.is_some() { return self.try_refi(p); }
         if self.inspect_asset.is_some() { return self.try_inspect_close(p); }
+        if self.inspect_rival.is_some() { return self.try_rival_close(p); }
         if self.show_board { return self.try_board(p); }
         false
     }
@@ -976,6 +1042,18 @@ impl App {
         true
     }
 
+    fn try_rival_close(&mut self, p: Vec2) -> bool {
+        if self.inspect_rival.is_none() { return false; }
+        if get_time() - self.inspect_rival_at <= 0.12 { return false; }
+        let outside = !Rect::new(210.0, 96.0, 860.0, 528.0).contains(p);
+        let x = hit_at(p, hr(1024.0, 110.0, 34.0, 34.0), input::PAD);
+        let close = hit_at(p, hr(860.0, 556.0, 186.0, 46.0), 0.0);
+        if !outside && !x && !close { return false; }
+        self.audio.play(Sfx::UiClick, 0.6);
+        self.inspect_rival = None;
+        true
+    }
+
     fn try_board(&mut self, p: Vec2) -> bool {
         if !Rect::new(176.0, 74.0, 928.0, 562.0).contains(p) {
             self.audio.play(Sfx::UiClick, 0.7);
@@ -1091,6 +1169,13 @@ impl App {
             self.port_tab = 2;
             return true;
         }
+        if hit_at(p, hr(972.0, 634.0, 290.0, 28.0), 0.0) {
+            self.settings.muted = !self.settings.muted;
+            self.save_settings();
+            self.audio.play(Sfx::UiClick, 0.6);
+            self.toast(if self.settings.muted { "Звук выкл" } else { "Звук вкл" }, true);
+            return true;
+        }
         let bottoms = bottom_rects();
         if let Some(i) = input::resolve(&bottoms, p.x, p.y, input::PAD) {
             self.audio.play(Sfx::UiClick, 0.7);
@@ -1138,8 +1223,23 @@ impl App {
             self.toast(if self.settings.muted { "Звук выключен (N)" } else { "Звук включён (N)" }, true);
         }
         self.hotkeys();
+        if self.screen == Screen::Profession {
+            for (k, idx) in [(KeyCode::Key1, 0usize), (KeyCode::Key2, 1), (KeyCode::Key3, 2)] {
+                if is_key_pressed(k) {
+                    if let Some(p) = self.d.bal.professions.get(idx).map(|x| x.id.clone()) {
+                        self.audio.play(Sfx::UiClick, 0.8);
+                        self.new_game(&p);
+                        self.sync_flashes(true);
+                        break;
+                    }
+                }
+            }
+        }
         // Хоткеи (в том числе U) уже сменили экран. Тик и сейв — только если кадр не про нажатие.
         self.step_clock(!reaction);
+        if self.time_runs() {
+            self.city_t += get_frame_time().min(0.1) as f64 * (1.0 + self.speed as f64 * 0.45);
+        }
         g.shake = self.fx.shake();
         self.nudge_market_scroll();
         self.dispatch_pointer(g);
@@ -1215,9 +1315,24 @@ impl App {
                 self.sell_confirm = None; self.repay_modal = None; self.refi_confirm = None; return;
             }
             if self.inspect_asset.is_some() { self.inspect_asset = None; return; }
+            if self.inspect_rival.is_some() { self.inspect_rival = None; return; }
             self.screen = if self.screen == Screen::Main { Screen::Menu } else { Screen::Main };
         }
         let now = get_time();
+        if let Some(ri) = self.inspect_rival {
+            let n = self.s.as_ref().map(|s| s.rivals.len()).unwrap_or(0);
+            if n > 0 && now - self.inspect_rival_at > 0.12 {
+                if is_key_pressed(KeyCode::Left) {
+                    self.open_rival_dossier((ri + n - 1) % n);
+                } else if is_key_pressed(KeyCode::Right) {
+                    self.open_rival_dossier((ri + 1) % n);
+                } else if is_key_pressed(KeyCode::R) {
+                    self.inspect_rival = None;
+                    self.show_board = true;
+                }
+            }
+            return;
+        }
         if self.snatch.is_some() {
             if is_key_pressed(KeyCode::Space) || is_key_pressed(KeyCode::Enter) {
                 self.snatch = None;
@@ -1403,6 +1518,12 @@ impl App {
             self.audio.play(Sfx::UiClick, 0.7);
             self.screen = Screen::Profession;
         }
+        if self.settings.wins_count > 0 || self.settings.best_escape_t.is_some() || self.settings.best_nw >= 10_000.0 {
+            let esc = self.settings.best_escape_t.map(|t| format!("мес. {t}")).unwrap_or_else(|| "—".into());
+            let rec = format!("Побед: {} · Лучший выход: {esc} · Рекорд ЧС: {}", self.settings.wins_count, money_short(self.settings.best_nw));
+            g.cartoon_panel(W / 2.0 - 310.0, 584.0, 620.0, 44.0, pal::NAVY_DEEP, pal::GOLD_DARK);
+            g.text_c(&rec, W / 2.0, 597.0, 15.0, pal::GOLD);
+        }
         g.text_c("Игра вдохновлена идеями книги «Богатый папа, бедный папа»; не связана с автором и правообладателями.", W / 2.0, 678.0, 14.0, pal::CREAM);
     }
 
@@ -1423,9 +1544,12 @@ impl App {
             g.cartoon_panel(x, 144.0, 360.0, 416.0, pal::PAPER_WARM, border);
             g.panel_r(x + 6.0, 150.0, 348.0, 48.0, 10.0, border);
             g.text_c_outlined(&p.name, x + 180.0, 158.0, 28.0, pal::WHITE, pal::INK);
-            if p.id == "teacher" {
-                g.chip_pill("КЛАССИКА", x + 132.0, 204.0, 12.0, pal::GOLD_DARK, pal::WHITE);
-            }
+            let (tag, tcol) = match p.id.as_str() {
+                "courier" => ("ХАРДКОР (1)", pal::BRICK),
+                "teacher" => ("КЛАССИКА (2)", pal::GOLD_DARK),
+                _ => ("СТАРТ+ (3)", pal::BLUE),
+            };
+            g.chip_pill(tag, x + 124.0, 204.0, 12.0, tcol, pal::WHITE);
             let net = p.salary - self.d.salary_tax(p.salary);
             let rows = [
                 ("Зарплата (брутто)", money(p.salary)),
@@ -1632,7 +1756,7 @@ impl App {
         let s = self.s.clone().unwrap();
         let cb = g.colorblind;
         let now = get_time();
-        let overlay_open = self.show_board || self.inspect_asset.is_some()
+        let overlay_open = self.show_board || self.inspect_asset.is_some() || self.inspect_rival.is_some()
             || self.sell_confirm.is_some() || self.repay_modal.is_some() || self.refi_confirm.is_some()
             || s.pending.is_some() || self.escape_modal.is_some() || self.won_modal || s.bankrupt;
 
@@ -1794,14 +1918,24 @@ impl App {
             g.progress_bar(18.0, 109.0, 962.0, 30.0, prog, pal::PURPLE, pal::PURPLE, now);
             g.text(&t, 32.0, 116.0, 14.0, pal::WHITE);
         }
+        let mut px = 18.0f32;
+        if s.t < s.ev.salary_pause_until {
+            px += g.chip_pill(&format!("Без зарплаты: {} мес.", s.ev.salary_pause_until - s.t), px, 146.0, 13.0, pal::loss_c(cb), pal::WHITE) + 8.0;
+        }
+        if s.t < s.ev.tax_until {
+            px += g.chip_pill(&format!("Налог ×{:.1}: {} мес.", s.ev.tax_mult, s.ev.tax_until - s.t), px, 146.0, 13.0, pal::GOLD_DARK, pal::WHITE) + 8.0;
+        }
+        if s.t < s.ev.loan_discount_until {
+            px += g.chip_pill(&format!("Скидка −{:.0}%: {} мес.", s.ev.loan_discount * 100.0, s.ev.loan_discount_until - s.t), px, 146.0, 13.0, pal::gain_c(cb), pal::WHITE) + 8.0;
+        }
         let recover = s.assets.iter().map(|a| a.crisis_left_recover).max().unwrap_or(0);
         if recover > 0 {
             let msg = if s.ev.crisis_left > 0 {
-                format!("Доход ниже ещё {} мес. · стоимость вернётся ещё {recover} мес.", s.ev.crisis_left)
+                format!("Доход ниже ещё {} мес. · возврат {recover} мес.", s.ev.crisis_left)
             } else {
-                format!("Стоимость вернётся ещё {recover} мес.")
+                format!("Возврат цены ещё {recover} мес.")
             };
-            g.chip_pill(&msg, 18.0, 146.0, 14.0, pal::NAVY_HUD, pal::GOLD);
+            g.chip_pill(&msg, px, 146.0, 13.0, pal::NAVY_HUD, pal::GOLD);
         }
         g.text_r(&format!("Слоты {}/{}", s.assets.len(), s.slots(&self.d)), 968.0, 116.0, 14.0, pal::CREAM);
 
@@ -1809,12 +1943,14 @@ impl App {
         let pages = ((s.assets.len().max(1) - 1) / 12) + 1;
         if self.board_page >= pages { self.board_page = pages - 1; }
         let start = self.board_page * 12;
+        let on_page = s.assets.len().saturating_sub(start).min(12);
 
-        // три квартальные улицы под рядами зданий
+        // три квартальные улицы под рядами зданий + живой трафик
         for row_y in [292.0f32, 413.0, 538.0] {
             g.panel_r(286.0, row_y - 11.0, 600.0, 22.0, 10.0, Color { a: 0.20, ..pal::INK });
             g.panel_r(292.0, row_y - 6.0, 588.0, 12.0, 6.0, Color { a: 0.14, ..pal::PAPER_SHADE });
         }
+        self.fx.draw_street_traffic(g, on_page, s.max_tier, self.city_t);
 
         // активы игрока на доске (рисуем сверху-вниз по рядам, чтобы передние перекрывали задние естественно!)
         let mut visible: Vec<(usize, &rdg_core::model::Owned, Vec2)> = s.assets.iter().enumerate()
@@ -1845,13 +1981,22 @@ impl App {
         self.appear.retain(|(_, t)| now - t < 1.0);
 
         // пустой слот [+] для быстрой покупки
-        let on_page = s.assets.len().saturating_sub(start).min(12);
         if s.assets.len() >= s.slots(&self.d) && on_page < 12 {
             let p = board_pad(on_page);
-            g.cartoon_panel(p.x - 78.0, p.y - 58.0, 156.0, 64.0, pal::INK, pal::GOLD);
+            let hov = !overlay_open && g.hover(p.x - 78.0, p.y - 58.0, 156.0, 64.0);
+            g.cartoon_panel(p.x - 78.0, p.y - 58.0, 156.0, 64.0, if hov { pal::BLUE_DARK } else { pal::INK }, if hov { pal::BLUE } else { pal::GOLD });
             g.text_c("Слоты полные", p.x, p.y - 50.0, 13.0, pal::GOLD);
-            g.text_c("Продайте мелкий,", p.x, p.y - 32.0, 12.0, pal::CREAM);
-            g.text_c("чтобы взять крупнее", p.x, p.y - 16.0, 12.0, pal::CREAM);
+            g.text_c("Продать мелкий?", p.x, p.y - 32.0, 12.0, pal::CREAM);
+            g.text_c("Клик — освободить", p.x, p.y - 16.0, 11.5, pal::gain_glow_c(cb));
+            if hov && g.clicked {
+                self.audio.play(Sfx::UiClick, 0.7);
+                if let Some((wid, _, _)) = self.weakest_sellable(&s) {
+                    self.sell_confirm = Some(wid);
+                } else {
+                    self.screen = Screen::Portfolio;
+                    self.port_tab = 0;
+                }
+            }
         } else if on_page < 12 && s.assets.len() < s.slots(&self.d) {
             let p = board_pad(on_page);
             let hov = !overlay_open && g.hover(p.x - 32.0, p.y - 54.0, 64.0, 60.0);
@@ -1955,7 +2100,8 @@ impl App {
 
         g.panel_r(970.0, 632.0, 294.0, 72.0, 16.0, Color { a: 0.86, ..pal::INK });
         g.panel_r(972.0, 634.0, 290.0, 68.0, 14.0, Color { a: 0.88, ..pal::NAVY_DEEP });
-        g.text(if self.audio.muted { "Звук выкл (N)" } else if self.audio.loaded == 0 { "Звук недоступен" } else { "Звук вкл (N)" }, 988.0, 642.0, 14.0, pal::CREAM);
+        g.text(if self.audio.muted { "Звук выкл (N)" } else if self.audio.loaded == 0 { "Звук недоступен" } else { "Звук вкл (N)" }, 988.0, 642.0, 13.5, pal::CREAM);
+        g.text_r(&format!("Ст.{} · Инф.{}", pct(s.m.base), pct(s.m.pi)), 1250.0, 643.0, 11.5, pal::GOLD);
         g.text(if self.paused { "ПАУЗА (пробел)" } else if self.fast_skip { "Промотка до события..." } else { "Пробел — пауза · U — улучш. · R — топ" }, 988.0, 666.0, 12.5, if self.paused || self.fast_skip { pal::GOLD } else { pal::CONCRETE });
         if !self.save_ok { g.text("Сохранение недоступно", 988.0, 686.0, 12.0, pal::loss_glow_c(cb)); }
 
@@ -2004,9 +2150,20 @@ impl App {
             g.text(rdg_core::rivals::personality_name(&r.personality).as_str(), 1084.0, y + 34.0, 12.0, pal::CONCRETE);
             let st = if r.bankrupt { "банкрот" } else if r.p.free { "на свободе" } else { "в бегах" };
             g.text(&format!("{} · {}", money_short(r.net_worth()), st), 1084.0, y + 54.0, 13.0, if r.bankrupt { pal::loss_glow_c(g.colorblind) } else { pal::GOLD });
+            if h >= 84.0 && !r.bankrupt {
+                let (frac, pcol) = if r.p.free {
+                    let f = if r.max_tier >= 8 { (r.assets.iter().filter(|a| a.tier == 8).count() as f32 / 3.0).min(1.0) } else { r.max_tier as f32 / 8.0 };
+                    (f, pal::PURPLE)
+                } else {
+                    ((r.last.passive_test / r.lv().max(1.0)).clamp(0.0, 1.0) as f32, pal::GOLD)
+                };
+                g.panel_r(1084.0, y + h - 18.0, 170.0, 8.0, 4.0, pal::INK);
+                if frac > 0.02 {
+                    g.panel_r(1085.0, y + h - 17.0, (168.0 * frac).max(6.0), 6.0, 3.0, pcol);
+                }
+            }
             if hov && g.clicked {
-                self.audio.play(Sfx::UiClick, 0.7);
-                self.show_board = true;
+                self.open_rival_dossier(i);
             }
             if let Some(sp) = &r.speech {
                 if s.t.saturating_sub(sp.t) <= 4 && !sp.text.is_empty() {
@@ -2048,7 +2205,15 @@ impl App {
         let row_h = (budget / rows.len().max(1) as f32).min(64.0);
         for (k, row) in rows.iter().enumerate() {
             let y = row0 + k as f32 * (row_h + 6.0);
-            g.panel_r(200.0, y, 880.0, row_h, 10.0, if row.is_player { pal::BLUE_DARK } else { pal::PANEL });
+            let rhov = !row.is_player && g.hover(200.0, y, 880.0, row_h);
+            g.panel_r(200.0, y, 880.0, row_h, 10.0, if row.is_player { pal::BLUE_DARK } else if rhov { pal::NAVY_HUD } else { pal::PANEL });
+            if rhov && g.clicked {
+                if let Some(ri) = row.rival_index {
+                    self.show_board = false;
+                    self.open_rival_dossier(ri);
+                    return;
+                }
+            }
             g.text(&format!("{}", k + 1), 220.0, y + row_h * 0.28, 22.0, pal::GOLD);
             if row.is_player {
                 g.character(self.sprites.hero_mood(row.free, false, row.bankrupt), 340.0, y + row_h - 2.0, row_h - 6.0);
@@ -2334,6 +2499,14 @@ impl App {
         };
         row("ROI на кэш / окуп.", roi_lbl, roi_col);
         let can = s.can_buy(&self.d, i, self.loan_frac);
+        if matches!(can, Err(ActionError::NoSlots)) {
+            if let Some((wid, wnm, proc)) = self.weakest_sellable(&s) {
+                if g.button(&format!("Освободить слот: {wnm} ({})", signed(proc)), 844.0, 594.0, 396.0, 34.0, true, pal::GOLD) {
+                    self.audio.play(Sfx::UiClick, 0.6);
+                    self.sell_confirm = Some(wid);
+                }
+            }
+        }
         let label = match &can { Ok(q) => format!("КУПИТЬ за {}", money(q.cash_needed)), Err(e) => e.text() };
         let buy = buy_rect();
         let pointer = g.mouse - g.shake;
@@ -2502,7 +2675,23 @@ impl App {
                     }
                 }
                 g.cartoon_panel(16.0, 658.0, 1248.0, 48.0, pal::INK, pal::BLUE_DARK);
-                g.text(&format!("Итого стоимость {} · Долг {} · ПД {}/мес · Слоты {}/{}", money(s.total_asset_value()), money(s.total_asset_debt()), signed(s.last.passive), s.assets.len(), s.slots(&self.d)), 30.0, 673.0, 18.0, pal::CREAM);
+                g.text(&format!("Итого стоимость {} · Долг {} · ПД {}/мес · Слоты {}/{}", money(s.total_asset_value()), money(s.total_asset_debt()), signed(s.last.passive), s.assets.len(), s.slots(&self.d)), 30.0, 673.0, 17.0, pal::CREAM);
+                let best_up = s.assets.iter().filter(|a| s.can_upgrade(&self.d, a.id).is_ok()).max_by_key(|a| (a.tier, a.level, a.id)).map(|a| a.id);
+                if let Some(uid) = best_up {
+                    if g.button("Улучшить лучший", 1004.0, 666.0, 244.0, 32.0, !modal_open, pal::gain_c(cb)) {
+                        self.audio.play(Sfx::UiClick, 0.6);
+                        self.inspect_asset = Some(uid);
+                        self.inspect_opened_at = get_time();
+                    }
+                } else if let Some((_, rid)) = s.assets.iter().filter_map(|a| {
+                    let amt = s.refi_amount(&self.d, a);
+                    if amt >= 100.0 { Some((amt, a.id)) } else { None }
+                }).max_by(|a, b| a.0.total_cmp(&b.0)) {
+                    if g.button("Рефин. лучший", 1004.0, 666.0, 244.0, 32.0, !modal_open, pal::GOLD) {
+                        self.audio.play(Sfx::UiClick, 0.6);
+                        self.refi_confirm = Some(rid);
+                    }
+                }
             }
             1 => {
                 let l = s.last;
@@ -2625,14 +2814,28 @@ impl App {
         g.draw_bg(self.sprites.bg_street.as_ref(), pal::PANEL);
         g.rect(0.0, 56.0, W, H - 56.0, Color { a: 0.80, ..pal::BG });
         self.header(g, "СОБЫТИЯ · журнал");
-        for (k, lbl) in ["Все", "Кризисы", "Удачи", "Жизнь"].iter().enumerate() {
-            if g.button(lbl, 16.0 + k as f32 * 144.0, 64.0, 134.0, 34.0, true, if self.events_filter == k as u8 { pal::GOLD } else { pal::BLUE }) {
+        let s = self.s.clone().unwrap();
+        let (mut c_cr, mut c_lk, mut c_lf) = (0usize, 0usize, 0usize);
+        for e in &s.ev.log {
+            match self.d.event(&e.id).map(|x| x.kind).unwrap_or(EventKind::Life) {
+                EventKind::Crisis => c_cr += 1,
+                EventKind::Lucky => c_lk += 1,
+                EventKind::Life => c_lf += 1,
+            }
+        }
+        let filters = [
+            format!("Все ({})", s.ev.log.len()),
+            format!("Кризисы ({c_cr})"),
+            format!("Удачи ({c_lk})"),
+            format!("Жизнь ({c_lf})"),
+        ];
+        for (k, lbl) in filters.iter().enumerate() {
+            if g.button(lbl, 16.0 + k as f32 * 164.0, 64.0, 154.0, 34.0, true, if self.events_filter == k as u8 { pal::GOLD } else { pal::BLUE }) {
                 self.audio.play(Sfx::UiClick, 0.55);
                 self.events_filter = k as u8;
                 self.events_scroll = 0;
             }
         }
-        let s = self.s.clone().unwrap();
         let filtered: Vec<_> = s.ev.log.iter().rev().filter(|e| {
             let kind = self.d.event(&e.id).map(|x| x.kind).unwrap_or(EventKind::Life);
             match self.events_filter {
@@ -2649,16 +2852,17 @@ impl App {
         for (k, e) in filtered.iter().skip(self.events_scroll).take(18).enumerate() {
             let y = 110.0 + k as f32 * 33.0;
             let ev = self.d.event(&e.id);
-            let col = match ev.map(|x| x.kind) {
-                Some(EventKind::Crisis) => pal::loss_c(cb),
-                Some(EventKind::Lucky) => pal::gain_c(cb),
-                _ => pal::BLUE,
+            let (col, tag) = match ev.map(|x| x.kind) {
+                Some(EventKind::Crisis) => (pal::loss_c(cb), "КРИЗИС"),
+                Some(EventKind::Lucky) => (pal::gain_c(cb), "УДАЧА"),
+                _ => (pal::BLUE, "ЖИЗНЬ"),
             };
             g.panel_r(16.0, y, 1248.0, 29.0, 6.0, Color { a: 0.90, ..pal::INK });
             g.rect(18.0, y + 2.0, 8.0, 25.0, col);
-            g.text(&format!("Месяц {}", e.t), 36.0, y + 5.0, 17.0, pal::MUTED);
-            g.text(&ev.map(|x| x.title.clone()).unwrap_or_default(), 160.0, y + 5.0, 17.0, pal::CREAM);
-            g.text(&e.lines.join("; "), 520.0, y + 5.0, 16.0, line_color(&e.lines.join(" "), cb));
+            g.text(&format!("Мес. {}", e.t), 34.0, y + 5.0, 16.0, pal::MUTED);
+            g.chip_pill(tag, 122.0, y + 4.0, 11.0, col, pal::WHITE);
+            g.text(&ev.map(|x| x.title.clone()).unwrap_or_default(), 214.0, y + 5.0, 17.0, pal::CREAM);
+            g.text(&e.lines.join("; "), 548.0, y + 5.0, 16.0, line_color(&e.lines.join(" "), cb));
         }
     }
 
@@ -2792,6 +2996,9 @@ impl App {
                     g.text(wl, 404.0, 210.0 + k as f32 * 54.0 + j as f32 * 24.0, 19.0, if k == 0 { pal::gain_glow_c(cb) } else { pal::CREAM });
                 }
             }
+            if let Some(best) = self.settings.best_escape_t {
+                g.text_c(&format!("Личный рекорд выхода: мес. {best}"), W / 2.0, 484.0, 15.0, pal::GOLD);
+            }
             if g.cartoon_button("ПРОДОЛЖИТЬ » СВОБОДА", self.sprites.ic_trophy.as_ref(), 420.0, 518.0, 440.0, 58.0, now - at > 0.6, pal::PAPER, pal::gain_c(cb), pal::INK) {
                 self.escape_modal = None;
             }
@@ -2827,6 +3034,7 @@ impl App {
                 place,
             ];
             for (k, l) in lines.iter().enumerate() { g.text_c(l, W / 2.0, 384.0 + k as f32 * 28.0, 18.0, pal::CREAM); }
+            g.text_c(&format!("Всего побед: {} · Рекорд победы: мес. {}", self.settings.wins_count.max(1), self.settings.best_win_t.unwrap_or(s.t)), W / 2.0, 502.0, 15.0, pal::GOLD);
             if g.cartoon_button("Продолжить песочницу", None, 280.0, 536.0, 320.0, 54.0, true, pal::PAPER, pal::gain_c(cb), pal::INK) { self.won_modal = false; }
             if g.cartoon_button("Новый забег", None, 680.0, 536.0, 320.0, 54.0, true, pal::PAPER, pal::BLUE, pal::INK) { self.won_modal = false; storage::remove(save::SAVE_KEY); self.s = None; self.screen = Screen::Profession; }
             return;
@@ -2998,6 +3206,122 @@ impl App {
         }
         if self.inspect_asset.is_some() {
             self.draw_asset_inspector(g);
+            return;
+        }
+        if self.inspect_rival.is_some() {
+            self.draw_rival_dossier(g);
+        }
+    }
+
+    fn draw_rival_dossier(&mut self, g: &Gfx) {
+        let Some(ri) = self.inspect_rival else { return };
+        let s = self.s.clone().unwrap();
+        let Some(r) = s.rivals.get(ri).cloned() else { self.inspect_rival = None; return };
+        let cb = g.colorblind;
+        let ready = get_time() - self.inspect_rival_at > 0.12;
+        let rows = s.leaderboard();
+        let rank = rows.iter().position(|x| x.rival_index == Some(ri)).map(|p| p + 1).unwrap_or(ri + 1);
+        let arch_col = match rdg_core::rivals::archetype_of(&r.look) {
+            "business" => pal::PURPLE,
+            "coder" => pal::BLUE,
+            "tycoon" => pal::GOLD_DARK,
+            "teacher" => pal::BILLS,
+            _ => pal::BRICK,
+        };
+        let border = if rank == 1 { pal::GOLD } else { arch_col };
+
+        g.rect(0.0, 0.0, W, H, Color { a: 0.62, ..pal::BG });
+        g.cartoon_panel(210.0, 96.0, 860.0, 528.0, pal::NAVY_DEEP, border);
+        g.panel_r(216.0, 102.0, 848.0, 52.0, 10.0, if rank == 1 { pal::GOLD_DARK } else { pal::BLUE_DARK });
+        g.text_outlined(&format!("#{rank} {}", r.name), 232.0, 114.0, 23.0, pal::WHITE, pal::INK);
+        if s.rivals.len() > 1 {
+            if g.button("<", 660.0, 110.0, 30.0, 34.0, ready, pal::BLUE) {
+                self.open_rival_dossier((ri + s.rivals.len() - 1) % s.rivals.len());
+                return;
+            }
+            if g.button(">", 694.0, 110.0, 30.0, 34.0, ready, pal::BLUE) {
+                self.open_rival_dossier((ri + 1) % s.rivals.len());
+                return;
+            }
+        }
+        g.text(&rdg_core::rivals::personality_name(&r.personality), 736.0, 118.0, 16.0, pal::GOLD);
+        if g.button("X", 1024.0, 110.0, 34.0, 34.0, ready, pal::BRICK) {
+            self.audio.play(Sfx::UiClick, 0.6);
+            self.inspect_rival = None;
+            return;
+        }
+
+        // Левый профиль соперника
+        g.cartoon_panel(232.0, 168.0, 270.0, 372.0, pal::PAPER_WARM, border);
+        g.character(self.sprites.rival(&r.look), 367.0, 302.0, 126.0);
+        let prof_nm = self.d.bal.professions.iter().find(|p| p.id == r.profession).map(|p| p.name.as_str()).unwrap_or(&r.profession);
+        let st_txt = if r.bankrupt {
+            "Банкрот".to_string()
+        } else if r.p.free {
+            "Свободный полёт".to_string()
+        } else {
+            format!("В бегах (серия {}/3)", r.p.exit_streak)
+        };
+        let debt: f64 = r.assets.iter().map(|a| a.loan).sum::<f64>() + r.p.card;
+        let info = [
+            ("Профессия", prof_nm.to_string(), pal::INK),
+            ("Статус", st_txt, if r.bankrupt { pal::LOSS_DARK } else { pal::PANEL }),
+            ("Кэш", money_short(r.p.cash), pal::INK),
+            ("Долги", money_short(debt), if debt > 0.5 { pal::LOSS_DARK } else { pal::gain_c(cb) }),
+            ("Пассив", format!("{}/мес", signed(r.last.passive)), pal::signed_c(r.last.passive, cb)),
+            ("Чист. стоим.", money_short(r.net_worth()), pal::GOLD_DARK),
+        ];
+        for (k, (lbl, val, col)) in info.iter().enumerate() {
+            let y = 320.0 + k as f32 * 26.0;
+            g.text(lbl, 246.0, y, 14.0, pal::PANEL);
+            g.text_r(val, 488.0, y, 14.0, *col);
+        }
+        let diff = r.net_worth() - s.net_worth();
+        let d_lbl = if diff > 100.0 {
+            format!("Выше вас на {}", money_short(diff))
+        } else if diff < -100.0 {
+            format!("Ниже вас на {}", money_short(-diff))
+        } else {
+            "Почти вровень с вами".into()
+        };
+        g.chip_pill(&d_lbl, 248.0, 488.0, 13.0, if diff > 100.0 { pal::loss_c(cb) } else { pal::gain_c(cb) }, pal::WHITE);
+
+        // Правый блок: портфель (топ-6 зданий) и реплика
+        g.cartoon_panel(518.0, 168.0, 528.0, 372.0, pal::NAVY_HUD, pal::BLUE_DARK);
+        g.text(&format!("Портфель: {} акт. · открыт T{}", r.assets.len(), r.max_tier), 536.0, 180.0, 17.0, pal::GOLD);
+        if let Some(sp) = &r.speech {
+            if !sp.text.is_empty() {
+                g.text(&format!("«{}»", sp.text.chars().take(54).collect::<String>()), 536.0, 206.0, 13.0, pal::CONCRETE);
+            }
+        }
+        let mut sorted = r.assets.clone();
+        sorted.sort_by(|a, b| b.tier.cmp(&a.tier).then(b.level.cmp(&a.level)).then(b.value.total_cmp(&a.value)));
+        if sorted.is_empty() {
+            g.text("Пока не купил(а) ни одного актива", 536.0, 260.0, 17.0, pal::MUTED);
+        } else {
+            for (k, a) in sorted.iter().take(6).enumerate() {
+                let cx = 534.0 + (k % 3) as f32 * 168.0;
+                let cy = 236.0 + (k / 3) as f32 * 144.0;
+                g.cartoon_panel(cx, cy, 160.0, 134.0, pal::PAPER, pal::tier(a.tier));
+                let (tex, tint) = self.building_look(&a.kind, a.tier);
+                if let Some(tex) = tex {
+                    g.draw_sprite_bottom_tint(tex, cx + 80.0, cy + 64.0, 52.0, 0.15, tint);
+                }
+                g.chip(&format!("T{} Ур.{}", a.tier, a.level), cx + 8.0, cy + 8.0, 10.0, if a.level >= 5 { pal::GOLD } else { pal::CREAM });
+                let nm: String = self.asset_label(&a.kind).chars().take(15).collect();
+                g.text_c(&nm, cx + 80.0, cy + 72.0, 12.5, pal::INK);
+                g.text_c(&format!("{} · {}/м", money_short(a.value), signed(a.last_cf)), cx + 80.0, cy + 96.0, 11.5, pal::signed_c(a.last_cf, cb));
+            }
+        }
+
+        if g.button("К общему рейтингу (R)", 232.0, 556.0, 260.0, 46.0, ready, pal::BLUE) {
+            self.audio.play(Sfx::UiClick, 0.6);
+            self.inspect_rival = None;
+            self.show_board = true;
+        }
+        if g.button("Закрыть", 860.0, 556.0, 186.0, 46.0, ready, pal::MUTED) {
+            self.audio.play(Sfx::UiClick, 0.6);
+            self.inspect_rival = None;
         }
     }
 
