@@ -71,6 +71,8 @@ pub struct TickSummary { pub salary_net: f64, pub passive: f64, pub passive_test
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct LoggedAction { pub t: u32, pub action: crate::economy::Action }
 
+fn is_zero_u32(v: &u32) -> bool { *v == 0 }
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct State {
     pub version: u32, pub seed: u64, pub t: u32, pub profession: String,
@@ -82,6 +84,8 @@ pub struct State {
     #[serde(default)] pub rivals: Vec<Rival>,
     /// Лог действий игрока для детерминированного повтора (replay).
     #[serde(default)] pub action_log: Vec<LoggedAction>,
+    /// Число платных обновлений витрины через брокера (при 0 не сериализуется -> FNV прежних партий неизменен).
+    #[serde(default, skip_serializing_if = "is_zero_u32")] pub market_scouts: u32,
     /// Внутренний флаг: идёт ход ИИ-соперника (его действия не пишутся в action_log игрока).
     #[serde(skip)] pub(crate) in_rival: bool,
 }

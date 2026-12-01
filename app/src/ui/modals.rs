@@ -716,6 +716,18 @@ impl App {
                     g.kv_row(530.0, 990.0, y, 17.0, lbl, &v, pal::CONCRETE, col);
                     y += 32.0;
                 }
+                if let Ok(rq) = s.quote_reprice(&self.d, id) {
+                    g.kv_row(
+                        530.0,
+                        990.0,
+                        y,
+                        15.0,
+                        "Перекредитование",
+                        &format!("{} » {} (сбор {})", pct(rq.old_rate), pct(rq.new_rate), money_short(rq.fee)),
+                        pal::CONCRETE,
+                        pal::gain_glow_c(cb),
+                    );
+                }
             }
         }
 
@@ -731,16 +743,32 @@ impl App {
 
         let locked = s.t < a.locked_until;
         let refi_amt = s.refi_amount(&self.d, a);
+        let reprice = s.quote_reprice(&self.d, id).ok();
         if g.button("Погасить", 274.0, 516.0 + dy, 172.0, 46.0, ready && a.loan > 0.0 && s.p.cash > 1.0, pal::BLUE) {
             cmds.push(UiCmd::PlayClick(0.6));
             cmds.push(UiCmd::CloseInspectAsset);
             cmds.push(UiCmd::OpenRepay(id));
         }
-        let refi_lbl = if refi_amt >= 1.0 { format!("Рефин. (+{})", money_short(refi_amt * 0.98)) } else { "Рефин.".into() };
-        if g.button(&refi_lbl, 462.0, 516.0 + dy, 196.0, 46.0, ready && refi_amt >= 1.0, pal::GOLD) {
-            cmds.push(UiCmd::PlayClick(0.6));
-            cmds.push(UiCmd::CloseInspectAsset);
-            cmds.push(UiCmd::OpenRefi(id));
+        if refi_amt >= 1.0 {
+            if g.button(&format!("Рефин. (+{})", money_short(refi_amt * 0.98)), 462.0, 516.0 + dy, 196.0, 46.0, ready, pal::GOLD) {
+                cmds.push(UiCmd::PlayClick(0.6));
+                cmds.push(UiCmd::CloseInspectAsset);
+                cmds.push(UiCmd::OpenRefi(id));
+            }
+        } else if let Some(rq) = reprice {
+            if g.button(
+                &format!("Ставка » {} (+{}/м)", pct(rq.new_rate), money_short(rq.monthly_saved)),
+                462.0,
+                516.0 + dy,
+                196.0,
+                46.0,
+                ready && s.p.cash >= rq.fee,
+                pal::gain_c(cb),
+            ) {
+                cmds.push(UiCmd::Act(Action::RepriceLoan { asset_id: id }));
+            }
+        } else {
+            let _ = g.button("Рефин.", 462.0, 516.0 + dy, 196.0, 46.0, false, pal::GOLD);
         }
         if g.button(if locked { "Блок" } else { "Продать" }, 674.0, 516.0 + dy, 166.0, 46.0, ready && !locked, pal::BRICK) {
             cmds.push(UiCmd::PlayClick(0.6));

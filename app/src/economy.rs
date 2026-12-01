@@ -43,6 +43,9 @@ pub enum Notice {
     Refinanced { asset_id: u32, cash_out: f64 },
     Repaid { asset_id: u32, amount: f64 },
     CardPaid { amount: f64 },
+    MarketScouted { tier: u8, fee: f64 },
+    LoanRepriced { asset_id: u32, new_rate: f64, monthly_saved: f64, fee: f64 },
+    LiabilityPaid { name: String, amount: f64, payment_freed: f64 },
     TrapBought { trap_id: String, cash_spent: f64 },
     Event { id: String, modal: bool, kind: EventKind, cash_delta: f64 },
     ForcedSale { kind: String, proceeds: f64 },
@@ -66,6 +69,9 @@ pub enum Action {
     Repay { asset_id: u32, amount: f64 },
     PayCard { amount: f64 },
     Refinance { asset_id: u32 },
+    ScoutMarket { tier: u8 },
+    RepriceLoan { asset_id: u32 },
+    PayLiability { index: usize },
     BuyTrap { trap_id: String },
     ResolveEvent { accept: bool },
 }
@@ -116,6 +122,17 @@ pub struct UpgradeQuote {
     pub refi_after: f64, pub payback_months: f64,
 }
 
+/// Превью перекредитования существующего займа на более низкую ставку (без роста тела долга).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RepriceQuote {
+    pub old_rate: f64,
+    pub new_rate: f64,
+    pub fee: f64,
+    pub monthly_saved: f64,
+    pub cf_after: f64,
+    pub payback_months: f64,
+}
+
 fn clampm(x: f64) -> f64 { if x.is_finite() { x.clamp(-MONEY_MAX, MONEY_MAX) } else { 0.0 } }
 
 /// Срез 20% стоимости. Срезанное вернётся равными долями за `recover_ticks` месяцев.
@@ -147,7 +164,7 @@ impl State {
             assets: vec![], market: vec![], max_tier: 1,
             ev: EventState { tax_mult: 1.0, ..Default::default() },
             pending: None, stats: Stats::default(), history: vec![], last: TickSummary::default(),
-            countries_hold: 0, won: false, bankrupt: false, next_id: 1, rivals: vec![], action_log: vec![], in_rival: false,
+            countries_hold: 0, won: false, bankrupt: false, next_id: 1, rivals: vec![], action_log: vec![], market_scouts: 0, in_rival: false,
         };
         s.refresh_unlocks(d);
         s.refresh_market(d);
@@ -218,7 +235,7 @@ impl State {
     /// перестановка Фишера–Йетса на `h64` (без `rand`), чтобы за несколько эпох появлялись все виды.
     pub fn refresh_market(&mut self, d: &GameData) {
         let r = &d.bal.rules;
-        let epoch = self.market_epoch(d);
+        let epoch = self.market_epoch(d).wrapping_add(self.market_scouts.wrapping_mul(10_007));
         self.market.clear();
         for tier in 1..=self.max_tier {
             let kinds: Vec<usize> = d.assets.iter().enumerate().filter(|(_, a)| a.tier == tier).map(|(i, _)| i).collect();
@@ -355,6 +372,48 @@ impl State {
         Ok(q)
     }
 
+    pub fn scout_fee(&self, d: &GameData, tier: u8) -> Result<f64, ActionError> {
+        if !(1..=8).contains(&tier) || !self.tier_open(d, tier) {
+            return Err(ActionError::TierLocked { tier });
+        }
+        let min_p = d.assets.iter().filter(|a| a.tier == tier).map(|a| a.price).fold(f64::INFINITY, f64::min);
+        let base = if min_p.is_finite() { min_p * 0.015 } else { 50.0 };
+        Ok(base.max(50.0))
+    }
+
+    pub fn can_scout(&self, d: &GameData, tier: u8) -> Result<f64, ActionError> {
+        let fee = self.scout_fee(d, tier)?;
+        if fee > self.p.cash + 1e-9 { return Err(ActionError::NotEnoughCash { need: fee - self.p.cash }); }
+        Ok(fee)
+    }
+
+    pub fn quote_reprice(&self, d: &GameData, asset_id: u32) -> Result<RepriceQuote, ActionError> {
+        let a = self.asset(asset_id).ok_or(ActionError::NoSuchAsset)?;
+        if a.loan < 100.0 || a.last_refi.map_or(false, |t| self.t < t + 12) {
+            return Err(ActionError::RefiNotAvailable);
+        }
+        let new_rate = self.loan_rate(d, a.tier);
+        if a.rate - new_rate < 0.005 - 1e-9 {
+            return Err(ActionError::RefiNotAvailable);
+        }
+        let fee = (a.loan * 0.01).max(25.0);
+        let noi = self.noi_calc(d, a);
+        let tr = d.tier(a.tier).tax * self.tax_mult();
+        let old_i = a.loan * a.rate / 12.0;
+        let new_i = a.loan * new_rate / 12.0;
+        let cf_before = noi - old_i - tr * (noi - old_i).max(0.0);
+        let cf_after = noi - new_i - tr * (noi - new_i).max(0.0);
+        let monthly_saved = (cf_after - cf_before).max(0.0);
+        let payback_months = if monthly_saved > 1e-6 { fee / monthly_saved } else { f64::INFINITY };
+        Ok(RepriceQuote { old_rate: a.rate, new_rate, fee, monthly_saved, cf_after, payback_months })
+    }
+
+    pub fn can_reprice(&self, d: &GameData, asset_id: u32) -> Result<RepriceQuote, ActionError> {
+        let q = self.quote_reprice(d, asset_id)?;
+        if q.fee > self.p.cash + 1e-9 { return Err(ActionError::NotEnoughCash { need: q.fee - self.p.cash }); }
+        Ok(q)
+    }
+
     // ---------- действия ----------
     pub fn apply(&mut self, d: &GameData, action: Action) -> Result<Vec<Notice>, ActionError> {
         if self.bankrupt { return Err(ActionError::GameOver); }
@@ -429,6 +488,42 @@ impl State {
                 let net = amt * 0.98; // сбор 2%
                 self.p.cash = clampm(self.p.cash + net);
                 out.push(Notice::Refinanced { asset_id, cash_out: net });
+            }
+            Action::ScoutMarket { tier } => {
+                let fee = self.can_scout(d, tier)?;
+                self.p.cash = clampm((self.p.cash - fee).max(0.0));
+                self.market_scouts = self.market_scouts.wrapping_add(1);
+                let specials: Vec<Listing> = self.market.iter().filter(|l| l.special).cloned().collect();
+                let saved = self.max_tier;
+                let world_tier = saved.max(self.rivals.iter().map(|r| r.max_tier).max().unwrap_or(1));
+                self.max_tier = world_tier;
+                self.refresh_market(d);
+                self.max_tier = saved;
+                for s in specials.into_iter().rev() { self.market.insert(0, s); }
+                out.push(Notice::MarketScouted { tier, fee });
+            }
+            Action::RepriceLoan { asset_id } => {
+                let q = self.can_reprice(d, asset_id)?;
+                self.p.cash = clampm((self.p.cash - q.fee).max(0.0));
+                if self.t < self.ev.loan_discount_until { self.ev.loan_discount_until = 0; }
+                let a = self.assets.iter_mut().find(|a| a.id == asset_id).ok_or(ActionError::NoSuchAsset)?;
+                a.rate = q.new_rate;
+                a.last_refi = Some(self.t);
+                a.last_cf = q.cf_after;
+                out.push(Notice::LoanRepriced { asset_id, new_rate: q.new_rate, monthly_saved: q.monthly_saved, fee: q.fee });
+            }
+            Action::PayLiability { index } => {
+                let (pay, freed, name) = {
+                    let l = self.p.liabilities.get(index).ok_or(ActionError::NoSuchAsset)?;
+                    if l.left == 0 || l.balance < 0.5 { return Err(ActionError::NoCardDebt); }
+                    if l.balance > self.p.cash + 1e-9 { return Err(ActionError::NotEnoughCash { need: l.balance - self.p.cash }); }
+                    (l.balance, l.payment, l.name.clone())
+                };
+                self.p.cash = clampm((self.p.cash - pay).max(0.0));
+                let l = &mut self.p.liabilities[index];
+                l.balance = 0.0;
+                l.left = 0;
+                out.push(Notice::LiabilityPaid { name, amount: pay, payment_freed: freed });
             }
             Action::BuyTrap { trap_id } => {
                 let tr = d.bal.traps.iter().find(|t| t.id == trap_id).ok_or(ActionError::NoSuchAsset)?;

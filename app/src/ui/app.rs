@@ -220,10 +220,11 @@ pub(super) fn listing_noi(d: &GameData, l: &Listing) -> f64 {
 }
 
 fn market_fingerprint(tier: u8, sort: u8, affordable_only: bool, loan_key: u8, s: &State) -> u64 {
-    let mut h = (u64::from(tier) << 17)
+    let mut h = ((u64::from(tier) << 17)
         | (u64::from(sort) << 10)
         | (u64::from(affordable_only) << 9)
-        | u64::from(loan_key);
+        | u64::from(loan_key))
+        ^ (u64::from(s.market_scouts).wrapping_mul(0x9e37_79b9));
     if affordable_only {
         h = h
             .wrapping_mul(0x100000001b3)
@@ -269,6 +270,7 @@ pub(super) enum OppAction {
     SpecialDeal { listing: usize, tier: u8 },
     UpgradeBest { asset_id: u32 },
     RefinanceBest { asset_id: u32 },
+    RepriceBest { asset_id: u32 },
 }
 
 pub(super) enum UiCmd {
@@ -327,8 +329,8 @@ fn input_reaction(g: &Gfx) -> bool {
     if g.clicked {
         return true;
     }
-    const KEYS: [KeyCode; 19] = [
-        KeyCode::N, KeyCode::Escape, KeyCode::Space, KeyCode::F, KeyCode::Tab,
+    const KEYS: [KeyCode; 20] = [
+        KeyCode::N, KeyCode::Escape, KeyCode::Space, KeyCode::F, KeyCode::G, KeyCode::Tab,
         KeyCode::Key1, KeyCode::Key2, KeyCode::Key3, KeyCode::Key4,
         KeyCode::M, KeyCode::P, KeyCode::B, KeyCode::E, KeyCode::L, KeyCode::R, KeyCode::U,
         KeyCode::Enter, KeyCode::Left, KeyCode::Right,
@@ -761,6 +763,24 @@ impl App {
                     self.fx.popup(format!("Карта −{}", money_short(amount)), cash_pos.x + 80.0, cash_pos.y + 30.0, true, false);
                     self.toast(format!("Долг по карте снижен на {}", money(amount)), true);
                 }
+                Notice::MarketScouted { tier, fee } => {
+                    self.audio.play(Sfx::Buy, 0.75);
+                    self.fx.popup(signed(-fee), cash_pos.x + 80.0, cash_pos.y + 30.0, false, false);
+                    self.realtor_line = format!("Поднял связи! Свежие предложения по T{tier} на витрине.");
+                    self.select_listing(None);
+                    self.market_key_cached = None;
+                }
+                Notice::LoanRepriced { new_rate, monthly_saved, fee, .. } => {
+                    self.audio.play(Sfx::Gain, 0.9);
+                    self.fx.popup(signed(-fee), cash_pos.x + 80.0, cash_pos.y + 30.0, false, false);
+                    self.toast(format!("Ставка снижена до {} (поток +{}/мес)", pct(new_rate), money_short(monthly_saved)), true);
+                }
+                Notice::LiabilityPaid { name, amount, payment_freed } => {
+                    self.audio.play(Sfx::Gain, 0.95);
+                    self.fx.burst(cash_pos.x, cash_pos.y, pal::GOLD, 10);
+                    self.fx.popup(signed(-amount), cash_pos.x + 80.0, cash_pos.y + 30.0, false, true);
+                    self.toast(format!("{name}: кредит закрыт! Расходы −{}/мес", money_short(payment_freed)), true);
+                }
                 Notice::TrapBought { cash_spent, trap_id } => {
                     self.audio.play(Sfx::Buy, 1.0);
                     if cash_spent > 0.0 {
@@ -976,9 +996,32 @@ impl App {
             while guard < 4 && self.fast_skip && self.time_runs() {
                 guard += 1;
                 let marks = self.streak_marks();
+                let (had_special, had_card_danger) = {
+                    let s = self.s.as_ref().unwrap();
+                    (
+                        s.market.iter().any(|l| l.special && l.tier <= s.max_tier),
+                        s.p.card > 0.72 * s.card_limit(&self.d).max(1.0),
+                    )
+                };
                 let n = self.s.as_mut().unwrap().tick(&self.d);
                 self.handle(n);
                 self.note_breaks(marks);
+                let (new_special, new_card_danger) = {
+                    let s = self.s.as_ref().unwrap();
+                    (
+                        !had_special && s.market.iter().any(|l| l.special && l.tier <= s.max_tier),
+                        !had_card_danger && s.p.card > 0.72 * s.card_limit(&self.d).max(1.0),
+                    )
+                };
+                if new_special {
+                    self.fast_skip = false;
+                    self.audio.play(Sfx::Lucky, 0.7);
+                    self.toast("Срочная скидка -25% на рынке — промотка остановлена!", true);
+                } else if new_card_danger {
+                    self.fast_skip = false;
+                    self.audio.play(Sfx::Loss, 0.75);
+                    self.toast("Опасный долг по карте (>72% лимита) — промотка остановлена!", false);
+                }
                 self.persist();
             }
         } else {
@@ -1157,6 +1200,16 @@ impl App {
         {
             out.push((OppAction::RefinanceBest { asset_id: aid }, format!("Рефин.+{}", money_short(amt * 0.98)), pal::BLUE));
         }
+        if let Some((saved, aid)) = s.assets.iter()
+            .filter_map(|a| {
+                s.can_reprice(&self.d, a.id).ok()
+                    .filter(|q| q.monthly_saved >= 35.0 && q.payback_months <= 20.0)
+                    .map(|q| (q.monthly_saved, a.id))
+            })
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+        {
+            out.push((OppAction::RepriceBest { asset_id: aid }, format!("Ставка +{}/м", money_short(saved)), pal::BILLS));
+        }
         out.truncate(3);
         out
     }
@@ -1173,7 +1226,7 @@ impl App {
                 self.open_market(Some(tier));
                 self.select_listing(Some(listing));
             }
-            OppAction::UpgradeBest { asset_id } | OppAction::RefinanceBest { asset_id } => {
+            OppAction::UpgradeBest { asset_id } | OppAction::RefinanceBest { asset_id } | OppAction::RepriceBest { asset_id } => {
                 if let Some(s) = &self.s {
                     if let Some(pos) = s.assets.iter().position(|a| a.id == asset_id) {
                         self.board_page = pos / 12;
@@ -1646,13 +1699,26 @@ impl App {
                     if self.s.as_ref().is_some_and(|s| s.can_upgrade(&self.d, id).is_ok()) {
                         self.act(Action::Upgrade { asset_id: id });
                     }
+                } else if is_key_pressed(KeyCode::R) {
+                    let refi_ok = self.s.as_ref().and_then(|s| s.asset(id)).is_some_and(|a| self.s.as_ref().unwrap().refi_amount(&self.d, a) >= 1.0);
+                    if refi_ok {
+                        self.audio.play(Sfx::UiClick, 0.6);
+                        self.inspect_asset = None;
+                        self.refi_confirm = Some(id);
+                        self.overlay_t = now;
+                    } else if self.s.as_ref().is_some_and(|s| s.can_reprice(&self.d, id).is_ok()) {
+                        self.act(Action::RepriceLoan { asset_id: id });
+                    }
                 }
             }
             return;
         }
         if modal || self.sell_confirm.is_some() || self.repay_modal.is_some() || self.refi_confirm.is_some() { return; }
         if self.screen == Screen::Market {
-            if is_key_pressed(KeyCode::Left) {
+            if is_key_pressed(KeyCode::G) && !self.market_traps {
+                let tier = self.market_tier;
+                let _ = self.act(Action::ScoutMarket { tier });
+            } else if is_key_pressed(KeyCode::Left) {
                 self.market_tier = if self.market_tier <= 1 { 8 } else { self.market_tier - 1 };
                 self.market_traps = false;
                 self.sprites.queue_tier(self.market_tier);

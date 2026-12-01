@@ -478,6 +478,25 @@ impl App {
                 } else {
                     g.character(self.sprites.hero_mood(s.p.free, s.p.card > 0.0, false), 728.0, 668.0 + bob, 138.0);
                     g.text_c("Выбирайте с умом", 574.0, 668.0, 15.0, pal::CREAM);
+                    if self.market_tier <= s.max_tier {
+                        let scout = s.can_scout(&self.d, self.market_tier);
+                        let fee = s.scout_fee(&self.d, self.market_tier).unwrap_or(50.0);
+                        if g.cartoon_button(
+                            &format!("Новые лоты · {}", money_short(fee)),
+                            None,
+                            478.0,
+                            548.0,
+                            198.0,
+                            44.0,
+                            scout.is_ok(),
+                            pal::PAPER_WARM,
+                            pal::GOLD,
+                            pal::INK,
+                        ) {
+                            cmds.push(UiCmd::Act(Action::ScoutMarket { tier: self.market_tier }));
+                        }
+                        g.text_c("Поиск у агента (G)", 577.0, 600.0, 12.0, pal::CONCRETE);
+                    }
                 }
 
                 // правая панель расчёта
@@ -704,6 +723,7 @@ impl App {
                     for (c, x) in [("Актив", 20.0), ("Тир", 308.0), ("Ур.", 354.0), ("Стоимость", 412.0), ("Кредит", 514.0), ("Ставка", 614.0), ("ДП / мес", 690.0)] {
                         g.text(c, x, 144.0, 15.0, pal::MUTED);
                     }
+                    g.text("Действия (Shift+Улучш. — сразу)", 796.0, 144.0, 13.0, pal::MUTED);
 
                     let mut filtered: Vec<&rdg_core::model::Owned> = s.assets.iter()
                         .filter(|a| self.port_tier_filter == 0 || a.tier == self.port_tier_filter)
@@ -751,8 +771,12 @@ impl App {
                         let up_lbl = if a.level >= max_lvl { "Флагман" } else { "Улучш." };
                         let up_col = if a.level >= max_lvl { pal::GOLD } else if up_ready { pal::gain_c(cb) } else { pal::BLUE_DARK };
                         if g.button(up_lbl, 796.0, y + 1.0, 104.0, 24.0, !modal_open, up_col) {
-                            cmds.push(UiCmd::PlayClick(0.6));
-                            cmds.push(UiCmd::InspectAsset(a.id));
+                            if up_ready && (is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::RightShift)) {
+                                cmds.push(UiCmd::Act(Action::Upgrade { asset_id: a.id }));
+                            } else {
+                                cmds.push(UiCmd::PlayClick(0.6));
+                                cmds.push(UiCmd::InspectAsset(a.id));
+                            }
                         }
                         let locked = s.t < a.locked_until;
                         if g.button(if locked { "блок" } else { "Продать" }, 906.0, y + 1.0, 96.0, 24.0, !modal_open && !locked, pal::BRICK) {
@@ -872,22 +896,50 @@ impl App {
                     }
                     g.kv_row(668.0, 1244.0, 380.0 + sub_dy, 20.0, "ИТОГО РАСХОДЫ", &money(l.expenses + l.card_interest), pal::CREAM, pal::loss_c(cb));
 
-                    g.cartoon_panel(16.0, 432.0 + sub_dy, 616.0, 180.0, pal::NAVY_DEEP, pal::BLUE);
-                    g.cartoon_panel(648.0, 432.0 + sub_dy, 616.0, 180.0, pal::NAVY_DEEP, pal::BRICK);
-                    g.text("АКТИВЫ", 36.0, 444.0 + sub_dy, 20.0, pal::gain_glow_c(cb));
-                    g.text("ПАССИВЫ", 668.0, 444.0 + sub_dy, 20.0, pal::loss_glow_c(cb));
+                    g.cartoon_panel(16.0, 428.0 + sub_dy, 616.0, 146.0, pal::NAVY_DEEP, pal::BLUE);
+                    g.cartoon_panel(648.0, 428.0 + sub_dy, 616.0, 146.0, pal::NAVY_DEEP, pal::BRICK);
+                    g.text("АКТИВЫ", 36.0, 438.0 + sub_dy, 19.0, pal::gain_glow_c(cb));
+                    g.text("ПАССИВЫ", 668.0, 438.0 + sub_dy, 19.0, pal::loss_glow_c(cb));
                     let carv: f64 = s.p.liabilities.iter().map(|x| x.value).sum();
                     let carb: f64 = s.p.liabilities.iter().map(|x| x.balance).sum();
                     let a_rows = [("Кэш", s.p.cash), ("Недвижимость и бизнес", s.total_asset_value()), ("Машина и вещи", carv)];
                     let p_rows = [("Кредиты по активам", s.total_asset_debt()), ("Кредитная карта", s.p.card), ("Потребкредиты", carb)];
                     for (k, (n, v)) in a_rows.iter().enumerate() {
-                        g.kv_row(36.0, 612.0, 480.0 + sub_dy + k as f32 * 30.0, 18.0, n, &money(*v), pal::CONCRETE, pal::CREAM);
+                        g.kv_row(36.0, 612.0, 470.0 + sub_dy + k as f32 * 28.0, 17.5, n, &money(*v), pal::CONCRETE, pal::CREAM);
                     }
                     for (k, (n, v)) in p_rows.iter().enumerate() {
-                        g.kv_row(668.0, 1244.0, 480.0 + sub_dy + k as f32 * 30.0, 18.0, n, &money(*v), pal::CONCRETE, pal::CREAM);
+                        g.kv_row(668.0, 1244.0, 470.0 + sub_dy + k as f32 * 28.0, 17.5, n, &money(*v), pal::CONCRETE, pal::CREAM);
+                    }
+                    let milestones = [
+                        ("T1 Ларьки", s.stats.first_tier_t[1]),
+                        ("T2 Жильё", s.stats.first_tier_t[2]),
+                        ("T3 Бизнес", s.stats.first_tier_t[3]),
+                        ("Свобода", s.stats.escaped_t),
+                        ("T4 Сети", s.stats.first_tier_t[4]),
+                        ("T5 Заводы", s.stats.first_tier_t[5]),
+                        ("T6 Корп.", s.stats.first_tier_t[6]),
+                        ("T7 Инфра", s.stats.first_tier_t[7]),
+                        ("Победа", s.stats.won_t),
+                    ];
+                    let mut seen_next = false;
+                    for (mi, (lbl, mt)) in milestones.iter().enumerate() {
+                        let mx = 16.0 + mi as f32 * 139.5;
+                        let my = 582.0 + sub_dy;
+                        let is_next = mt.is_none() && !seen_next;
+                        if is_next { seen_next = true; }
+                        let border = if mt.is_some() { pal::GOLD } else if is_next { pal::BLUE } else { pal::PANEL };
+                        let fill = if mt.is_some() { pal::NAVY_HUD } else { pal::INK };
+                        g.cartoon_panel(mx, my, 132.0, 44.0, fill, border);
+                        g.text_c(lbl, mx + 66.0, my + 7.0, 12.0, if mt.is_some() { pal::GOLD } else if is_next { pal::CREAM } else { pal::MUTED });
+                        let st = match mt {
+                            Some(t) => format!("мес. {t}"),
+                            None if is_next => "след. цель".into(),
+                            None => "—".into(),
+                        };
+                        g.text_c(&st, mx + 66.0, my + 24.0, 11.0, if mt.is_some() { pal::gain_glow_c(cb) } else if is_next { pal::BLUE } else { pal::MUTED });
                     }
                     let cf = l.cashflow;
-                    g.text(&format!("ДЕНЕЖНЫЙ ПОТОК: {} в месяц · ЧИСТАЯ СТОИМОСТЬ {}", signed(cf), money(s.net_worth())), 20.0, 630.0, 22.0, pal::signed_c(cf, cb));
+                    g.text(&format!("ДЕНЕЖНЫЙ ПОТОК: {} в месяц · ЧИСТАЯ СТОИМОСТЬ {}", signed(cf), money(s.net_worth())), 20.0, 640.0, 21.0, pal::signed_c(cf, cb));
                     if !s.p.free {
                         g.text(
                             &format!(
@@ -897,8 +949,8 @@ impl App {
                                 signed(l.passive_test - s.lv())
                             ),
                             20.0,
-                            666.0,
-                            18.0,
+                            672.0,
+                            17.0,
                             pal::CONCRETE,
                         );
                     }
@@ -936,13 +988,31 @@ impl App {
                     } else {
                         g.text("Долгов по карте нет — проценты не капают", 36.0, 378.0, 14.0, pal::gain_glow_c(cb));
                     }
-                    if let Some(best) = s.assets.iter().filter(|a| a.loan >= 1.0).max_by(|a, b| a.rate.total_cmp(&b.rate)) {
-                        let nm = self.d.asset_def(&best.kind).map(|d| d.name.as_str()).unwrap_or("");
+                    let best_rep = s.assets.iter()
+                        .filter_map(|a| s.quote_reprice(&self.d, a.id).ok().map(|q| (a, q)))
+                        .max_by(|x, y| x.1.monthly_saved.total_cmp(&y.1.monthly_saved));
+                    if let Some((ra, rq)) = best_rep {
+                        let nm = self.d.asset_def(&ra.kind).map(|d| d.name.as_str()).unwrap_or("");
                         if g.button(
-                            &format!("Погасить дорогой ({} · {})", truncate_str(nm, 12), pct(best.rate)),
+                            &format!("Ставка ниже: {} » {} (+{}/м)", truncate_str(nm, 10), pct(rq.new_rate), money_short(rq.monthly_saved)),
                             640.0,
                             376.0,
-                            380.0,
+                            340.0,
+                            28.0,
+                            s.p.cash >= rq.fee,
+                            pal::gain_c(cb),
+                        ) {
+                            cmds.push(UiCmd::Act(Action::RepriceLoan { asset_id: ra.id }));
+                        }
+                    }
+                    if let Some(best) = s.assets.iter().filter(|a| a.loan >= 1.0).max_by(|a, b| a.rate.total_cmp(&b.rate)) {
+                        let nm = self.d.asset_def(&best.kind).map(|d| d.name.as_str()).unwrap_or("");
+                        let (bx, bw) = if best_rep.is_some() { (990.0, 254.0) } else { (640.0, 380.0) };
+                        if g.button(
+                            &format!("Погасить дорогой ({} · {})", truncate_str(nm, 12), pct(best.rate)),
+                            bx,
+                            376.0,
+                            bw,
                             28.0,
                             s.p.cash >= 1.0,
                             pal::BLUE,
@@ -966,16 +1036,16 @@ impl App {
                             pal::gain_c(cb),
                         );
                     }
-                    let mut y = 482.0 + sub_dy;
+                    let mut y = 482.0;
                     g.text("Потребительские кредиты:", 20.0, y, 20.0, pal::CREAM);
                     y += 32.0;
                     if s.p.liabilities.is_empty() {
                         g.text("нет — так держать", 40.0, y, 18.0, pal::MUTED);
                     }
-                    for l in &s.p.liabilities {
+                    for (idx, l) in s.p.liabilities.iter().enumerate() {
                         g.text(
                             &format!(
-                                "{}: стоимость {}, долг {}, платёж {}/мес, осталось {} мес.",
+                                "{}: стоимость {}, долг {}, платёж {}/мес, ост. {} мес.",
                                 l.name,
                                 money(l.value),
                                 money(l.balance),
@@ -984,10 +1054,23 @@ impl App {
                             ),
                             40.0,
                             y,
-                            18.0,
-                            pal::loss_glow_c(cb),
+                            17.0,
+                            if l.left > 0 { pal::loss_glow_c(cb) } else { pal::gain_glow_c(cb) },
                         );
-                        y += 28.0;
+                        if l.left > 0 && l.balance >= 0.5
+                            && g.button(
+                                &format!("Закрыть за {} (−{}/м)", money_short(l.balance), money_short(l.payment)),
+                                916.0,
+                                y - 3.0,
+                                330.0,
+                                26.0,
+                                s.p.cash >= l.balance,
+                                pal::gain_c(cb),
+                            )
+                        {
+                            cmds.push(UiCmd::Act(Action::PayLiability { index: idx }));
+                        }
+                        y += 30.0;
                     }
                     g.text("Погашение и рефинансирование — на вкладке «Активы» (кнопки у каждого актива).", 20.0, 666.0, 16.0, pal::MUTED);
                 }

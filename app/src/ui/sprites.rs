@@ -30,15 +30,6 @@ pub struct Sprites {
     pub bg_street: Option<Texture2D>,
     pub bg_city: Option<Texture2D>,
     pub bg_market: Option<Texture2D>,
-    pub bld_t1: [Option<Texture2D>; 4],
-    pub bld_t2: [Option<Texture2D>; 4],
-    pub bld_t3: [Option<Texture2D>; 4],
-    pub bld_t4: [Option<Texture2D>; 4],
-    pub bld_t5: [Option<Texture2D>; 4],
-    pub bld_t6: [Option<Texture2D>; 4],
-    pub bld_t7: [Option<Texture2D>; 4],
-    pub bld_t8: [Option<Texture2D>; 4],
-    pub bld_tiers: [Option<Texture2D>; 7], // T2..T8 (fallback)
     pub ic_coin: Option<Texture2D>,
     pub ic_flow: Option<Texture2D>,
     pub ic_expense: Option<Texture2D>,
@@ -547,15 +538,6 @@ impl Sprites {
             bg_street: None,
             bg_city: None,
             bg_market: None,
-            bld_t1: [None, None, None, None],
-            bld_t2: [None, None, None, None],
-            bld_t3: [None, None, None, None],
-            bld_t4: [None, None, None, None],
-            bld_t5: [None, None, None, None],
-            bld_t6: [None, None, None, None],
-            bld_t7: [None, None, None, None],
-            bld_t8: [None, None, None, None],
-            bld_tiers: [None, None, None, None, None, None, None],
             ic_coin: None,
             ic_flow: None,
             ic_expense: None,
@@ -862,7 +844,6 @@ impl Sprites {
                 && !self.atlas_jobs.iter().any(|j| matches!(j.after, AfterAtlas::Tier(x) if x == t))
             {
                 self.tiers_ready[t as usize] = true;
-                self.fill_building_slots();
             }
         }
     }
@@ -919,7 +900,6 @@ impl Sprites {
         // если все имена уже есть — тир готов сразу
         if !self.loose_jobs.iter().any(|j| j.tier == Some(tier)) {
             self.tiers_ready[tier as usize] = true;
-            self.fill_building_slots();
         }
     }
 
@@ -1021,7 +1001,6 @@ impl Sprites {
             let proxy = self.adopt_uv(&tex, src, lw, lh, flat);
             self.apply_frame(&key, proxy);
         }
-        self.fill_building_slots();
         true
     }
 
@@ -1101,94 +1080,6 @@ impl Sprites {
         }
     }
 
-    fn fill_building_slots(&mut self) {
-        let pull = |map: &HashMap<String, Texture2D>, key: &str| map.get(key).cloned();
-        let t1 = [
-            pull(&self.bld_named, "bld_t1_lemonade"),
-            pull(&self.bld_named, "bld_t1_coffee_cart"),
-            pull(&self.bld_named, "bld_t1_donut_kiosk"),
-            pull(&self.bld_named, "bld_t1_scooters"),
-        ];
-        let t2 = [
-            pull(&self.bld_named, "bld_t2_room"),
-            pull(&self.bld_named, "bld_t2_studio"),
-            pull(&self.bld_named, "bld_t2_flat"),
-            pull(&self.bld_named, "bld_t2_shop"),
-        ];
-        let t3 = [
-            pull(&self.bld_named, "bld_t3_cafe"),
-            pull(&self.bld_named, "bld_t3_carwash"),
-            pull(&self.bld_named, "bld_t3_laundry"),
-            pull(&self.bld_named, "bld_t3_hostel"),
-        ];
-        let t4 = [
-            pull(&self.bld_named, "bld_t4_apartments8"),
-            pull(&self.bld_named, "bld_t4_office_floor"),
-            pull(&self.bld_named, "bld_t4_mall"),
-            pull(&self.bld_named, "bld_t4_bakery_chain"),
-        ];
-        let t5 = [
-            pull(&self.bld_named, "bld_t5_packaging"),
-            pull(&self.bld_named, "bld_t5_plastics"),
-            pull(&self.bld_named, "bld_t5_food_plant"),
-            pull(&self.bld_named, "bld_t5_electronics"),
-        ];
-        let t6 = [
-            pull(&self.bld_named, "bld_t6_solar"),
-            pull(&self.bld_named, "bld_t6_seaport"),
-            pull(&self.bld_named, "bld_t6_logistics"),
-            pull(&self.bld_named, "bld_t6_petrochem"),
-        ];
-        let t7 = [
-            pull(&self.bld_named, "bld_t7_bank"),
-            pull(&self.bld_named, "bld_t7_telecom"),
-            pull(&self.bld_named, "bld_t7_airport"),
-            pull(&self.bld_named, "bld_t7_energy"),
-        ];
-        let t8 = [
-            pull(&self.bld_named, "bld_t8_monetia"),
-            pull(&self.bld_named, "bld_t8_groshia"),
-            pull(&self.bld_named, "bld_t8_dukatia"),
-            pull(&self.bld_named, "bld_t8_taleria"),
-        ];
-        let tiers = [
-            pull(&self.bld_named, "bld_t2"),
-            pull(&self.bld_named, "bld_t3"),
-            pull(&self.bld_named, "bld_t4"),
-            pull(&self.bld_named, "bld_t5"),
-            pull(&self.bld_named, "bld_t6"),
-            pull(&self.bld_named, "bld_t7"),
-            pull(&self.bld_named, "bld_t8"),
-        ];
-        for (i, tex) in t1.into_iter().enumerate() {
-            if tex.is_some() { self.bld_t1[i] = tex; }
-        }
-        for (i, tex) in t2.into_iter().enumerate() {
-            if tex.is_some() { self.bld_t2[i] = tex; }
-        }
-        for (i, tex) in t3.into_iter().enumerate() {
-            if tex.is_some() { self.bld_t3[i] = tex; }
-        }
-        for (i, tex) in t4.into_iter().enumerate() {
-            if tex.is_some() { self.bld_t4[i] = tex; }
-        }
-        for (i, tex) in t5.into_iter().enumerate() {
-            if tex.is_some() { self.bld_t5[i] = tex; }
-        }
-        for (i, tex) in t6.into_iter().enumerate() {
-            if tex.is_some() { self.bld_t6[i] = tex; }
-        }
-        for (i, tex) in t7.into_iter().enumerate() {
-            if tex.is_some() { self.bld_t7[i] = tex; }
-        }
-        for (i, tex) in t8.into_iter().enumerate() {
-            if tex.is_some() { self.bld_t8[i] = tex; }
-        }
-        for (i, tex) in tiers.into_iter().enumerate() {
-            if tex.is_some() { self.bld_tiers[i] = tex; }
-        }
-    }
-
     pub fn hero_mood(&self, free: bool, worried: bool, bankrupt: bool) -> Option<&Texture2D> {
         if bankrupt {
             self.hero_bankrupt.as_ref().or(self.hero_front.as_ref())
@@ -1212,7 +1103,7 @@ impl Sprites {
         self.building_of(kind, "", tier)
     }
 
-    /// Сначала поле `sprite` из каталога, затем id вида, затем прежний match / силуэт тира.
+    /// Сначала поле `sprite` из каталога, затем id вида, затем силуэт тира.
     pub fn building_of(&self, kind: &str, sprite: &str, tier: u8) -> Option<&Texture2D> {
         if !sprite.is_empty() {
             if let Some(t) = self.bld_named.get(sprite) {
@@ -1222,47 +1113,17 @@ impl Sprites {
         if let Some(t) = self.bld_named.get(kind) {
             return Some(t);
         }
-        match kind {
-            "t1_lemonade" => self.bld_t1[0].as_ref(),
-            "t1_coffee_cart" => self.bld_t1[1].as_ref(),
-            "t1_donut_kiosk" => self.bld_t1[2].as_ref(),
-            "t1_scooters" => self.bld_t1[3].as_ref(),
-            "t2_room" => self.bld_t2[0].as_ref().or(self.bld_tiers[0].as_ref()),
-            "t2_studio" => self.bld_t2[1].as_ref().or(self.bld_tiers[0].as_ref()),
-            "t2_flat" => self.bld_t2[2].as_ref().or(self.bld_tiers[0].as_ref()),
-            "t2_shop" => self.bld_t2[3].as_ref().or(self.bld_tiers[0].as_ref()),
-            "t3_cafe" => self.bld_t3[0].as_ref().or(self.bld_tiers[1].as_ref()),
-            "t3_carwash" => self.bld_t3[1].as_ref().or(self.bld_tiers[1].as_ref()),
-            "t3_laundry" => self.bld_t3[2].as_ref().or(self.bld_tiers[1].as_ref()),
-            "t3_hostel" => self.bld_t3[3].as_ref().or(self.bld_tiers[1].as_ref()),
-            "t4_apartments8" => self.bld_t4[0].as_ref().or(self.bld_tiers[2].as_ref()),
-            "t4_office_floor" => self.bld_t4[1].as_ref().or(self.bld_tiers[2].as_ref()),
-            "t4_mall" => self.bld_t4[2].as_ref().or(self.bld_tiers[2].as_ref()),
-            "t4_bakery_chain" => self.bld_t4[3].as_ref().or(self.bld_tiers[2].as_ref()),
-            "t5_packaging" => self.bld_t5[0].as_ref().or(self.bld_tiers[3].as_ref()),
-            "t5_plastics" => self.bld_t5[1].as_ref().or(self.bld_tiers[3].as_ref()),
-            "t5_food_plant" => self.bld_t5[2].as_ref().or(self.bld_tiers[3].as_ref()),
-            "t5_electronics" => self.bld_t5[3].as_ref().or(self.bld_tiers[3].as_ref()),
-            "t6_solar" => self.bld_t6[0].as_ref().or(self.bld_tiers[4].as_ref()),
-            "t6_seaport" => self.bld_t6[1].as_ref().or(self.bld_tiers[4].as_ref()),
-            "t6_logistics" => self.bld_t6[2].as_ref().or(self.bld_tiers[4].as_ref()),
-            "t6_petrochem" => self.bld_t6[3].as_ref().or(self.bld_tiers[4].as_ref()),
-            "t7_bank" => self.bld_t7[0].as_ref().or(self.bld_tiers[5].as_ref()),
-            "t7_telecom" => self.bld_t7[1].as_ref().or(self.bld_tiers[5].as_ref()),
-            "t7_airport" => self.bld_t7[2].as_ref().or(self.bld_tiers[5].as_ref()),
-            "t7_energy" => self.bld_t7[3].as_ref().or(self.bld_tiers[5].as_ref()),
-            "t8_monetia" => self.bld_t8[0].as_ref().or(self.bld_tiers[6].as_ref()),
-            "t8_groshia" => self.bld_t8[1].as_ref().or(self.bld_tiers[6].as_ref()),
-            "t8_dukatia" => self.bld_t8[2].as_ref().or(self.bld_tiers[6].as_ref()),
-            "t8_taleria" => self.bld_t8[3].as_ref().or(self.bld_tiers[6].as_ref()),
-            _ => {
-                if (2..=8).contains(&tier) {
-                    self.bld_tiers[(tier - 2) as usize].as_ref()
-                } else {
-                    self.bld_t1[0].as_ref()
-                }
-            }
-        }
+        let fb = match tier {
+            2 => "bld_t2",
+            3 => "bld_t3",
+            4 => "bld_t4",
+            5 => "bld_t5",
+            6 => "bld_t6",
+            7 => "bld_t7",
+            8 => "bld_t8",
+            _ => "bld_t1_lemonade",
+        };
+        self.bld_named.get(fb)
     }
 }
 

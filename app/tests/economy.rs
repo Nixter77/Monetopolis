@@ -599,6 +599,9 @@ fn replay_all_actions_fnv_stable() {
             Action::Refinance { .. } => "Refinance",
             Action::Repay { .. } => "Repay",
             Action::PayCard { .. } => "PayCard",
+            Action::ScoutMarket { .. } => "ScoutMarket",
+            Action::RepriceLoan { .. } => "RepriceLoan",
+            Action::PayLiability { .. } => "PayLiability",
             Action::Sell { .. } => "Sell",
             Action::ResolveEvent { .. } => "ResolveEvent",
             Action::BuyTrap { .. } => "BuyTrap",
@@ -705,4 +708,137 @@ fn pay_card_reduces_debt_and_replays_cleanly() {
     let json = rdg_core::save::to_string(&s);
     let loaded = rdg_core::save::from_str(&json).expect("reload");
     assert_eq!(loaded, s);
+}
+
+#[test]
+fn scout_market_refreshes_listings_preserves_specials_and_replays() {
+    let mut d = data();
+    for e in &mut d.events { e.prob = 0.0; }
+    let mut s = State::new(&d, "teacher", 31);
+    s.p.cash = 10_000.0;
+    s.max_tier = 2;
+    s.refresh_market(&d);
+    s.market.insert(0, Listing { kind: "t2_studio".into(), tier: 2, ask: 30_000.0, market_value: 40_000.0, quality: 1.0, lock: 6, special: true });
+    let before_regular: Vec<Listing> = s.market.iter().filter(|l| !l.special).cloned().collect();
+    let expected_fee = (d.assets.iter().filter(|a| a.tier == 2).map(|a| a.price).fold(f64::INFINITY, f64::min) * 0.015).max(50.0);
+    let fee = s.can_scout(&d, 2).expect("can scout T2");
+    assert!((fee - expected_fee).abs() < 1e-9, "ожидали {expected_fee}, получили {fee}");
+    assert_eq!(s.can_scout(&d, 4), Err(ActionError::TierLocked { tier: 4 }));
+
+    let n = s.apply(&d, Action::ScoutMarket { tier: 2 }).expect("scout ok");
+    assert_eq!(n, vec![Notice::MarketScouted { tier: 2, fee }]);
+    assert_eq!(s.market_scouts, 1);
+    assert!((s.p.cash - (10_000.0 - fee)).abs() < 1e-9);
+    assert!(s.market[0].special && s.market[0].kind == "t2_studio", "спецпредложение сохранилось");
+    let after_regular: Vec<Listing> = s.market.iter().filter(|l| !l.special).cloned().collect();
+    assert_ne!(before_regular, after_regular, "обычные лоты обновились");
+
+    // Экспорт и импорт восстанавливают ту же обновлённую витрину через market_scouts
+    let code = rdg_core::save::export_code(&s);
+    let imported = rdg_core::save::import_code(&code).expect("import");
+    assert_eq!(imported.market_scouts, 1);
+    assert_eq!(imported.market, s.market);
+
+    // Реплей с Action::ScoutMarket работает детерминированно на чистом старте
+    let mut r = State::new(&d, "teacher", 33);
+    r.apply(&d, Action::ScoutMarket { tier: 1 }).unwrap();
+    r.tick(&d);
+    if r.pending.as_ref().map_or(false, |p| !p.needs_choice) { r.pending = None; }
+    let mut replay = State::replay(&d, "teacher", 33, 0, r.t, &r.action_log).unwrap();
+    if replay.pending.as_ref().map_or(false, |p| !p.needs_choice) { replay.pending = None; }
+    assert_eq!(r, replay);
+    assert_eq!(replay.market_scouts, 1);
+}
+
+#[test]
+fn reprice_loan_lowers_rate_and_replays() {
+    let mut d = data();
+    for e in &mut d.events { e.prob = 0.0; }
+    let mut s = State::new(&d, "teacher", 41);
+    s.p.cash = 100_000.0;
+    s.max_tier = 2;
+    s.m.base = 0.08;
+    let i = put_listing(&mut s, "t2_studio", 2, 48_000.0);
+    s.apply(&d, Action::Buy { listing: i, loan_frac: 1.0 }).unwrap();
+    let aid = s.assets[0].id;
+    assert_eq!(s.quote_reprice(&d, aid), Err(ActionError::RefiNotAvailable));
+
+    // Снижаем ключевую ставку на 4 п.п.
+    s.m.base = 0.04;
+    let q = s.quote_reprice(&d, aid).expect("reprice quote");
+    assert!((q.old_rate - 0.115).abs() < 1e-6);
+    assert!((q.new_rate - 0.075).abs() < 1e-6);
+    assert!(q.monthly_saved > 50.0);
+    let n = s.apply(&d, Action::RepriceLoan { asset_id: aid }).expect("reprice ok");
+    assert!(matches!(n.as_slice(), [Notice::LoanRepriced { asset_id, .. }] if *asset_id == aid));
+    assert!((s.asset(aid).unwrap().rate - 0.075).abs() < 1e-6);
+    assert_eq!(s.asset(aid).unwrap().last_refi, Some(0));
+    s.m.base = 0.02;
+    assert_eq!(s.quote_reprice(&d, aid), Err(ActionError::RefiNotAvailable));
+
+    // Полный реплей с естественным снижением ставки (от повышенного base_start)
+    let mut dd = d.clone();
+    dd.bal.macro_.base_start = 0.095;
+    let mut r = State::new(&dd, "engineer", 41);
+    let mut repriced = false;
+    let cfg = BotCfg::default();
+    for _ in 0..240 {
+        bot::act(&mut r, &dd, &cfg);
+        if !repriced {
+            if let Some(id) = r.assets.iter().find(|a| r.can_reprice(&dd, a.id).is_ok()).map(|a| a.id) {
+                r.apply(&dd, Action::RepriceLoan { asset_id: id }).unwrap();
+                repriced = true;
+            }
+        }
+        r.tick(&dd);
+        if repriced && r.t > 120 { break; }
+    }
+    assert!(repriced, "в партии с высокой стартовой ставкой должен сработать RepriceLoan");
+    let replayed = State::replay(&dd, "engineer", 41, 0, r.t, &r.action_log).expect("replay");
+    assert_eq!(r, replayed);
+}
+
+#[test]
+fn pay_liability_eliminates_monthly_payment_and_replays() {
+    let mut d = data();
+    for e in &mut d.events { e.prob = 0.0; }
+    let mut s = State::new(&d, "teacher", 51);
+    s.apply(&d, Action::BuyTrap { trap_id: "car".into() }).unwrap();
+    s.tick(&d);
+    s.p.cash = 50_000.0;
+    let lv_before = s.lv();
+    let pay = s.p.liabilities[0].payment;
+    let bal = s.p.liabilities[0].balance;
+    assert!(bal > 20_000.0);
+
+    let n = s.apply(&d, Action::PayLiability { index: 0 }).expect("pay liability");
+    assert!(matches!(n.as_slice(), [Notice::LiabilityPaid { amount, payment_freed, .. }] if (*amount - bal).abs() < 1e-6 && (*payment_freed - pay).abs() < 1e-6));
+    assert_eq!(s.p.liabilities[0].balance, 0.0);
+    assert_eq!(s.p.liabilities[0].left, 0);
+    assert!((s.lv() - (lv_before - pay)).abs() < 1e-6);
+    assert_eq!(s.apply(&d, Action::PayLiability { index: 0 }), Err(ActionError::NoCardDebt));
+
+    // Реальный прогон с покупкой машины и досрочным закрытием в реплее
+    let mut r = State::new(&d, "engineer", 51);
+    let cfg = BotCfg::default();
+    let mut bought = false;
+    let mut paid = false;
+    for _ in 0..240 {
+        if r.t < 45 || r.pending.as_ref().map_or(false, |p| p.needs_choice) {
+            bot::act(&mut r, &d, &cfg);
+        }
+        if !bought && r.t >= 5 {
+            r.apply(&d, Action::BuyTrap { trap_id: "car".into() }).unwrap();
+            bought = true;
+        } else if bought && !paid && r.apply(&d, Action::PayLiability { index: 0 }).is_ok() {
+            paid = true;
+        }
+        r.tick(&d);
+        if paid && r.t >= 90 { break; }
+    }
+    if r.pending.as_ref().map_or(false, |p| !p.needs_choice) { r.pending = None; }
+    assert!(paid, "должен закрыть автокредит в реальном прогоне");
+    let mut replayed = State::replay(&d, "engineer", 51, 0, r.t, &r.action_log).expect("replay");
+    if replayed.pending.as_ref().map_or(false, |p| !p.needs_choice) { replayed.pending = None; }
+    assert_eq!(r, replayed);
 }
