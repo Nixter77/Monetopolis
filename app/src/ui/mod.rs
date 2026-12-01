@@ -58,15 +58,23 @@ pub mod pal {
 
 /// Преобразование логических координат в экранные.
 #[derive(Clone, Copy)]
-pub struct View { pub s: f32, pub ox: f32, pub oy: f32 }
+pub struct View { pub s: f32, pub ox: f32, pub oy: f32, pub dpi: f32 }
 
 impl View {
     pub fn current() -> View {
         let (sw, sh) = (screen_width(), screen_height());
         let s = (sw / W).min(sh / H).max(0.0001);
-        View { s, ox: (sw - W * s) * 0.5, oy: (sh - H * s) * 0.5 }
+        View { s, ox: (sw - W * s) * 0.5, oy: (sh - H * s) * 0.5, dpi: screen_dpi_scale() }
     }
     pub fn mouse(&self) -> Vec2 { let (x, y) = mouse_position(); vec2((x - self.ox) / self.s, (y - self.oy) / self.s) }
+}
+
+/// Обрезает строку не более чем до `max_chars` символов без аллокаций в куче.
+pub fn truncate_str(s: &str, max_chars: usize) -> &str {
+    match s.char_indices().nth(max_chars) {
+        Some((idx, _)) => &s[..idx],
+        None => s,
+    }
 }
 
 pub struct Gfx {
@@ -114,25 +122,37 @@ impl Gfx {
             for (cx, cy) in [(x + r, y + r), (x + w - r, y + r), (x + r, y + h - r), (x + w - r, y + h - r)] { self.circle(cx, cy, r, fill); }
             return;
         }
-        // Неперекрывающиеся прямоугольники и четверть-круги: ноль артефактов при alpha < 1.0
+        // Неперекрывающиеся прямоугольники и четверть-круги по LUT: ноль тригонометрии и артефактов при alpha < 1.0
+        if r <= 2.5 {
+            self.rect(x, y, w, h, fill);
+            return;
+        }
+        const ARC4: [(f32, f32); 5] = [
+            (1.0, 0.0),
+            (0.9238795, 0.38268343),
+            (0.70710677, 0.70710677),
+            (0.38268343, 0.9238795),
+            (0.0, 1.0),
+        ];
         self.rect(x + r, y, w - 2.0 * r, h, fill);
         self.rect(x, y + r, r, h - 2.0 * r, fill);
         self.rect(x + w - r, y + r, r, h - 2.0 * r, fill);
         let corners = [
-            (x + r, y + r, std::f32::consts::PI, std::f32::consts::PI * 1.5),
-            (x + w - r, y + r, std::f32::consts::PI * 1.5, std::f32::consts::TAU),
-            (x + w - r, y + h - r, 0.0, std::f32::consts::FRAC_PI_2),
-            (x + r, y + h - r, std::f32::consts::FRAC_PI_2, std::f32::consts::PI),
+            (x + r, y + r, -1.0f32, -1.0f32, true),
+            (x + w - r, y + r, 1.0, -1.0, false),
+            (x + w - r, y + h - r, 1.0, 1.0, true),
+            (x + r, y + h - r, -1.0, 1.0, false),
         ];
-        for (cx, cy, a0, a1) in corners {
-            let steps = 5;
-            for s in 0..steps {
-                let t0 = a0 + (a1 - a0) * (s as f32 / steps as f32);
-                let t1 = a0 + (a1 - a0) * ((s + 1) as f32 / steps as f32);
+        for (cx, cy, sx, sy, straight) in corners {
+            for s in 0..4 {
+                let (u0, v0) = ARC4[s];
+                let (u1, v1) = ARC4[s + 1];
+                let (dx0, dy0) = if straight { (u0 * sx, v0 * sy) } else { (v0 * sx, u0 * sy) };
+                let (dx1, dy1) = if straight { (u1 * sx, v1 * sy) } else { (v1 * sx, u1 * sy) };
                 self.tri(
                     vec2(cx, cy),
-                    vec2(cx + t0.cos() * r, cy + t0.sin() * r),
-                    vec2(cx + t1.cos() * r, cy + t1.sin() * r),
+                    vec2(cx + dx0 * r, cy + dy0 * r),
+                    vec2(cx + dx1 * r, cy + dy1 * r),
                     fill,
                 );
             }
@@ -241,17 +261,21 @@ impl Gfx {
     }
 
     pub fn text_w(&self, s: &str, size: f32) -> f32 {
-        let (fs, sc) = text_raster(size, self.v.s, screen_dpi_scale());
+        let (fs, sc) = text_raster(size, self.v.s, self.v.dpi);
         measure_text(s, Some(&self.font), fs, sc).width / self.v.s
     }
 
     /// Текст: (x, y) — левый верхний угол строки. Растр — только из прогретого набора кеглей.
     pub fn text(&self, s: &str, x: f32, y: f32, size: f32, c: Color) {
-        let (fs, sc) = text_raster(size, self.v.s, screen_dpi_scale());
+        let (fs, sc) = text_raster(size, self.v.s, self.v.dpi);
         draw_text_ex(s, self.tx(x), self.ty(y + size * 0.82), TextParams { font: Some(&self.font), font_size: fs, font_scale: sc, color: c, ..Default::default() });
     }
     pub fn text_c(&self, s: &str, cx: f32, y: f32, size: f32, c: Color) { let w = self.text_w(s, size); self.text(s, cx - w / 2.0, y, size, c); }
     pub fn text_r(&self, s: &str, rx: f32, y: f32, size: f32, c: Color) { let w = self.text_w(s, size); self.text(s, rx - w, y, size, c); }
+    pub fn kv_row(&self, xl: f32, xr: f32, y: f32, size: f32, k: &str, v: &str, kc: Color, vc: Color) {
+        self.text(k, xl, y, size, kc);
+        self.text_r(v, xr, y, size, vc);
+    }
 
     /// Текст с чёткой мультяшной обводкой.
     pub fn text_outlined(&self, s: &str, x: f32, y: f32, size: f32, c: Color, outline: Color) {
@@ -355,7 +379,7 @@ pub const FONT_WARM_SIZES: &[u16] = &[
 ];
 
 /// Начиная с этого кегля — только заголовки: кириллица, цифры и простая пунктуация.
-pub const FONT_WARM_BIG_MIN: u16 = 36;
+pub const FONT_WARM_BIG_MIN: u16 = 40;
 
 /// Глифы, которые реально встречаются в UI и данных: кириллица, латиница, цифры, знаки (T1…T8, 8×, «»).
 pub const FONT_WARM_SAMPLE: &str = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,+-−×$%/:·•—…«»()!#;<=>?[]_{}~§–∞";
@@ -392,7 +416,7 @@ pub fn warmup_font(font: &Font, _v: View, _sizes: &[u16]) {
     // Все физические корзины, от крупных к мелким. measure_text сам умножит на DPI.
     for &phys in FONT_PHYS_SIZES.iter().rev() {
         let fs = (phys as f32 / dpi).round().max(1.0) as u16;
-        let sample = if phys >= 40 { FONT_WARM_SAMPLE_BIG } else { FONT_WARM_SAMPLE };
+        let sample = if phys >= FONT_WARM_BIG_MIN { FONT_WARM_SAMPLE_BIG } else { FONT_WARM_SAMPLE };
         let _ = measure_text(sample, Some(font), fs, 1.0);
     }
 }
@@ -451,5 +475,16 @@ mod font_warm_tests {
         for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789T8×!#;<=>?[]_{}~§–∞«»".chars() {
             assert!(FONT_WARM_SAMPLE.contains(c), "в прогреве нет глифа {c:?}");
         }
+    }
+
+    #[test]
+    fn truncate_str_handles_empty_ascii_and_cyrillic() {
+        assert_eq!(truncate_str("", 5), "");
+        assert_eq!(truncate_str("abc", 0), "");
+        assert_eq!(truncate_str("abc", 3), "abc");
+        assert_eq!(truncate_str("abcde", 3), "abc");
+        assert_eq!(truncate_str("Монетополис", 6), "Монето");
+        assert_eq!(truncate_str("Монетополис", 11), "Монетополис");
+        assert_eq!(truncate_str("Монетополис", 20), "Монетополис");
     }
 }

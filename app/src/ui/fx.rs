@@ -150,6 +150,19 @@ fn popup_scale(age: f32) -> f32 {
     }
 }
 
+/// Плавное всплытие модального окна за 140 мс: `(alpha, dy)`. После 0.14 с ровно `(1.0, 0.0)`.
+pub fn modal_pop(age: f32) -> (f32, f32) {
+    if age <= 0.0 {
+        (0.0, 12.0)
+    } else if age < 0.14 {
+        let u = (age / 0.14).clamp(0.0, 1.0);
+        let e = 1.0 - (1.0 - u).powi(3);
+        (e, 12.0 * (1.0 - e))
+    } else {
+        (1.0, 0.0)
+    }
+}
+
 fn fancy(quality: u8) -> bool {
     quality != 0
 }
@@ -404,6 +417,13 @@ impl Fx {
                 Color { a: ray_a, ..pal::GOLD },
             );
         }
+        // Мягкие блики на горизонте/пруду
+        for i in 0..3 {
+            let phase = ((now * 1.4 + i as f64 * 1.9).sin() as f32 * 0.5 + 0.5).clamp(0.0, 1.0);
+            let sx = 760.0 + i as f32 * 56.0 + (now as f32 * 6.0 + i as f32 * 2.0).sin() * 6.0;
+            let sy = 178.0 + (i % 2) as f32 * 9.0;
+            g.rect(sx, sy, 14.0 + phase * 12.0, 2.0, Color { a: 0.14 + 0.18 * phase, ..pal::CREAM });
+        }
         let season = (month % 12) as u8;
         for i in 0..8 {
             let seed_x = 210.0 + ((i * 97) % 740) as f32;
@@ -451,8 +471,11 @@ impl Fx {
                 let vip = max_tier >= 6 && ci == 0;
                 let body = if vip { pal::GOLD } else if (ri + ci) % 2 == 0 { pal::BLUE } else { pal::BRICK };
                 let w = if vip { 22.0 } else { 16.0 };
-                g.panel_r(cx - w * 0.5, ry - 6.0, w, 7.0, 3.0, Color { a: 0.88 * edge_a, ..body });
-                g.rect(cx - w * 0.25, ry - 9.5, w * 0.5, 4.0, Color { a: 0.82 * edge_a, ..pal::PAPER });
+                let a88 = 0.88 * edge_a;
+                g.panel_r(cx - w * 0.5, ry - 6.0, w, 7.0, 3.0, Color { a: a88, ..body });
+                g.rect(cx - w * 0.25, ry - 9.5, w * 0.5, 4.0, Color { a: 0.86 * edge_a, ..if vip { pal::CREAM } else { pal::PAPER } });
+                let fx = if dir > 0.0 { cx + w * 0.5 - 2.0 } else { cx - w * 0.5 - 1.0 };
+                g.rect(fx, ry - 4.5, 3.0, 2.5, Color { a: 0.92 * edge_a, ..if vip { pal::GOLD } else { pal::CREAM } });
                 g.circle(cx - w * 0.28, ry + 1.0, 2.0, Color { a: 0.9 * edge_a, ..pal::INK });
                 g.circle(cx + w * 0.28, ry + 1.0, 2.0, Color { a: 0.9 * edge_a, ..pal::INK });
             }
@@ -632,9 +655,19 @@ impl Fx {
 #[cfg(test)]
 mod tests {
     use super::{
-        cover_on, dust_count, popup_scale, rain_coin_count, CONTACT_SHADOW_A, DUST_FULL,
+        cover_on, dust_count, modal_pop, popup_scale, rain_coin_count, CONTACT_SHADOW_A, DUST_FULL,
         RAIN_COINS_FULL, TRANSITION_SEC,
     };
+
+    #[test]
+    fn modal_pop_settles_cleanly_at_140ms() {
+        assert_eq!(modal_pop(-0.1), (0.0, 12.0));
+        let (a_mid, dy_mid) = modal_pop(0.07);
+        assert!(a_mid > 0.5 && a_mid < 1.0, "alpha {a_mid}");
+        assert!(dy_mid > 0.0 && dy_mid < 6.0, "dy {dy_mid}");
+        assert_eq!(modal_pop(0.14), (1.0, 0.0));
+        assert_eq!(modal_pop(1.5), (1.0, 0.0));
+    }
 
     #[test]
     fn popup_scale_lands_on_one_without_a_jump() {
