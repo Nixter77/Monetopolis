@@ -4,8 +4,9 @@
    wasm и /assets — условный запрос по ETag / Last-Modified: 304 — кэш, офлайн — кэш.
    /assets режется LRU (ASSET_LIMIT), wasm в кэше не больше одного.
    ?nosw=1 в адресе документа или в Referer — этот обработчик не вызывает respondWith. */
-var CACHE = "monetopolis-shell-v3-b4e704bb92e4";
-var ASSET_LIMIT = 24;
+var CACHE = "monetopolis-shell-v3-1613ce7e5153";
+var ASSET_LIMIT = 64;
+var lruQueue = Promise.resolve();
 var ASSET_INDEX = "./rdg-asset-lru";
 var SHELL = [
   "./",
@@ -90,24 +91,28 @@ async function networkFirst(request) {
 }
 
 
-async function rememberAsset(cache, url) {
-  var list = [];
-  try {
-    var saved = await cache.match(ASSET_INDEX);
-    if (saved) list = JSON.parse(await saved.text());
-  } catch (e) { list = []; }
-  if (!Array.isArray(list)) list = [];
-  list = list.filter(function (item) { return item !== url; });
-  list.push(url);
-  while (list.length > ASSET_LIMIT) {
-    var drop = list.shift();
-    try { await cache.delete(drop); } catch (e) {}
-  }
-  try {
-    await cache.put(ASSET_INDEX, new Response(JSON.stringify(list), {
-      headers: { "Content-Type": "application/json" }
-    }));
-  } catch (e) {}
+function rememberAsset(cache, url) {
+  var task = lruQueue.then(async function () {
+    var list = [];
+    try {
+      var saved = await cache.match(ASSET_INDEX);
+      if (saved) list = JSON.parse(await saved.text());
+    } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    list = list.filter(function (item) { return item !== url; });
+    list.push(url);
+    while (list.length > ASSET_LIMIT) {
+      var drop = list.shift();
+      try { await cache.delete(drop); } catch (e) {}
+    }
+    try {
+      await cache.put(ASSET_INDEX, new Response(JSON.stringify(list), {
+        headers: { "Content-Type": "application/json" }
+      }));
+    } catch (e) {}
+  });
+  lruQueue = task.catch(function () {});
+  return task;
 }
 
 async function keepOneWasm(cache, url) {

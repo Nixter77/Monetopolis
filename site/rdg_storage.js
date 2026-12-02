@@ -15,10 +15,10 @@
   function storageSet(k, v) {
     delete stash[k];
     if (lsOk) {
-      try { localStorage.setItem(k, v); return true; } catch (e) { lsOk = false; console.warn("rdg_storage_set", e); }
+      try { localStorage.setItem(k, v); delete mem[k]; return true; } catch (e) { console.warn("rdg_storage_set", e); }
     }
     mem[k] = v;
-    return true;
+    return false;
   }
   function flushStash() {
     var k;
@@ -29,16 +29,18 @@
     stash = {};
   }
   function storageGet(k) {
+    if (Object.prototype.hasOwnProperty.call(mem, k)) return mem[k];
     if (lsOk) {
       try { return localStorage.getItem(k); } catch (e) { lsOk = false; console.warn("rdg_storage_get", e); }
     }
-    return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+    return null;
   }
   function storageRemove(k) {
+    delete stash[k];
+    delete mem[k];
     if (lsOk) {
       try { localStorage.removeItem(k); } catch (e) {}
     }
-    delete mem[k];
   }
 
   function register_plugin(importObject) {

@@ -85,11 +85,13 @@ pub fn act_seeded(s: &mut State, d: &GameData, cfg: &BotCfg, actor: u64) -> bool
     for i in order {
         let tier = s.market[i].tier;
         if !s.tier_open(d, tier) { continue; }
+        if tier == 8 && s.countries() >= d.bal.rules.max_countries { continue; }
         let Ok(q) = s.quote_buy(d, i, frac) else { continue };
         if q.cash_needed + reserve > s.p.cash { continue; }
         if s.assets.len() >= s.slots(d) {
-            // продать самый мелкий (если он ниже тиром и не заблокирован)
-            let smallest = s.assets.iter().filter(|a| a.tier < tier && s.t >= a.locked_until)
+            // продать самый мелкий (если он ниже тиром, не заблокирован и сделка пройдёт по DSR/кэшу)
+            let smallest = s.assets.iter()
+                .filter(|a| a.tier < tier && s.t >= a.locked_until && s.can_trade_in(d, a.id, i, frac).is_ok())
                 .min_by(|a, b| a.tier.cmp(&b.tier).then(a.value.total_cmp(&b.value))).map(|a| a.id);
             match smallest { Some(id) => { let _ = s.apply(d, Action::Sell { asset_id: id }); } None => continue }
             // после продажи индексы рынка не меняются

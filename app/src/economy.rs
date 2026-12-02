@@ -661,11 +661,22 @@ impl State {
                 out.push(Notice::Upgraded { asset_id, new_level: q.to_level, cost: q.cost, value_after: q.value_after });
             }
             Action::Repay { asset_id, amount } => {
+                if !amount.is_finite() || amount <= 0.0 {
+                    return Err(ActionError::NotEnoughCash { need: 1.0 });
+                }
                 let cash = self.p.cash;
-                let a = self.assets.iter_mut().find(|a| a.id == asset_id).ok_or(ActionError::NoSuchAsset)?;
-                let pay = amount.min(a.loan).min(cash).max(0.0);
-                a.loan -= pay; if a.loan < 0.5 { a.loan = 0.0; }
-                self.p.cash -= pay;
+                let i = self.assets.iter().position(|a| a.id == asset_id).ok_or(ActionError::NoSuchAsset)?;
+                let pay = amount.min(self.assets[i].loan).min(cash).max(0.0);
+                if pay < 0.5 {
+                    return Err(ActionError::NotEnoughCash { need: (1.0 - cash).max(1.0) });
+                }
+                self.assets[i].loan -= pay;
+                if self.assets[i].loan < 0.5 { self.assets[i].loan = 0.0; }
+                self.p.cash = clampm((self.p.cash - pay).max(0.0));
+                let noi = self.noi_calc(d, &self.assets[i]);
+                let interest = self.assets[i].loan * self.assets[i].rate / 12.0;
+                let tr = d.tier(self.assets[i].tier).tax * self.tax_mult();
+                self.assets[i].last_cf = noi - interest - tr * (noi - interest).max(0.0);
                 out.push(Notice::Repaid { asset_id, amount: pay });
             }
             Action::PayCard { amount } => {
@@ -684,8 +695,13 @@ impl State {
                 let amt = self.refi_amount(d, &self.assets[i]);
                 if amt < 1.0 { return Err(ActionError::RefiNotAvailable); }
                 let rate = self.loan_rate(d, self.assets[i].tier);
-                let a = &mut self.assets[i];
-                a.loan += amt; a.rate = rate; a.last_refi = Some(self.t);
+                self.assets[i].loan += amt;
+                self.assets[i].rate = rate;
+                self.assets[i].last_refi = Some(self.t);
+                let noi = self.noi_calc(d, &self.assets[i]);
+                let interest = self.assets[i].loan * self.assets[i].rate / 12.0;
+                let tr = d.tier(self.assets[i].tier).tax * self.tax_mult();
+                self.assets[i].last_cf = noi - interest - tr * (noi - interest).max(0.0);
                 let net = amt * 0.98; // сбор 2%
                 self.p.cash = clampm(self.p.cash + net);
                 out.push(Notice::Refinanced { asset_id, cash_out: net });
@@ -896,8 +912,10 @@ impl State {
     }
 
     // ---------- события ----------
-    fn pick_target(&self, filter: &crate::data::Filter, salt: u64) -> Option<u32> {
-        let ids: Vec<u32> = self.assets.iter().filter(|a| filter.tiers.is_empty() || filter.tiers.contains(&a.tier)).map(|a| a.id).collect();
+    fn pick_target(&self, d: &GameData, filter: &crate::data::Filter, salt: u64) -> Option<u32> {
+        let ids: Vec<u32> = self.assets.iter()
+            .filter(|a| d.asset_def(&a.kind).map_or(filter.tiers.is_empty() || filter.tiers.contains(&a.tier), |def| filter.matches(def)))
+            .map(|a| a.id).collect();
         if ids.is_empty() { return None; }
         Some(ids[(rng::h64(self.seed, self.t, salt, rng::K_EVENT_PICK) % ids.len() as u64) as usize])
     }
@@ -906,7 +924,7 @@ impl State {
         match e.phase { Phase::Rat if self.p.free => return false, Phase::Free if !self.p.free => return false, _ => {} }
         if self.t < e.min_tick || e.max_tick.map_or(false, |m| self.t > m) { return false; }
         if !self.cooldown_ok(&e.id, e.cooldown, e.once) { return false; }
-        if let Some(f) = &e.requires_owned { if !self.assets.iter().any(|a| f.tiers.is_empty() || f.tiers.contains(&a.tier)) { return false; } }
+        if let Some(f) = &e.requires_owned { if !self.assets.iter().any(|a| d.asset_def(&a.kind).map_or(f.tiers.is_empty() || f.tiers.contains(&a.tier), |def| f.matches(def))) { return false; } }
         if let Some(u) = e.requires_unlocked { if self.max_tier < u { return false; } }
         if let Some(fr) = e.card_below_frac { if self.p.card >= fr * self.card_limit(d) && self.p.card > 0.0 { return false; } }
         if e.modal {
@@ -922,7 +940,7 @@ impl State {
             if !self.event_eligible(d, e) { continue; }
             if hash01(self.seed, self.t, rng::str_id(&e.id), rng::K_EVENT) >= e.prob { continue; }
             let salt = rng::str_id(&e.id);
-            let target = e.requires_owned.as_ref().and_then(|f| self.pick_target(f, salt));
+            let target = e.requires_owned.as_ref().and_then(|f| self.pick_target(d, f, salt));
             let before = self.p.cash - self.p.card;
             let mut lines = vec![];
             for eff in &e.effects { lines.extend(self.apply_effect(d, eff, target)); }
@@ -1064,7 +1082,8 @@ impl State {
         for l in &mut self.p.liabilities {
             l.value *= 1.0 - l.depreciation;
             if l.left > 0 {
-                let i = l.balance * 0.12 / 12.0;
+                let rate = d.bal.traps.iter().find(|tr| tr.id == l.trap_id).map_or(0.12, |tr| tr.loan_rate);
+                let i = l.balance * rate / 12.0;
                 l.balance = (l.balance - (l.payment - i)).max(0.0);
                 l.left -= 1;
             }
