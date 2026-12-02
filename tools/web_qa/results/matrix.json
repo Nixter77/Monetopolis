@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-30T20:40:03.637Z",
-  "gitRev": "c56ad2069a49cd1608c40b8ff509331499a7e3f0",
+  "generatedAt": "2026-11-30T22:52:18.329Z",
+  "gitRev": "92d8b13233a01eef608fda7940322302faefd773",
   "playwright": "1.65.1",
   "chromium": "159.0.8154.6",
   "webkit": "27.2",
-  "host": "linux 6.12.113+",
+  "host": "darwin 24.6.0",
   "port": 8779,
   "localUrl": "http://127.0.0.1:8779/?nosw=1",
   "prodUrl": "https://monetopolis.vercel.app/?nosw=1",
@@ -69,7 +69,7 @@
           "deleted": 2
         }
       },
-      "elapsedMs": 191,
+      "elapsedMs": 1195,
       "notes": "пустая страница, исходник app/web/rdg_compat.js, не site/ и не production"
     },
     {
@@ -89,7 +89,7 @@
       "blockerErrors": [],
       "probe": {
         "nativeDpr": 2,
-        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc.",
         "hasOwnGetter": true,
         "readsLayout": false,
@@ -106,7 +106,7 @@
           "deleted": 2
         }
       },
-      "elapsedMs": 54,
+      "elapsedMs": 177,
       "notes": "пустая страница: флаг __rdgQuality не должен менять DPR Chromium"
     },
     {
@@ -148,16 +148,16 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": false,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 168,
+        "n": 59,
         "window_ms": 3000,
-        "avg_ms": 18,
-        "p50_ms": 16.7,
-        "p95_ms": 33.3,
-        "fps_from_avg": 55.7
+        "avg_ms": 51.4,
+        "p50_ms": 50,
+        "p95_ms": 66.7,
+        "fps_from_avg": 19.5
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -169,10 +169,10 @@
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
         "No glBlitFramebuffer function in gl.js",
-        "[.WebGL-0x36b4003c3e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x36b4003c3e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x36b4003c3e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "[.WebGL-0x36b4003c3e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        "[.WebGL-0x11c00393a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x11c00393a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x11c00393a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x11c00393a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
       ],
       "dialogs": [],
       "httpErrors": [],
@@ -182,7 +182,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4152
+      "elapsedMs": 4625
     },
     {
       "hideExt": false,
@@ -227,36 +227,15 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 187,
+        "n": 180,
         "window_ms": 3000,
-        "avg_ms": 16,
-        "p50_ms": 16,
-        "p95_ms": 17,
-        "fps_from_avg": 62.3
+        "avg_ms": 16.7,
+        "p50_ms": 17,
+        "p95_ms": 18,
+        "fps_from_avg": 60
       },
       "networkIdle": true,
-      "audioErrors": [
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed"
-      ],
+      "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -275,7 +254,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4733
+      "elapsedMs": 4826
     },
     {
       "hideExt": false,
@@ -320,35 +299,15 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 95,
+        "n": 177,
         "window_ms": 3000,
-        "avg_ms": 31.8,
-        "p50_ms": 31,
-        "p95_ms": 35,
-        "fps_from_avg": 31.5
+        "avg_ms": 16.9,
+        "p50_ms": 17,
+        "p95_ms": 17,
+        "fps_from_avg": 59
       },
       "networkIdle": true,
-      "audioErrors": [
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed"
-      ],
+      "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -367,7 +326,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4819
+      "elapsedMs": 4414
     },
     {
       "hideExt": false,
@@ -408,16 +367,16 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": false,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 40,
+        "n": 15,
         "window_ms": 3000,
-        "avg_ms": 76.7,
-        "p50_ms": 83.3,
-        "p95_ms": 83.4,
-        "fps_from_avg": 13
+        "avg_ms": 207.8,
+        "p50_ms": 216.6,
+        "p95_ms": 216.7,
+        "fps_from_avg": 4.8
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -438,7 +397,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4255
+      "elapsedMs": 5573
     },
     {
       "hideExt": true,
@@ -479,16 +438,16 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": true,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 172,
+        "n": 55,
         "window_ms": 3000,
-        "avg_ms": 17.5,
-        "p50_ms": 16.7,
-        "p95_ms": 33.3,
-        "fps_from_avg": 57
+        "avg_ms": 54.8,
+        "p50_ms": 50,
+        "p95_ms": 66.7,
+        "fps_from_avg": 18.2
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -509,7 +468,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4180
+      "elapsedMs": 4396
     },
     {
       "hideExt": true,
@@ -554,36 +513,15 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 187,
+        "n": 180,
         "window_ms": 3000,
-        "avg_ms": 16.1,
-        "p50_ms": 16,
+        "avg_ms": 16.7,
+        "p50_ms": 17,
         "p95_ms": 17,
-        "fps_from_avg": 62.3
+        "fps_from_avg": 60
       },
       "networkIdle": true,
-      "audioErrors": [
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed"
-      ],
+      "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -602,7 +540,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4728
+      "elapsedMs": 4628
     },
     {
       "hideExt": false,
@@ -643,16 +581,16 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": false,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 160,
+        "n": 52,
         "window_ms": 3000,
-        "avg_ms": 18.9,
-        "p50_ms": 16.7,
-        "p95_ms": 33.4,
-        "fps_from_avg": 53
+        "avg_ms": 58.3,
+        "p50_ms": 50.1,
+        "p95_ms": 66.7,
+        "fps_from_avg": 17.1
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -673,7 +611,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4166
+      "elapsedMs": 4216
     },
     {
       "hideExt": false,
@@ -718,36 +656,15 @@
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 187,
+        "n": 180,
         "window_ms": 3000,
-        "avg_ms": 16.1,
-        "p50_ms": 16,
+        "avg_ms": 16.7,
+        "p50_ms": 17,
         "p95_ms": 17,
-        "fps_from_avg": 62.2
+        "fps_from_avg": 60
       },
       "networkIdle": true,
-      "audioErrors": [
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed"
-      ],
+      "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -766,7 +683,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4651
+      "elapsedMs": 4546
     },
     {
       "hideExt": false,
@@ -812,36 +729,15 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 101,
+        "n": 180,
         "window_ms": 3000,
-        "avg_ms": 29.6,
-        "p50_ms": 29,
-        "p95_ms": 33,
-        "fps_from_avg": 33.8
+        "avg_ms": 16.7,
+        "p50_ms": 17,
+        "p95_ms": 18,
+        "fps_from_avg": 60
       },
       "networkIdle": true,
-      "audioErrors": [
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed"
-      ],
+      "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -860,7 +756,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4669
+      "elapsedMs": 4808
     },
     {
       "hideExt": false,
@@ -907,36 +803,15 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 116,
+        "n": 180,
         "window_ms": 3000,
-        "avg_ms": 26,
-        "p50_ms": 25,
-        "p95_ms": 35,
-        "fps_from_avg": 38.5
+        "avg_ms": 16.7,
+        "p50_ms": 17,
+        "p95_ms": 18,
+        "fps_from_avg": 60
       },
       "networkIdle": true,
-      "audioErrors": [
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed"
-      ],
+      "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -955,7 +830,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4661
+      "elapsedMs": 4659
     },
     {
       "hideExt": false,
@@ -1002,36 +877,15 @@
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 100,
+        "n": 177,
         "window_ms": 3000,
-        "avg_ms": 30,
-        "p50_ms": 30,
-        "p95_ms": 34,
-        "fps_from_avg": 33.3
+        "avg_ms": 16.9,
+        "p50_ms": 17,
+        "p95_ms": 18,
+        "fps_from_avg": 59
       },
       "networkIdle": true,
-      "audioErrors": [
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed",
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed"
-      ],
+      "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -1050,7 +904,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4725
+      "elapsedMs": 4415
     },
     {
       "hideExt": false,
@@ -1092,17 +946,17 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": false,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc.",
         "routedHasCeiling": true
       },
       "fps": {
-        "n": 36,
+        "n": 15,
         "window_ms": 3000,
-        "avg_ms": 84.7,
-        "p50_ms": 83.3,
-        "p95_ms": 100.1,
-        "fps_from_avg": 11.8
+        "avg_ms": 202.2,
+        "p50_ms": 200,
+        "p95_ms": 216.7,
+        "fps_from_avg": 4.9
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -1123,7 +977,7 @@
         "mq_js_bundle.js",
         "rdg_storage.js"
       ],
-      "elapsedMs": 4661
+      "elapsedMs": 6598
     },
     {
       "hideExt": false,
@@ -1164,16 +1018,16 @@
         "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
         "hideInstalled": false,
         "getterSrc": "function get devicePixelRatio() { [native code] }",
-        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "vendor": "Google Inc."
       },
       "fps": {
-        "n": 165,
+        "n": 54,
         "window_ms": 3000,
-        "avg_ms": 18.3,
-        "p50_ms": 16.7,
-        "p95_ms": 33.3,
-        "fps_from_avg": 54.7
+        "avg_ms": 55.9,
+        "p50_ms": 50,
+        "p95_ms": 66.7,
+        "fps_from_avg": 17.9
       },
       "networkIdle": true,
       "audioErrors": [],
@@ -1189,12 +1043,12 @@
       "dialogs": [],
       "httpErrors": [],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 53176
+      "elapsedMs": 5371
     },
     {
       "hideExt": false,
@@ -1220,8 +1074,10 @@
       "kind": "game",
       "url": "https://monetopolis.vercel.app/?nosw=1",
       "finalUrl": "https://monetopolis.vercel.app/?nosw=1",
-      "pass": true,
-      "fails": [],
+      "pass": false,
+      "fails": [
+        "HTTP/сеть: 26"
+      ],
       "probe": {
         "canvasW": 1280,
         "canvasH": 720,
@@ -1234,23 +1090,20 @@
         "inst": false,
         "version": "WebGL 1.0",
         "hideInstalled": false,
-        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          var s = n > MAX_DPR ? MAX_DPR : n;\n          window.__rdgDprCap = s;\n          return s;\n        }",
+        "getterSrc": "function () {\n          var n = 1;\n          try { n = rawGet.call(window) || 1; } catch (e) { n = 1; }\n          if (!(n > 0)) n = 1;\n          var cap = webkitDprCeiling();\n          var s = n > cap ? cap : n;\n          if (perfScale > 0 ",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
         "vendor": "Apple Computer, Inc."
       },
       "fps": {
-        "n": 186,
+        "n": 177,
         "window_ms": 3000,
-        "avg_ms": 16.1,
-        "p50_ms": 16,
-        "p95_ms": 17,
-        "fps_from_avg": 62
+        "avg_ms": 16.9,
+        "p50_ms": 17,
+        "p95_ms": 18,
+        "fps_from_avg": 59
       },
       "networkIdle": true,
-      "audioErrors": [
-        "Failed to decode audio buffer null",
-        "Unhandled Promise Rejection: EncodingError: Decoding failed"
-      ],
+      "audioErrors": [],
       "blockerErrors": [],
       "warnings": [
         "No glRenderbufferStorageMultisample function in gl.js",
@@ -1258,17 +1111,123 @@
         "No glCheckFramebufferStatus function in gl.js",
         "No glDeleteRenderbuffers function in gl.js",
         "No glReadBuffer function in gl.js",
-        "No glBlitFramebuffer function in gl.js"
+        "No glBlitFramebuffer function in gl.js",
+        "The resource https://monetopolis.vercel.app/rich-dad-game.wasm was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
       ],
       "dialogs": [],
-      "httpErrors": [],
+      "httpErrors": [
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_icon_coin.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_icon_flow.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_icon_market.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_icon_expense.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_icon_portfolio.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_icon_events.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_icon_calendar.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_icon_wheel.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_icon_bank.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_badge_flagship.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_icon_trophy.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_trap_vacation.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/ui/ui_trap_car.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/backgrounds/bg_title.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_npc_monty.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_npc_realtor.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_rival_farmer.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_rival_tycoon.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_rival_coder.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_rival_teacher.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_rival_business.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_hero_bankrupt.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_hero_worried.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_hero_rich.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_hero_back.png",
+          "status": 404
+        },
+        {
+          "url": "https://monetopolis.vercel.app/assets/sprites/characters/char_hero_happy.png",
+          "status": 404
+        }
+      ],
       "scriptOrder": [
+        "rich-dad-game.wasm",
         "rdg_compat.js",
         "mq_js_bundle.js",
-        "rdg_storage.js",
-        "rich-dad-game.wasm"
+        "rdg_storage.js"
       ],
-      "elapsedMs": 5163
+      "elapsedMs": 6425
     }
   ]
 }
