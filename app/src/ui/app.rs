@@ -120,6 +120,7 @@ pub struct App {
     inspect_rival: Option<usize>,
     inspect_rival_at: f64,
     rival_sel_asset: Option<u32>,
+    rival_page: usize,
     rival_loan: bool,
     city_t: f64,
     sell_confirm: Option<u32>,
@@ -283,8 +284,9 @@ pub(super) enum OppAction {
 pub(super) enum UiCmd {
     Act(Action),
     FocusListing(usize),
-    TradeInListing { sell_id: u32, listing: usize },
+    TradeInListing { sell_id: u32, listing: usize, loan_frac: f64 },
     SelectRivalAsset(u32),
+    RivalPage(usize),
     ToggleRivalLoan,
     BuyRivalAsset { rival_id: u32, asset_id: u32 },
     OpenMarket { tier: Option<u8>, sel: Option<usize>, traps: bool },
@@ -422,6 +424,7 @@ impl App {
             inspect_rival: None,
             inspect_rival_at: 0.0,
             rival_sel_asset: None,
+            rival_page: 0,
             rival_loan: true,
             city_t: 0.0,
             sell_confirm: None,
@@ -535,12 +538,16 @@ impl App {
         match cmd {
             UiCmd::Act(a) => { let _ = self.act(a); }
             UiCmd::FocusListing(i) => self.focus_listing(i),
-            UiCmd::TradeInListing { sell_id, listing } => {
-                if self.act(Action::TradeInBuy { sell_id, listing, loan_frac: self.loan_frac }) {
+            UiCmd::TradeInListing { sell_id, listing, loan_frac } => {
+                if self.act(Action::TradeInBuy { sell_id, listing, loan_frac }) {
                     self.select_listing(None);
                 }
             }
             UiCmd::SelectRivalAsset(id) => { self.rival_sel_asset = Some(id); }
+            UiCmd::RivalPage(page) => {
+                self.rival_page = page;
+                self.rival_sel_asset = None;
+            }
             UiCmd::ToggleRivalLoan => { self.rival_loan = !self.rival_loan; }
             UiCmd::BuyRivalAsset { rival_id, asset_id } => {
                 let frac = if self.rival_loan { 1.0 } else { 0.0 };
@@ -1002,6 +1009,7 @@ impl App {
         self.inspect_asset = None;
         self.inspect_rival = None;
         self.rival_sel_asset = None;
+        self.rival_page = 0;
         self.rival_loan = true;
         self.sell_confirm = None;
         self.repay_modal = None;
@@ -1204,6 +1212,7 @@ impl App {
         self.inspect_rival = Some(ri);
         self.inspect_rival_at = get_time();
         self.rival_sel_asset = None;
+        self.rival_page = 0;
         self.audio.play(Sfx::UiClick, 0.7);
     }
 
@@ -1289,6 +1298,15 @@ impl App {
             }
             OppAction::DistressedRival { rival_index, asset_id } => {
                 self.open_rival_dossier(rival_index);
+                if let Some(s) = &self.s {
+                    if let Some(r) = s.rivals.get(rival_index) {
+                        let mut sorted: Vec<&rdg_core::model::Owned> = r.assets.iter().collect();
+                        sorted.sort_by(|a, b| b.tier.cmp(&a.tier).then(b.level.cmp(&a.level)).then(b.value.total_cmp(&a.value)));
+                        if let Some(pos) = sorted.iter().position(|a| a.id == asset_id) {
+                            self.rival_page = pos / 6;
+                        }
+                    }
+                }
                 self.rival_sel_asset = Some(asset_id);
             }
             OppAction::UpgradeBest { asset_id } | OppAction::RefinanceBest { asset_id } | OppAction::RepriceBest { asset_id } => {
@@ -1329,6 +1347,7 @@ impl App {
                     && s.can_buy(&self.d, i, self.loan_frac).is_err()
                     && s.can_buy(&self.d, i, 0.0).is_err()
                     && s.best_trade_in(&self.d, i, self.loan_frac).is_none()
+                    && s.best_trade_in(&self.d, i, 0.0).is_none()
                 {
                     continue;
                 }
@@ -1710,6 +1729,19 @@ impl App {
                     self.inspect_rival = None;
                     self.show_board = true;
                     self.overlay_t = now;
+                } else if is_key_pressed(KeyCode::Left) {
+                    if self.rival_page > 0 {
+                        self.rival_page -= 1;
+                        self.rival_sel_asset = None;
+                        self.audio.play(Sfx::UiClick, 0.55);
+                    }
+                } else if is_key_pressed(KeyCode::Right) {
+                    let pages = self.s.as_ref().and_then(|s| s.rivals.get(ri)).map(|r| r.assets.len().div_ceil(6).max(1)).unwrap_or(1);
+                    if self.rival_page + 1 < pages {
+                        self.rival_page += 1;
+                        self.rival_sel_asset = None;
+                        self.audio.play(Sfx::UiClick, 0.55);
+                    }
                 } else if is_key_pressed(KeyCode::L) {
                     self.rival_loan = !self.rival_loan;
                     self.audio.play(Sfx::UiClick, 0.55);
@@ -1718,8 +1750,11 @@ impl App {
                         let r = s.rivals.get(ri)?;
                         let mut sorted: Vec<&rdg_core::model::Owned> = r.assets.iter().collect();
                         sorted.sort_by(|a, b| b.tier.cmp(&a.tier).then(b.level.cmp(&a.level)).then(b.value.total_cmp(&a.value)));
-                        let aid = self.rival_sel_asset.filter(|id| sorted.iter().take(6).any(|a| a.id == *id))
-                            .or_else(|| sorted.first().map(|a| a.id))?;
+                        let pages = sorted.len().div_ceil(6).max(1);
+                        let page = self.rival_page.min(pages - 1);
+                        let slice: Vec<&rdg_core::model::Owned> = sorted.into_iter().skip(page * 6).take(6).collect();
+                        let aid = self.rival_sel_asset.filter(|id| slice.iter().any(|a| a.id == *id))
+                            .or_else(|| slice.first().map(|a| a.id))?;
                         let frac = if self.rival_loan { 1.0 } else { 0.0 };
                         if s.can_rival_buy(&self.d, r.id, aid, frac).is_ok() {
                             Some((r.id, aid, frac))
@@ -1812,8 +1847,12 @@ impl App {
                 let _ = self.act(Action::ScoutMarket { tier });
             } else if is_key_pressed(KeyCode::T) && !self.market_traps {
                 if let Some(i) = self.market_sel {
-                    if let Some(tq) = self.s.as_ref().and_then(|s| s.best_trade_in(&self.d, i, self.loan_frac)) {
-                        if self.act(Action::TradeInBuy { sell_id: tq.sell_id, listing: i, loan_frac: self.loan_frac }) {
+                    let trade = self.s.as_ref().and_then(|s| {
+                        s.best_trade_in(&self.d, i, self.loan_frac).map(|q| (q, self.loan_frac))
+                            .or_else(|| (self.loan_frac > 0.0).then(|| s.best_trade_in(&self.d, i, 0.0).map(|q| (q, 0.0))).flatten())
+                    });
+                    if let Some((tq, tf)) = trade {
+                        if self.act(Action::TradeInBuy { sell_id: tq.sell_id, listing: i, loan_frac: tf }) {
                             self.select_listing(None);
                         }
                     }
