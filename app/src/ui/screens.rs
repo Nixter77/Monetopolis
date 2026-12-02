@@ -405,7 +405,9 @@ impl App {
                                         g.chip(&format!("За кэш · {}/мес", signed(qc.cashflow)), cx + 12.0, cy + 136.0, 11.0, pal::BLUE);
                                     }
                                     (Err(ActionError::NoSlots | ActionError::NotEnoughCash { .. }), _) => {
-                                        if let Some(tq) = s.best_trade_in(&self.d, i, self.loan_frac) {
+                                        let trade = s.best_trade_in(&self.d, i, self.loan_frac)
+                                            .or_else(|| (self.loan_frac > 0.0).then(|| s.best_trade_in(&self.d, i, 0.0)).flatten());
+                                        if let Some(tq) = trade {
                                             g.chip(&format!("Трейд-ин · {}/мес", signed(tq.cf_delta)), cx + 12.0, cy + 136.0, 11.0, pal::GOLD);
                                         } else if let Err(ActionError::NotEnoughCash { need }) = &can_sel {
                                             g.chip(&format!("Ещё {}", money_short(*need)), cx + 12.0, cy + 136.0, 11.0, pal::CONCRETE);
@@ -578,17 +580,20 @@ impl App {
 
                         let can = s.can_buy(&self.d, i, self.loan_frac);
                         if matches!(can, Err(ActionError::NoSlots | ActionError::NotEnoughCash { .. })) {
-                            if let Some(tq) = s.best_trade_in(&self.d, i, self.loan_frac) {
+                            let trade = s.best_trade_in(&self.d, i, self.loan_frac).map(|q| (q, self.loan_frac))
+                                .or_else(|| (self.loan_frac > 0.0).then(|| s.best_trade_in(&self.d, i, 0.0).map(|q| (q, 0.0))).flatten());
+                            if let Some((tq, tf)) = trade {
                                 let wnm = s.asset(tq.sell_id)
                                     .map(|a| truncate_str(&self.asset_label(&a.kind), 12).to_string())
                                     .unwrap_or_default();
+                                let cash_tag = if tf == 0.0 && self.loan_frac > 0.0 { " (кэш)" } else { "" };
                                 let tlbl = if tq.net_cash_needed > 0.5 {
-                                    format!("Трейд-ин «{wnm}»: допл. {} ({}/м)", money_short(tq.net_cash_needed), signed(tq.cf_delta))
+                                    format!("Трейд-ин «{wnm}»{cash_tag}: допл. {} ({}/м)", money_short(tq.net_cash_needed), signed(tq.cf_delta))
                                 } else {
-                                    format!("Трейд-ин «{wnm}»: +{} в кэш ({}/м)", money_short(-tq.net_cash_needed), signed(tq.cf_delta))
+                                    format!("Трейд-ин «{wnm}»{cash_tag}: +{} в кэш ({}/м)", money_short(-tq.net_cash_needed), signed(tq.cf_delta))
                                 };
                                 if g.button(&tlbl, 844.0, 592.0, 396.0, 36.0, true, pal::gain_c(cb)) {
-                                    cmds.push(UiCmd::TradeInListing { sell_id: tq.sell_id, listing: i });
+                                    cmds.push(UiCmd::TradeInListing { sell_id: tq.sell_id, listing: i, loan_frac: tf });
                                 }
                             } else if matches!(can, Err(ActionError::NoSlots)) {
                                 if let Some((wid, wnm, proc)) = self.weakest_sellable(s) {

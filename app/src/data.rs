@@ -146,10 +146,18 @@ fn f64_vec(v: &Value) -> Result<Vec<f64>, String> {
     v.as_array().ok_or_else(|| "expected array".to_string())?.iter().map(|x| x.as_f64().ok_or_else(|| "expected number".to_string())).collect()
 }
 
-fn parse_filter(v: &Value) -> Filter {
-    let tiers = v.get("tiers").and_then(|x| x.as_array()).map(|a| a.iter().filter_map(|n| n.as_u64().map(|x| x as u8)).collect()).unwrap_or_default();
-    let tag = v.get("tag").and_then(|x| x.as_str()).map(str::to_owned);
-    Filter { tiers, tag }
+fn parse_filter(v: &Value) -> Result<Filter, String> {
+    let tiers = match v.get("tiers") {
+        Some(x) if !x.is_null() => x.as_array().ok_or_else(|| "bad filter tiers".to_string())?
+            .iter().map(|n| n.as_u64().map(|u| u as u8).ok_or_else(|| "bad filter tier".to_string()))
+            .collect::<Result<Vec<_>, _>>()?,
+        _ => Vec::new(),
+    };
+    let tag = match v.get("tag") {
+        Some(x) if !x.is_null() => Some(x.as_str().ok_or_else(|| "bad filter tag".to_string())?.to_owned()),
+        _ => None,
+    };
+    Ok(Filter { tiers, tag })
 }
 
 fn parse_scope(v: &Value) -> Result<Scope, String> {
@@ -165,9 +173,9 @@ fn parse_effect(v: &Value) -> Result<Effect, String> {
         "cash_lv" => Effect::CashLv { k: num(v, "k")? },
         "tax_audit" => Effect::TaxAudit { months: num(v, "months")? },
         "crisis" => Effect::Crisis,
-        "value_mult" => Effect::ValueMult { mult: num(v, "mult")?, filter: parse_filter(obj(v, "filter")?), scope: parse_scope(v)? },
-        "noi_timer" => Effect::NoiTimer { mult: num(v, "mult")?, ticks: uint(v, "ticks")? as u32, filter: parse_filter(obj(v, "filter")?), scope: parse_scope(v)?, lucky: flag(v, "lucky")? },
-        "repair_noi" => Effect::RepairNoi { months: num(v, "months")?, filter: parse_filter(obj(v, "filter")?) },
+        "value_mult" => Effect::ValueMult { mult: num(v, "mult")?, filter: parse_filter(obj(v, "filter")?)?, scope: parse_scope(v)? },
+        "noi_timer" => Effect::NoiTimer { mult: num(v, "mult")?, ticks: uint(v, "ticks")? as u32, filter: parse_filter(obj(v, "filter")?)?, scope: parse_scope(v)?, lucky: flag(v, "lucky")? },
+        "repair_noi" => Effect::RepairNoi { months: num(v, "months")?, filter: parse_filter(obj(v, "filter")?)? },
         "salary_mult" => Effect::SalaryMult { mult: num(v, "mult")? },
         "salary_pause" => Effect::SalaryPause { ticks: uint(v, "ticks")? as u32 },
         "rate_shift" => Effect::RateShift { pp: num(v, "pp")? },
@@ -249,10 +257,21 @@ impl GameData {
         let ev: Value = serde_json::from_str(events).map_err(|e| format!("events.json: {e}"))?;
         let bal = parse_balance(&bv)?;
         let assets = arr(&av, "assets")?.iter().map(|a| {
-            let tags = a.get("tags").and_then(|x| x.as_array()).map(|v| v.iter().filter_map(|s| s.as_str().map(str::to_owned)).collect()).unwrap_or_default();
-            let tint = a.get("tint").and_then(|x| x.as_array()).and_then(|v| {
-                if v.len() == 3 { Some([v[0].as_u64()? as u8, v[1].as_u64()? as u8, v[2].as_u64()? as u8]) } else { None }
-            });
+            let tags = match a.get("tags") {
+                Some(x) if !x.is_null() => x.as_array().ok_or_else(|| "bad tags".to_string())?
+                    .iter().map(|s| s.as_str().map(str::to_owned).ok_or_else(|| "bad tag".to_string()))
+                    .collect::<Result<Vec<_>, _>>()?,
+                _ => Vec::new(),
+            };
+            let tint = match a.get("tint") {
+                Some(x) if !x.is_null() => {
+                    let v = x.as_array().ok_or_else(|| "bad tint".to_string())?;
+                    if v.len() != 3 { return Err("bad tint len".into()); }
+                    let ch = |i: usize| v[i].as_u64().filter(|&n| n <= 255).map(|n| n as u8).ok_or_else(|| "bad tint channel".to_string());
+                    Some([ch(0)?, ch(1)?, ch(2)?])
+                }
+                _ => None,
+            };
             Ok(AssetDef {
                 id: txt(a, "id")?, tier: uint(a, "tier")? as u8, name: txt(a, "name")?, price: num(a, "price")?,
                 vacancy: num(a, "vacancy")?, upkeep_share: num(a, "upkeep_share")?, crisis_sens: num(a, "crisis_sens")?,
@@ -275,7 +294,7 @@ impl GameData {
                 }),
                 _ => None,
             };
-            let requires_owned = e.get("requires_owned").filter(|x| !x.is_null()).map(parse_filter);
+            let requires_owned = e.get("requires_owned").filter(|x| !x.is_null()).map(parse_filter).transpose()?;
             Ok(EventDef {
                 id: txt(e, "id")?, kind, title: txt(e, "title")?, text: txt(e, "text")?, prob: num(e, "prob")?,
                 modal: flag(e, "modal")?, cooldown: uint(e, "cooldown")? as u32, phase, min_tick: uint(e, "min_tick")? as u32,

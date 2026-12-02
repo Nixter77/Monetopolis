@@ -584,13 +584,16 @@ impl App {
         }
         let mut sorted: Vec<&rdg_core::model::Owned> = r.assets.iter().collect();
         sorted.sort_by(|a, b| b.tier.cmp(&a.tier).then(b.level.cmp(&a.level)).then(b.value.total_cmp(&a.value)));
+        let pages = sorted.len().div_ceil(6).max(1);
+        let page = self.rival_page.min(pages - 1);
+        let page_items: Vec<&rdg_core::model::Owned> = sorted.iter().copied().skip(page * 6).take(6).collect();
         let sel_id = self.rival_sel_asset
-            .filter(|id| sorted.iter().take(6).any(|a| a.id == *id))
-            .or_else(|| sorted.first().map(|a| a.id));
+            .filter(|id| page_items.iter().any(|a| a.id == *id))
+            .or_else(|| page_items.first().map(|a| a.id));
         if sorted.is_empty() {
             g.text("Пока не купил(а) ни одного актива", 536.0, 260.0 + dy, 17.0, pal::MUTED);
         } else {
-            for (k, a) in sorted.iter().take(6).enumerate() {
+            for (k, a) in page_items.iter().enumerate() {
                 let cx = 534.0 + (k % 3) as f32 * 168.0;
                 let cy = 226.0 + dy + (k / 3) as f32 * 134.0;
                 let is_sel = sel_id == Some(a.id);
@@ -633,6 +636,17 @@ impl App {
                 13.0,
                 pal::CREAM,
             );
+        }
+        if pages > 1 {
+            if g.button("<", 936.0, 498.0 + dy, 28.0, 28.0, ready && page > 0, pal::BLUE) {
+                cmds.push(UiCmd::PlayClick(0.55));
+                cmds.push(UiCmd::RivalPage(page - 1));
+            }
+            g.text_c(&format!("{}/{}", page + 1, pages), 986.0, 505.0 + dy, 13.0, pal::CREAM);
+            if g.button(">", 1008.0, 498.0 + dy, 28.0, 28.0, ready && page + 1 < pages, pal::BLUE) {
+                cmds.push(UiCmd::PlayClick(0.55));
+                cmds.push(UiCmd::RivalPage(page + 1));
+            }
         }
 
         if g.button("Рейтинг (R)", 232.0, 556.0 + dy, 184.0, 46.0, ready, pal::BLUE) {
@@ -875,8 +889,13 @@ impl App {
         if s.t < a.lease_until {
             g.text_c(&format!("Якорный арендатор: 0% простоя и +8% дохода ещё {} мес.", a.lease_until - s.t), 640.0, 574.0 + dy, 13.0, pal::gain_glow_c(cb));
         } else if let Some(lq) = lease_q {
+            let payback = if lq.payback_months.is_finite() {
+                format!(", окуп. {:.0} мес.", lq.payback_months.ceil())
+            } else {
+                String::new()
+            };
             g.text_c(
-                &format!("Контракт (L): 24 мес. без простоя и +8% NOI (+{}/мес, блок продажи 12 мес.)", money_short((lq.cf_after - lq.cf_before).max(0.0))),
+                &format!("Контракт (L): 24 мес. без простоя и +8% NOI (+{}/мес{}, блок продажи 12 мес.)", money_short((lq.cf_after - lq.cf_before).max(0.0)), payback),
                 640.0,
                 574.0 + dy,
                 13.0,
