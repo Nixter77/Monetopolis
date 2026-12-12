@@ -588,7 +588,7 @@
       "h": 518
     },
     "scale": "1",
-    "filter": "nearest",
+    "filter": "linear",
     "padding": 2,
     "extrude": 1,
     "tier": 1

@@ -2,105 +2,105 @@
   "atlases": [
     {
       "name": "buildings_t1",
-      "filter": "nearest",
+      "filter": "linear",
       "tier": 1,
       "size": [
         1818,
         518
       ],
-      "png": 834002,
-      "webp": 143644,
+      "png": 579924,
+      "webp": 381708,
       "frames": 24,
       "sprites": 12
     },
     {
       "name": "buildings_t2",
-      "filter": "nearest",
+      "filter": "linear",
       "tier": 2,
       "size": [
         1818,
         518
       ],
-      "png": 1007488,
-      "webp": 161632,
+      "png": 690221,
+      "webp": 436278,
       "frames": 25,
       "sprites": 13
     },
     {
       "name": "buildings_t3",
-      "filter": "nearest",
+      "filter": "linear",
       "tier": 3,
       "size": [
         1818,
         518
       ],
-      "png": 1093507,
-      "webp": 176358,
+      "png": 753492,
+      "webp": 490680,
       "frames": 25,
       "sprites": 13
     },
     {
       "name": "buildings_t4",
-      "filter": "nearest",
+      "filter": "linear",
       "tier": 4,
       "size": [
         1818,
         518
       ],
-      "png": 1134458,
-      "webp": 190850,
+      "png": 792650,
+      "webp": 510472,
       "frames": 25,
       "sprites": 13
     },
     {
       "name": "buildings_t5",
-      "filter": "nearest",
+      "filter": "linear",
       "tier": 5,
       "size": [
         1818,
         518
       ],
-      "png": 1062948,
-      "webp": 190924,
+      "png": 739179,
+      "webp": 478472,
       "frames": 25,
       "sprites": 13
     },
     {
       "name": "buildings_t6",
-      "filter": "nearest",
+      "filter": "linear",
       "tier": 6,
       "size": [
         1818,
         518
       ],
-      "png": 964728,
-      "webp": 179332,
+      "png": 718964,
+      "webp": 429024,
       "frames": 25,
       "sprites": 13
     },
     {
       "name": "buildings_t7",
-      "filter": "nearest",
+      "filter": "linear",
       "tier": 7,
       "size": [
         1818,
         518
       ],
-      "png": 1042384,
-      "webp": 189810,
+      "png": 757952,
+      "webp": 455656,
       "frames": 25,
       "sprites": 13
     },
     {
       "name": "buildings_t8",
-      "filter": "nearest",
+      "filter": "linear",
       "tier": 8,
       "size": [
         1818,
         518
       ],
-      "png": 1028981,
-      "webp": 205622,
+      "png": 746383,
+      "webp": 481850,
       "frames": 25,
       "sprites": 13
     },
@@ -112,8 +112,8 @@
         1638,
         258
       ],
-      "png": 430057,
-      "webp": 82354,
+      "png": 292861,
+      "webp": 183820,
       "frames": 13,
       "sprites": 13
     },
@@ -125,8 +125,8 @@
         2030,
         518
       ],
-      "png": 1415607,
-      "webp": 274588,
+      "png": 976528,
+      "webp": 608484,
       "frames": 19,
       "sprites": 19
     },
@@ -138,8 +138,8 @@
         1282,
         722
       ],
-      "png": 961800,
-      "webp": 182442,
+      "png": 1243377,
+      "webp": 472292,
       "frames": 1,
       "sprites": 1
     },
@@ -151,8 +151,8 @@
         1282,
         722
       ],
-      "png": 998907,
-      "webp": 153624,
+      "png": 1419890,
+      "webp": 457616,
       "frames": 1,
       "sprites": 1
     },
@@ -164,8 +164,8 @@
         1282,
         722
       ],
-      "png": 1432596,
-      "webp": 208346,
+      "png": 1811293,
+      "webp": 548948,
       "frames": 1,
       "sprites": 1
     },
@@ -177,8 +177,8 @@
         1282,
         722
       ],
-      "png": 550283,
-      "webp": 75678,
+      "png": 995892,
+      "webp": 392196,
       "frames": 1,
       "sprites": 1
     },
@@ -190,8 +190,8 @@
         1282,
         722
       ],
-      "png": 737456,
-      "webp": 145646,
+      "png": 1146872,
+      "webp": 386198,
       "frames": 1,
       "sprites": 1
     }
@@ -199,5 +199,5 @@
   "padding": 2,
   "extrude": 1,
   "max": 2048,
-  "webp_quality": 82
+  "webp_near_lossless": 60
 }
